@@ -76,6 +76,29 @@
     <!-- e.g. "Sat, 5 Dec 2026 • 3:30 PM · Registrar's Office" -->
     <string name="notice_meta">%1$s · %2$s</string>
 
+    <!-- Events -->
+    <string name="title_event_detail">Event</string>
+    <string name="empty_events">No upcoming events right now. Check back later.</string>
+    <string name="event_full">Event full</string>
+    <plurals name="seats_left">
+        <item quantity="one">%d seat left</item>
+        <item quantity="other">%d seats left</item>
+    </plurals>
+    <!-- e.g. "12 seats left (48 of 60 registered)" -->
+    <string name="event_seats_detail">%1$s (%2$d of %3$d registered)</string>
+    <string name="about_event">About this event</string>
+    <string name="action_register_event">Register</string>
+    <string name="action_registered_cancel">Registered (tap to cancel)</string>
+    <string name="registration_success">You are registered! See you there.</string>
+    <string name="registration_cancelled">Your registration was cancelled.</string>
+    <string name="registration_full">Sorry, this event just became full.</string>
+    <string name="registration_already">You are already registered for this event.</string>
+    <string name="registration_not_registered">You were not registered for this event.</string>
+
+    <!-- Sample data (debug) -->
+    <string name="sample_data_loaded">Sample notices and events loaded.</string>
+    <string name="sample_data_offline">You are offline. The sample data will be uploaded when you are back online.</string>
+
     <!-- Shared states -->
     <string name="loading">Loading</string>
     <string name="action_retry">Retry</string>

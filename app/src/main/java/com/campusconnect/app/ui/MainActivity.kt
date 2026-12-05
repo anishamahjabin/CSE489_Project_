@@ -3,6 +3,8 @@ package com.campusconnect.app.ui
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
@@ -42,6 +44,16 @@ class MainActivity : AppCompatActivity() {
 
         navController.addOnDestinationChangedListener { _, destination, _ ->
             binding.bottomNav.isVisible = destination.id in topLevelDestinations
+            ViewCompat.requestApplyInsets(binding.navHostFragment) // re-run the listener below
+        }
+
+        // Edge-to-edge: when the bottom bar is hidden (detail screens), keep content
+        // (e.g. the Register button) above the system navigation bar.
+        ViewCompat.setOnApplyWindowInsetsListener(binding.navHostFragment) { view, insets ->
+            val navBar = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
+            val bottom = if (binding.bottomNav.isVisible) 0 else navBar.bottom
+            view.setPadding(0, 0, 0, bottom)
+            insets
         }
     }
 

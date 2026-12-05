@@ -9,6 +9,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.campusconnect.app.R
 import com.campusconnect.app.data.model.User
 import com.campusconnect.app.data.repository.AuthRepository
+import com.campusconnect.app.data.repository.SampleDataRepository
 import com.campusconnect.app.data.repository.UserRepository
 import com.campusconnect.app.util.ErrorMessages
 import com.campusconnect.app.util.OneShot
@@ -31,7 +32,8 @@ import kotlinx.coroutines.launch
  */
 class ProfileViewModel(
     private val authRepository: AuthRepository,
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val sampleDataRepository: SampleDataRepository
 ) : ViewModel() {
 
     private val _profile = MutableLiveData<UiState<User>>()
@@ -128,6 +130,22 @@ class ProfileViewModel(
         }
     }
 
+    /** Debug + admin only: writes demo notices and events (see SampleDataRepository). */
+    fun loadSampleData() {
+        if (_saving.value == true) return
+        _saving.value = true
+        viewModelScope.launch {
+            try {
+                val confirmed = sampleDataRepository.loadSampleData()
+                showMessage(if (confirmed) R.string.sample_data_loaded else R.string.sample_data_offline)
+            } catch (e: Exception) {
+                showMessage(ErrorMessages.forData(e))
+            } finally {
+                _saving.value = false
+            }
+        }
+    }
+
     fun logout() = authRepository.logout()
 
     private fun showMessage(resId: Int) {
@@ -138,7 +156,9 @@ class ProfileViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val container = appContainer()
-                ProfileViewModel(container.authRepository, container.userRepository)
+                ProfileViewModel(
+                    container.authRepository, container.userRepository, container.sampleDataRepository
+                )
             }
         }
     }

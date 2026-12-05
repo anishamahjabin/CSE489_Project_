@@ -26,7 +26,20 @@
     <fragment
         android:id="@+id/eventsFragment"
         android:name="com.campusconnect.app.ui.events.EventsFragment"
-        android:label="@string/title_events" />
+        android:label="@string/title_events">
+        <action
+            android:id="@+id/action_events_to_eventDetail"
+            app:destination="@id/eventDetailFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/eventDetailFragment"
+        android:name="com.campusconnect.app.ui.events.EventDetailFragment"
+        android:label="@string/title_event_detail">
+        <argument
+            android:name="eventId"
+            app:argType="string" />
+    </fragment>
 
     <fragment
         android:id="@+id/profileFragment"
