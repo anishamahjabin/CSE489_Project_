@@ -22,8 +22,11 @@ object FirebaseSetup {
     /** Project id used by the emulator. Must start with "demo-" (see .firebaserc). */
     const val DEMO_PROJECT_ID = "demo-campusconnect"
 
-    /** 10.0.2.2 is how the Android emulator reaches "localhost" on the computer. */
-    const val EMULATOR_HOST = "10.0.2.2"
+    /**
+     * Computer running the emulators. Default 10.0.2.2 (how the Android emulator reaches
+     * "localhost" on the computer); set with -PemulatorHost=... for a real phone.
+     */
+    val EMULATOR_HOST: String = BuildConfig.EMULATOR_HOST
     const val AUTH_EMULATOR_PORT = 9099
     const val FIRESTORE_EMULATOR_PORT = 8080
 

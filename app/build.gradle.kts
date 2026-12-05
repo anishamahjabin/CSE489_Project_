@@ -21,6 +21,14 @@ android {
         versionCode = 1
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Where the app finds the local Firebase Emulator Suite (debug builds without
+        // google-services.json). Default 10.0.2.2 = this computer, seen from the Android
+        // emulator. For a real phone on the same Wi-Fi, build with
+        //   gradlew assembleDebug -PemulatorHost=<this PC's Wi-Fi IPv4 address>
+        val emulatorHost = (project.findProperty("emulatorHost") as String?) ?: "10.0.2.2"
+        require(Regex("""[A-Za-z0-9.\-]+""").matches(emulatorHost)) { "emulatorHost must be a host name or IP address" }
+        buildConfigField("String", "EMULATOR_HOST", "\"$emulatorHost\"")
     }
 
     buildTypes {

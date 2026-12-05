@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- DEBUG BUILDS ONLY: allow plain HTTP to the local Firebase Emulator (10.0.2.2).
+<!-- DEBUG BUILDS ONLY: allow plain HTTP so the app can talk to the local Firebase
+     Emulator Suite (10.0.2.2 from the Android emulator, or the PC's Wi-Fi address
+     from a real phone; see -PemulatorHost in app/build.gradle.kts).
      Release builds keep Android's default (HTTPS only). -->
 <network-security-config>
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">10.0.2.2</domain>
-    </domain-config>
+    <base-config cleartextTrafficPermitted="true" />
 </network-security-config>

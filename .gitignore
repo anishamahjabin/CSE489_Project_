@@ -36,3 +36,6 @@ firestore-debug.log
 emulator-data/
 ui-debug.log
 *-debug.log
+
+# Built APKs handed out for testing
+dist/
