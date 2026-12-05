@@ -1,0 +1,10 @@
+package com.campusconnect.app.util
+
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.viewmodel.CreationExtras
+import com.campusconnect.app.AppContainer
+import com.campusconnect.app.CampusConnectApp
+
+/** Gives ViewModel factories access to our manual dependency container. */
+fun CreationExtras.appContainer(): AppContainer =
+    (this[APPLICATION_KEY] as CampusConnectApp).container

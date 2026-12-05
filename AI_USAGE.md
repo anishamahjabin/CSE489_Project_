@@ -1,0 +1,9 @@
+# AI Usage Log
+
+This project was built with help from an AI coding assistant (Claude Code, model Claude Opus 5.5).
+Every generated file was reviewed, built and tested by me before committing.
+
+| Step | What the AI generated | What I did myself |
+|------|-----------------------|-------------------|
+| Setup | Checked tools; looked up current stable versions (AGP 9.5.3, Gradle 9.9.3, Kotlin 2.5.0, Firebase BoM 35.2.0); generated Gradle project, version catalog, wrapper, .gitignore. | Firebase login in the browser; Firebase console steps. |
+| 1. Project setup | Package structure (data/model, data/repository, ui/auth, ui/notices, ui/events, ui/profile, util), `Constants`, `UiState`, manual DI `AppContainer`, Material 3 DayNight theme, bottom-navigation shell with 3 placeholder tabs. | Reviewed the structure. |

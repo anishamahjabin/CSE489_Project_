@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Light colour scheme (Material 3 roles). Dark values live in values-night/colors.xml. -->
+<resources>
+    <color name="md_primary">#1B5FA8</color>
+    <color name="md_on_primary">#FFFFFF</color>
+    <color name="md_primary_container">#D4E3FF</color>
+    <color name="md_on_primary_container">#001C3A</color>
+    <color name="md_secondary">#00696E</color>
+    <color name="md_on_secondary">#FFFFFF</color>
+    <color name="md_secondary_container">#9CF0F5</color>
+    <color name="md_on_secondary_container">#002022</color>
+    <color name="md_tertiary">#8B4A00</color>
+    <color name="md_on_tertiary">#FFFFFF</color>
+    <color name="md_tertiary_container">#FFDCC2</color>
+    <color name="md_on_tertiary_container">#2D1600</color>
+</resources>

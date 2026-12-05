@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main_nav_graph"
+    app:startDestination="@id/noticesFragment"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <fragment
+        android:id="@+id/noticesFragment"
+        android:name="com.campusconnect.app.ui.notices.NoticesFragment"
+        android:label="@string/title_notices" />
+
+    <fragment
+        android:id="@+id/eventsFragment"
+        android:name="com.campusconnect.app.ui.events.EventsFragment"
+        android:label="@string/title_events" />
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="com.campusconnect.app.ui.profile.ProfileFragment"
+        android:label="@string/title_profile" />
+</navigation>
