@@ -5,4 +5,66 @@
     <string name="title_notices">Notices</string>
     <string name="title_events">Events</string>
     <string name="title_profile">Profile</string>
+
+    <!-- Auth: login -->
+    <string name="login_subtitle">Sign in with your student account</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_password">Password</string>
+    <string name="action_login">Log in</string>
+    <string name="action_forgot_password">Forgot password?</string>
+    <string name="action_go_to_register">New here? Create an account</string>
+    <string name="action_go_to_login">Back to log in</string>
+
+    <!-- Auth: register -->
+    <string name="register_title">Create account</string>
+    <string name="hint_full_name">Full name</string>
+    <string name="hint_student_id">Student ID</string>
+    <string name="hint_department">Department</string>
+    <string name="hint_confirm_password">Confirm password</string>
+    <string name="helper_password">At least 8 characters, with a letter and a number</string>
+    <string name="action_register">Register</string>
+    <string name="register_success">Account created. We sent a verification link to your email.</string>
+
+    <string-array name="departments">
+        <item>Computer Science &amp; Engineering</item>
+        <item>Electrical &amp; Electronic Engineering</item>
+        <item>Civil Engineering</item>
+        <item>Architecture</item>
+        <item>Business Administration</item>
+        <item>Economics</item>
+        <item>English</item>
+        <item>Law</item>
+        <item>Pharmacy</item>
+        <item>Mathematics &amp; Natural Sciences</item>
+    </string-array>
+
+    <!-- Auth: forgot password -->
+    <string name="forgot_title">Reset password</string>
+    <string name="forgot_subtitle">Enter your account email and we will send you a link to reset your password.</string>
+    <string name="action_send_reset">Send reset link</string>
+    <string name="forgot_success">If an account exists for this email, a reset link is on its way. Check your inbox and spam folder.</string>
+
+    <!-- Validation errors -->
+    <string name="error_required">This field is required</string>
+    <string name="error_name_short">Name must be at least %1$d characters</string>
+    <string name="error_invalid_email">Enter a valid email address</string>
+    <string name="error_email_domain">Use your university email (@%1$s)</string>
+    <string name="error_password_short">Password must be at least %1$d characters</string>
+    <string name="error_password_letter_number">Password must contain a letter and a number</string>
+    <string name="error_password_mismatch">Passwords do not match</string>
+
+    <!-- Auth / data errors -->
+    <string name="error_network">No internet connection. Check your connection and try again.</string>
+    <string name="error_too_many_attempts">Too many attempts. Please wait a few minutes and try again.</string>
+    <string name="error_email_in_use">An account with this email already exists. Try logging in.</string>
+    <string name="error_weak_password">That password is too weak. Choose a stronger one.</string>
+    <string name="error_no_account">No account found for this email. Create an account first.</string>
+    <string name="error_wrong_credentials">Incorrect email or password.</string>
+    <string name="error_offline">You are offline and this data is not saved on the device yet. Connect to the internet and retry.</string>
+    <string name="error_permission">You do not have permission to do this.</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="error_firebase_not_configured">Firebase is not configured. Add app/google-services.json and rebuild (see README).</string>
+
+    <!-- Profile -->
+    <string name="action_logout">Log out</string>
 </resources>

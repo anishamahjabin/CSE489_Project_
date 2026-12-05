@@ -7,3 +7,4 @@ Every generated file was reviewed, built and tested by me before committing.
 |------|-----------------------|-------------------|
 | Setup | Checked tools; looked up current stable versions (AGP 9.5.3, Gradle 9.9.3, Kotlin 2.5.0, Firebase BoM 35.2.0); generated Gradle project, version catalog, wrapper, .gitignore. | Firebase login in the browser; Firebase console steps. |
 | 1. Project setup | Package structure (data/model, data/repository, ui/auth, ui/notices, ui/events, ui/profile, util), `Constants`, `UiState`, manual DI `AppContainer`, Material 3 DayNight theme, bottom-navigation shell with 3 placeholder tabs. | Reviewed the structure. |
+| 2. Authentication | `Validators` + 24 JUnit tests, `User` model, `UserRepository`, `AuthRepository`, `ErrorMessages` (FirebaseAuthException → friendly text), Splash/Auth activities, Login / Register / Forgot-password fragments + ViewModels, logout. | Tested register, login, reset, logout and rotation on the emulator. |
