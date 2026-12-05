@@ -1,0 +1,33 @@
+# Gradle / build
+.gradle/
+build/
+**/build/
+.kotlin/
+
+# Local config
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing
+*.keystore
+*.jks
+
+# Secrets: service-account keys and similar
+*service-account*.json
+*serviceAccount*.json
+*-adminsdk-*.json
+*credentials*.json
+.env
+
+# Firebase config: kept out until the GitHub repo is confirmed private
+app/google-services.json
+
+# Firebase CLI
+.firebase/
+firebase-debug.log
+firestore-debug.log
