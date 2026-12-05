@@ -11,8 +11,10 @@ import androidx.navigation.fragment.findNavController
 import com.campusconnect.app.R
 import com.campusconnect.app.databinding.FragmentEventsBinding
 import com.campusconnect.app.ui.common.hide
+import com.campusconnect.app.ui.common.setup
 import com.campusconnect.app.ui.common.showLoading
 import com.campusconnect.app.ui.common.showMessage
+import com.campusconnect.app.util.Constants
 import com.campusconnect.app.util.UiState
 
 /** Events tab: upcoming events, soonest first. Tapping one opens the detail screen. */
@@ -36,6 +38,14 @@ class EventsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         binding.recyclerEvents.adapter = adapter
+        binding.filterBar.setup(
+            hintRes = R.string.search_events_hint,
+            categories = Constants.EVENT_CATEGORIES,
+            query = viewModel.query,
+            selectedCategory = viewModel.category,
+            onQueryChanged = viewModel::setQuery,
+            onCategoryChanged = viewModel::setCategory
+        )
 
         viewModel.state.observe(viewLifecycleOwner) { state ->
             binding.recyclerEvents.isVisible = state is UiState.Success

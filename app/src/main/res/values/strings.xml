@@ -99,6 +99,15 @@
     <string name="sample_data_loaded">Sample notices and events loaded.</string>
     <string name="sample_data_offline">You are offline. The sample data will be uploaded when you are back online.</string>
 
+    <!-- Search & filters -->
+    <string name="search_notices_hint">Search notices</string>
+    <string name="search_events_hint">Search by title or venue</string>
+    <string name="filter_all">All</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="empty_search_notices">No notices match your search or filter.</string>
+    <string name="empty_search_events">No events match your search or filter.</string>
+
     <!-- Shared states -->
     <string name="loading">Loading</string>
     <string name="action_retry">Retry</string>
