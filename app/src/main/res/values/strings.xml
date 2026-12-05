@@ -68,6 +68,14 @@
     <string name="error_profile_missing">Your profile could not be found. Try logging out and in again.</string>
     <string name="error_not_found">This item no longer exists.</string>
 
+    <!-- Notices -->
+    <string name="title_notice_detail">Notice</string>
+    <string name="empty_notices">No notices yet. Check back later.</string>
+    <string name="cd_pinned">Pinned notice</string>
+    <string name="pinned">Pinned</string>
+    <!-- e.g. "Sat, 5 Dec 2026 • 3:30 PM · Registrar's Office" -->
+    <string name="notice_meta">%1$s · %2$s</string>
+
     <!-- Shared states -->
     <string name="loading">Loading</string>
     <string name="action_retry">Retry</string>

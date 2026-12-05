@@ -1,13 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Signed-in navigation: 3 bottom-nav tabs plus detail screens. -->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main_nav_graph"
-    app:startDestination="@id/noticesFragment"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    app:startDestination="@id/noticesFragment">
 
     <fragment
         android:id="@+id/noticesFragment"
         android:name="com.campusconnect.app.ui.notices.NoticesFragment"
-        android:label="@string/title_notices" />
+        android:label="@string/title_notices">
+        <action
+            android:id="@+id/action_notices_to_noticeDetail"
+            app:destination="@id/noticeDetailFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/noticeDetailFragment"
+        android:name="com.campusconnect.app.ui.notices.NoticeDetailFragment"
+        android:label="@string/title_notice_detail">
+        <argument
+            android:name="noticeId"
+            app:argType="string" />
+    </fragment>
 
     <fragment
         android:id="@+id/eventsFragment"

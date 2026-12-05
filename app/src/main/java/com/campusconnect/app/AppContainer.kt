@@ -1,6 +1,7 @@
 package com.campusconnect.app
 
 import com.campusconnect.app.data.repository.AuthRepository
+import com.campusconnect.app.data.repository.NoticeRepository
 import com.campusconnect.app.data.repository.UserRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -32,4 +33,5 @@ class AppContainer {
 
     val userRepository by lazy { UserRepository(firestore) }
     val authRepository by lazy { AuthRepository(auth, userRepository) }
+    val noticeRepository by lazy { NoticeRepository(firestore) }
 }
