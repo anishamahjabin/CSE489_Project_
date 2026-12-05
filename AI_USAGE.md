@@ -1,14 +1,22 @@
 # AI Usage Log
 
 This project was built with help from an AI coding assistant (Claude Code, model Claude Opus 5.5).
-Every generated file was reviewed, built and tested by me before committing.
+The assistant generated code and documentation, then built it, ran the unit tests, and tried each
+feature on the Android emulator before every commit. I directed the work, made the decisions listed
+below, reviewed the result and tested it myself.
 
-| Step | What the AI generated | What I did myself |
-|------|-----------------------|-------------------|
-| Setup | Checked tools; looked up current stable versions (AGP 9.5.3, Gradle 9.9.3, Kotlin 2.5.0, Firebase BoM 35.2.0); generated Gradle project, version catalog, wrapper, .gitignore. | Firebase login in the browser; Firebase console steps. |
-| 1. Project setup | Package structure (data/model, data/repository, ui/auth, ui/notices, ui/events, ui/profile, util), `Constants`, `UiState`, manual DI `AppContainer`, Material 3 DayNight theme, bottom-navigation shell with 3 placeholder tabs. | Reviewed the structure. |
-| 2. Authentication | `Validators` + 24 JUnit tests, `User` model, `UserRepository`, `AuthRepository`, `ErrorMessages` (FirebaseAuthException → friendly text), Splash/Auth activities, Login / Register / Forgot-password fragments + ViewModels, logout. | Tested register, login, reset, logout and rotation on the emulator. |
-| 2b. Local Firebase | Because the Firebase console requires 2-Step Verification on the Google account, added the official Firebase Local Emulator Suite: `FirebaseSetup` (debug builds use a `demo-` project when google-services.json is missing), `firebase.json`, `.firebaserc`, `firestore.rules` (full rules, written early because the emulator enforces them), `start-emulators.bat`, debug-only cleartext config for 10.0.2.2. Form UX fixes (errors clear on edit, password eye stays visible). Verified register → users doc → session → logout on the Android emulator. | Decided to use the emulator for now. |
-| 3. Profile | `ProfileViewModel`/`ProfileFragment`: view profile, edit name + department (student ID and email read-only), verification banner with resend / "I've verified", logout. Shared `view_state.xml` (loading/empty/error + retry), `DateFormats`, offline-aware writes (`awaitOrQueuedOffline`). | Checked edit + verification on the emulator. |
-| 4. Notice Board | `Notice` model, `NoticeRepository` (newest first from Firestore, pinned-first sort on device to avoid a composite index), `NoticesViewModel` + `NoticesFragment` + `NoticeAdapter` (ListAdapter/DiffUtil), `NoticeDetailViewModel` + `NoticeDetailFragment`, loading/empty/error states. | Checked list order, preview and detail on the emulator. |
-| 5. Events | `CampusEvent` + `Registration` models, `EventRepository` (upcoming query; register/unregister in Firestore **transactions** that check capacity), `EventsViewModel`/`EventsFragment`/`EventAdapter`, `EventDetailViewModel`/`EventDetailFragment` (3 button states + Snackbars), `SampleDataRepository` + debug/admin-only button. Verified register ? cancel ? full on the emulator and ran 12 security-rule checks as a student. | Set my account to admin in the Emulator UI to load sample data. |
+| Step | What the AI generated | What I did / decided |
+|------|-----------------------|----------------------|
+| Setup | Checked installed tools. Looked up current stable versions (AGP 9.5.3, Gradle 9.9.3, Kotlin 2.5.0, Firebase BoM 35.2.0). Generated the Gradle project, version catalog, wrapper and .gitignore. | Wrote the project brief and the rules (free plan only, no secrets in git). Logged in to the Firebase CLI. |
+| 1. Project structure | Packages (data/model, data/repository, ui/…, util), `Constants`, `UiState`, manual DI `AppContainer`, Material 3 theme, bottom-navigation shell. | Reviewed the structure. |
+| 2. Authentication | `Validators` + 24 JUnit tests, `User` model, `AuthRepository`, `UserRepository`, `ErrorMessages`, Splash/Auth activities, Login / Register / Forgot-password screens. | Tested register, login, reset and logout. |
+| 2b. Local Firebase | Firebase Local Emulator Suite setup (`FirebaseSetup`, `firebase.json`, `start-emulators.bat`), full `firestore.rules`, debug-only cleartext config. | Decided to use the emulator because the Firebase console required 2-Step Verification that I could not complete. |
+| 3. Profile | Profile view/edit (name, department), email-verification banner, logout, shared loading/empty/error view, offline-aware saves. | Tested editing and verification. |
+| 4. Notice Board | `Notice` model, `NoticeRepository`, list (pinned first) + detail screens with ListAdapter/DiffUtil. | Checked order and detail screen. |
+| 5. Events | `CampusEvent`/`Registration` models, `EventRepository` with Firestore **transactions**, list + detail screens, debug/admin sample-data button. Checked 12 security-rule cases. | Made my account admin in the Emulator UI and loaded sample data. Tested register / cancel / full. |
+| 6. Search & Filters | `SearchFilter` + 7 JUnit tests, shared filter bar (search box + category chips), filter state in `SavedStateHandle`. Made the emulator host configurable for real-phone testing. | Tested search, chips and rotation. |
+| 7. Docs | README (setup, architecture, decisions), this log, setup log, demo script. | Reviewed and edited the documents. |
+
+**What I learned / checked myself:** how MVVM separates UI from data, why the event registration
+must be a transaction, how the Firestore rules stop a student from changing other people's data,
+and how the UiState sealed class drives the loading / empty / error screens.
