@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -13,6 +14,7 @@ import com.campusconnect.app.R
 import com.campusconnect.app.databinding.FragmentRegisterBinding
 import com.campusconnect.app.ui.MainActivity
 import com.campusconnect.app.util.UiState
+import com.campusconnect.app.util.clearErrorOnEdit
 import com.campusconnect.app.util.startFresh
 
 /** Registration form. Input text survives rotation automatically (views with ids save their state). */
@@ -29,6 +31,13 @@ class RegisterFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         binding.buttonRegister.setOnClickListener { submit() }
+        binding.inputConfirmPassword.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) { submit(); true } else false
+        }
+        listOf(
+            binding.layoutName, binding.layoutStudentId, binding.layoutDepartment,
+            binding.layoutEmail, binding.layoutPassword, binding.layoutConfirmPassword
+        ).forEach { it.clearErrorOnEdit() }
         binding.buttonBackToLogin.setOnClickListener { findNavController().popBackStack() }
 
         viewModel.fieldErrors.observe(viewLifecycleOwner) { e ->

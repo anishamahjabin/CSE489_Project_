@@ -53,7 +53,7 @@
         <!-- Exposed dropdown menu: the list comes from @array/departments. -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/layoutDepartment"
-            style="@style/Widget.Material3.TextInputLayout.FilledBox.ExposedDropdownMenu"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
@@ -90,6 +90,7 @@
             android:layout_marginTop="12dp"
             android:hint="@string/hint_password"
             app:endIconMode="password_toggle"
+            app:errorIconDrawable="@null"
             app:helperText="@string/helper_password">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -107,7 +108,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:hint="@string/hint_confirm_password"
-            app:endIconMode="password_toggle">
+            app:endIconMode="password_toggle"
+            app:errorIconDrawable="@null">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/inputConfirmPassword"

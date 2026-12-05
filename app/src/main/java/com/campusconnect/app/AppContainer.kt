@@ -13,8 +13,22 @@ import com.google.firebase.firestore.FirebaseFirestore
  * so previously loaded data is still shown when the device is offline.
  */
 class AppContainer {
-    val auth: FirebaseAuth by lazy { FirebaseAuth.getInstance() }
-    val firestore: FirebaseFirestore by lazy { FirebaseFirestore.getInstance() }
+
+    val auth: FirebaseAuth by lazy {
+        FirebaseAuth.getInstance().apply {
+            if (FirebaseSetup.usingEmulator) {
+                useEmulator(FirebaseSetup.EMULATOR_HOST, FirebaseSetup.AUTH_EMULATOR_PORT)
+            }
+        }
+    }
+
+    val firestore: FirebaseFirestore by lazy {
+        FirebaseFirestore.getInstance().apply {
+            if (FirebaseSetup.usingEmulator) {
+                useEmulator(FirebaseSetup.EMULATOR_HOST, FirebaseSetup.FIRESTORE_EMULATOR_PORT)
+            }
+        }
+    }
 
     val userRepository by lazy { UserRepository(firestore) }
     val authRepository by lazy { AuthRepository(auth, userRepository) }

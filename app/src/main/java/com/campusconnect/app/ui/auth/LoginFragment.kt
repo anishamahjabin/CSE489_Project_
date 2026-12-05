@@ -13,6 +13,7 @@ import com.campusconnect.app.R
 import com.campusconnect.app.databinding.FragmentLoginBinding
 import com.campusconnect.app.ui.MainActivity
 import com.campusconnect.app.util.UiState
+import com.campusconnect.app.util.clearErrorOnEdit
 import com.campusconnect.app.util.startFresh
 
 /** Email + password login. All logic lives in [LoginViewModel]; this class only draws the UI. */
@@ -29,6 +30,8 @@ class LoginFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         binding.buttonLogin.setOnClickListener { submit() }
+        binding.layoutEmail.clearErrorOnEdit()
+        binding.layoutPassword.clearErrorOnEdit()
         binding.inputPassword.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) { submit(); true } else false
         }

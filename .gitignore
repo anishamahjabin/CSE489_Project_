@@ -31,3 +31,8 @@ app/google-services.json
 .firebase/
 firebase-debug.log
 firestore-debug.log
+
+# Local emulator data (test accounts, sample data)
+emulator-data/
+ui-debug.log
+*-debug.log

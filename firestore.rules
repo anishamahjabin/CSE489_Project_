@@ -1,0 +1,115 @@
+rules_version = '2';
+
+// CampusConnect Firestore security rules.
+// Rules are checked by Firestore on the server, so they protect the data
+// even if someone modifies the app. Anything not explicitly allowed is DENIED.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Helper functions ----------
+
+    // True when the request comes from a signed-in user.
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // True when the request comes from the user who owns document {uid}.
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // True when the caller's own users/{uid} document has role == "admin".
+    // (Reads that document; if it does not exist the check is simply false.)
+    function isAdmin() {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin";
+    }
+
+    // Path of the caller's registration document for an event.
+    function myRegistration(eventId) {
+      return /databases/$(database)/documents/events/$(eventId)/registrations/$(request.auth.uid);
+    }
+
+    // ---------- users/{uid} ----------
+    match /users/{uid} {
+      // A user can read only their own profile.
+      allow read: if isOwner(uid);
+
+      // A user can create only their own profile, and only as a "student"
+      // (nobody can make themselves an admin from the app).
+      allow create: if isOwner(uid)
+        && request.resource.data.role == "student";
+
+      // A user can update only their own profile, and only the editable fields
+      // (name, department). This also means role, studentId and email can never change.
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["name", "department"]);
+
+      // Profiles cannot be deleted from the app.
+      allow delete: if false;
+    }
+
+    // ---------- notices/{noticeId} ----------
+    match /notices/{noticeId} {
+      // Every signed-in user can read notices.
+      allow read: if signedIn();
+
+      // Only admins can create, edit or delete notices.
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ---------- events/{eventId} ----------
+    match /events/{eventId} {
+      // Every signed-in user can read events.
+      allow read: if signedIn();
+
+      // Only admins can create or delete events.
+      allow create, delete: if isAdmin();
+
+      // Admins can update anything. Students may update ONLY registeredCount,
+      // and only by exactly +1 (when they register) or -1 (when they cancel).
+      // existsAfter() makes sure the matching registration document is created
+      // (or deleted) in the SAME transaction, so the count cannot be faked.
+      allow update: if isAdmin() || (
+        signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["registeredCount"])
+        && (
+          // Register: count goes up by 1, stays within capacity, registration is being created.
+          (request.resource.data.registeredCount == resource.data.registeredCount + 1
+            && request.resource.data.registeredCount <= resource.data.capacity
+            && !exists(myRegistration(eventId))
+            && existsAfter(myRegistration(eventId)))
+          ||
+          // Cancel: count goes down by 1, never below 0, registration is being deleted.
+          (request.resource.data.registeredCount == resource.data.registeredCount - 1
+            && request.resource.data.registeredCount >= 0
+            && exists(myRegistration(eventId))
+            && !existsAfter(myRegistration(eventId)))
+        )
+      );
+
+      // ---------- events/{eventId}/registrations/{uid} ----------
+      match /registrations/{uid} {
+        // A user can read their own registration (admins can read all).
+        allow read: if isOwner(uid) || isAdmin();
+
+        // A user can create only THEIR OWN registration (document id = their uid),
+        // and only while registeredCount goes up by 1 in the same transaction
+        // (so nobody can register without taking a seat and skip the capacity check).
+        allow create: if isOwner(uid)
+          && request.resource.data.uid == uid
+          && getAfter(/databases/$(database)/documents/events/$(eventId)).data.registeredCount
+             == get(/databases/$(database)/documents/events/$(eventId)).data.registeredCount + 1;
+
+        // A user can delete only their own registration (cancel),
+        // and only while registeredCount goes down by 1 in the same transaction.
+        allow delete: if isOwner(uid)
+          && getAfter(/databases/$(database)/documents/events/$(eventId)).data.registeredCount
+             == get(/databases/$(database)/documents/events/$(eventId)).data.registeredCount - 1;
+
+        // Registrations are never edited.
+        allow update: if false;
+      }
+    }
+  }
+}

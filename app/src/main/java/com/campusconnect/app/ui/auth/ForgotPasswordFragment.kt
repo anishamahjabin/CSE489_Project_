@@ -10,6 +10,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.campusconnect.app.databinding.FragmentForgotPasswordBinding
 import com.campusconnect.app.util.UiState
+import com.campusconnect.app.util.clearErrorOnEdit
 
 /** Asks for an email and sends a Firebase password-reset link to it. */
 class ForgotPasswordFragment : Fragment() {
@@ -31,6 +32,7 @@ class ForgotPasswordFragment : Fragment() {
         binding.buttonSend.setOnClickListener {
             viewModel.sendResetEmail(binding.inputEmail.text.toString())
         }
+        binding.layoutEmail.clearErrorOnEdit()
         binding.buttonBackToLogin.setOnClickListener { findNavController().popBackStack() }
 
         viewModel.emailError.observe(viewLifecycleOwner) {
