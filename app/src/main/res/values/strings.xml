@@ -23,7 +23,7 @@
     <string name="hint_confirm_password">Confirm password</string>
     <string name="helper_password">At least 8 characters, with a letter and a number</string>
     <string name="action_register">Register</string>
-    <string name="register_success">Account created. We sent a verification link to your email.</string>
+    <string name="register_success">Account created. Welcome to CampusConnect!</string>
 
     <string-array name="departments">
         <item>Computer Science &amp; Engineering</item>
@@ -65,6 +65,7 @@
     <string name="error_generic">Something went wrong. Please try again.</string>
     <string name="error_firebase_not_configured">Firebase is not configured. Add app/google-services.json and rebuild (see README).</string>
 
+    <string name="error_reset_not_available">Password reset by email is not available in the phone-only version.</string>
     <string name="error_profile_missing">Your profile could not be found. Try logging out and in again.</string>
     <string name="error_not_found">This item no longer exists.</string>
 
@@ -114,13 +115,6 @@
 
     <!-- Profile -->
     <string name="action_logout">Log out</string>
-    <string name="email_verified">Email verified</string>
-    <string name="verify_banner">Your email is not verified yet. Open the link we sent you, then tap “I’ve verified”.</string>
-    <string name="action_resend_verification">Resend verification email</string>
-    <string name="action_ive_verified">I’ve verified</string>
-    <string name="verification_sent">Verification email sent. Check your inbox and spam folder.</string>
-    <string name="verification_done">Thanks! Your email is verified.</string>
-    <string name="verification_not_yet">Not verified yet. Open the link in the email first.</string>
     <string name="helper_read_only">Cannot be changed</string>
     <string name="action_save_changes">Save changes</string>
     <string name="profile_saved">Profile updated</string>

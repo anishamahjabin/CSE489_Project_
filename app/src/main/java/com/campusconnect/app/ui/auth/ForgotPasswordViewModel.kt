@@ -14,7 +14,7 @@ import com.campusconnect.app.util.Validators
 import com.campusconnect.app.util.appContainer
 import kotlinx.coroutines.launch
 
-/** Forgot-password logic: validates the email and asks Firebase to send a reset link. */
+/** Forgot-password logic: validates the email and asks Firebase to send a reset link (Firebase backend only). */
 class ForgotPasswordViewModel(private val authRepository: AuthRepository) : ViewModel() {
 
     private val _emailError = MutableLiveData<ValidationError?>(null)

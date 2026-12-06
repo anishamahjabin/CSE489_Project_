@@ -11,11 +11,12 @@ below, reviewed the result and tested it myself.
 | 1. Project structure | Packages (data/model, data/repository, ui/…, util), `Constants`, `UiState`, manual DI `AppContainer`, Material 3 theme, bottom-navigation shell. | Reviewed the structure. |
 | 2. Authentication | `Validators` + 24 JUnit tests, `User` model, `AuthRepository`, `UserRepository`, `ErrorMessages`, Splash/Auth activities, Login / Register / Forgot-password screens. | Tested register, login, reset and logout. |
 | 2b. Local Firebase | Firebase Local Emulator Suite setup (`FirebaseSetup`, `firebase.json`, `start-emulators.bat`), full `firestore.rules`, debug-only cleartext config. | Decided to use the emulator because the Firebase console required 2-Step Verification that I could not complete. |
-| 3. Profile | Profile view/edit (name, department), email-verification banner, logout, shared loading/empty/error view, offline-aware saves. | Tested editing and verification. |
+| 3. Profile | Profile view/edit (name, department), logout, shared loading/empty/error view, offline-aware saves. | Tested editing. |
 | 4. Notice Board | `Notice` model, `NoticeRepository`, list (pinned first) + detail screens with ListAdapter/DiffUtil. | Checked order and detail screen. |
 | 5. Events | `CampusEvent`/`Registration` models, `EventRepository` with Firestore **transactions**, list + detail screens, debug/admin sample-data button. Checked 12 security-rule cases. | Made my account admin in the Emulator UI and loaded sample data. Tested register / cancel / full. |
 | 6. Search & Filters | `SearchFilter` + 7 JUnit tests, shared filter bar (search box + category chips), filter state in `SavedStateHandle`. Made the emulator host configurable for real-phone testing. | Tested search, chips and rotation. |
-| 7. Docs | README (setup, architecture, decisions), this log, setup log, demo script. | Reviewed and edited the documents. |
+| 7. Phone-only mode | Repository interfaces with Firebase and on-device implementations, `LocalStore` (JSON file + lock), `PasswordHasher` (salted PBKDF2) + 5 JUnit tests, removed email verification. | Asked for simple email + password login with no verification that works on my phone without a PC. Tested it on my phone. |
+| 8. Docs | README (setup, architecture, decisions), this log, setup log, demo script. | Reviewed and edited the documents. |
 
 **What I learned / checked myself:** how MVVM separates UI from data, why the event registration
 must be a transaction, how the Firestore rules stop a student from changing other people's data,

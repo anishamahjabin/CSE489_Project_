@@ -1,88 +1,30 @@
 package com.campusconnect.app.data.repository
 
-import com.campusconnect.app.data.model.User
-import com.campusconnect.app.util.Constants
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.FirebaseUser
-import kotlinx.coroutines.tasks.await
-
 /**
- * Wraps Firebase Authentication (email + password).
+ * Sign-up, sign-in and sign-out with email + password.
  *
- * Passwords are only ever passed to Firebase Auth; they are never stored or logged by the app.
- * Firebase Auth keeps the user signed in across app restarts automatically (session persistence).
+ * Two implementations:
+ * - [com.campusconnect.app.data.repository.firebase.FirebaseAuthRepository]: Firebase Authentication.
+ * - [com.campusconnect.app.data.repository.local.LocalAuthRepository]: phone-only mode, accounts
+ *   saved on the device (password stored only as a salted PBKDF2 hash).
+ *
+ * The session is remembered across app restarts in both.
  */
-class AuthRepository(
-    private val auth: FirebaseAuth,
-    private val userRepository: UserRepository
-) {
+interface AuthRepository {
 
-    /** The signed-in Firebase user, or null when signed out. */
-    val currentUser: FirebaseUser? get() = auth.currentUser
+    /** The signed-in user's id, or null when signed out. */
+    val currentUserId: String?
 
-    suspend fun login(email: String, password: String) {
-        auth.signInWithEmailAndPassword(email, password).await()
-    }
+    /** True if this backend can send password-reset emails. */
+    val supportsPasswordReset: Boolean
 
-    /**
-     * Creates the Auth account, then the users/{uid} profile (role = "student"),
-     * then sends a verification email.
-     *
-     * If writing the profile fails, the new Auth account is deleted again so the
-     * user can simply retry registration instead of being stuck without a profile.
-     */
-    suspend fun register(
-        name: String,
-        studentId: String,
-        department: String,
-        email: String,
-        password: String
-    ) {
-        val firebaseUser = auth.createUserWithEmailAndPassword(email, password).await().user
-            ?: throw IllegalStateException("User was not created")
+    /** Signs in. Throws if the email/password do not match an account. */
+    suspend fun login(email: String, password: String)
 
-        val profile = User(
-            uid = firebaseUser.uid,
-            name = name,
-            studentId = studentId,
-            department = department,
-            email = email,
-            role = Constants.ROLE_STUDENT
-        )
-        try {
-            userRepository.createUser(profile)
-        } catch (e: Exception) {
-            try {
-                firebaseUser.delete().await() // best-effort rollback
-            } catch (_: Exception) {
-                // Ignore: the original error below is the one worth showing.
-            }
-            throw e
-        }
+    /** Creates the account and its users/{uid} profile (role = "student"), then signs in. */
+    suspend fun register(name: String, studentId: String, department: String, email: String, password: String)
 
-        // A failed verification email should not fail the whole registration;
-        // the user can resend it from the Profile screen.
-        try {
-            firebaseUser.sendEmailVerification().await()
-        } catch (_: Exception) {
-            // Ignored on purpose (see comment above).
-        }
-    }
+    suspend fun sendPasswordReset(email: String)
 
-    suspend fun sendPasswordReset(email: String) {
-        auth.sendPasswordResetEmail(email).await()
-    }
-
-    suspend fun sendVerificationEmail() {
-        currentUser?.sendEmailVerification()?.await()
-    }
-
-    /** Refreshes the user from the server and returns whether the email is now verified. */
-    suspend fun reloadIsEmailVerified(): Boolean {
-        val user = currentUser ?: return false
-        user.reload().await()
-        return auth.currentUser?.isEmailVerified == true
-    }
-
-    fun logout() = auth.signOut()
+    fun logout()
 }

@@ -17,6 +17,7 @@ What was installed and configured, in order.
 6. **App wiring:** `FirebaseSetup` uses real Firebase when `app/google-services.json` exists.
    Otherwise, in debug builds, it uses the emulator at `10.0.2.2`, or at the host given by
    `-PemulatorHost=...`.
-7. **Verified:** build, 31 unit tests, app on the Android emulator, and 12 security-rule checks.
+7. **Phone-only mode:** `-Pbackend=local` builds an APK that keeps all data on the phone (no PC needed).
+8. **Verified:** build, 36 unit tests, app on the Android emulator, and 12 security-rule checks.
 
 No billing was enabled. No paid products were used. No secrets are committed.

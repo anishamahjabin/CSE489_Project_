@@ -77,7 +77,7 @@ class EventDetailViewModel(
                     _state.value = UiState.Error(R.string.error_not_found)
                     return@launch
                 }
-                val uid = authRepository.currentUser?.uid
+                val uid = authRepository.currentUserId
                 val registered = uid != null && eventRepository.isRegistered(eventId, uid)
                 _state.value = UiState.Success(Details(event, registered))
             } catch (e: Exception) {
@@ -89,7 +89,7 @@ class EventDetailViewModel(
     /** Register if not registered; cancel if already registered. */
     fun onRegisterButtonClicked() {
         val details = (_state.value as? UiState.Success)?.data ?: return
-        val uid = authRepository.currentUser?.uid ?: return
+        val uid = authRepository.currentUserId ?: return
         if (_busy.value == true) return
 
         _busy.value = true

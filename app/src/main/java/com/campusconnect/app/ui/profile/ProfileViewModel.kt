@@ -23,7 +23,6 @@ import kotlinx.coroutines.launch
  * Profile tab logic.
  *
  * - [profile]: the user's users/{uid} document (Loading / Success / Error).
- * - [emailVerified]: drives the "verify your email" banner.
  * - [saving] / [nameError] / [departmentError]: the edit form.
  * - [message]: one-time Snackbar messages.
  *
@@ -38,9 +37,6 @@ class ProfileViewModel(
 
     private val _profile = MutableLiveData<UiState<User>>()
     val profile: LiveData<UiState<User>> = _profile
-
-    private val _emailVerified = MutableLiveData(authRepository.currentUser?.isEmailVerified == true)
-    val emailVerified: LiveData<Boolean> = _emailVerified
 
     private val _saving = MutableLiveData(false)
     val saving: LiveData<Boolean> = _saving
@@ -60,7 +56,7 @@ class ProfileViewModel(
      */
     var formFilled = false
 
-    private val uid: String? get() = authRepository.currentUser?.uid
+    private val uid: String? get() = authRepository.currentUserId
 
     init {
         loadProfile()
@@ -102,30 +98,6 @@ class ProfileViewModel(
                 showMessage(ErrorMessages.forData(e))
             } finally {
                 _saving.value = false
-            }
-        }
-    }
-
-    fun resendVerificationEmail() {
-        viewModelScope.launch {
-            try {
-                authRepository.sendVerificationEmail()
-                showMessage(R.string.verification_sent)
-            } catch (e: Exception) {
-                showMessage(ErrorMessages.forAuth(e))
-            }
-        }
-    }
-
-    /** Called after the user clicked the link in the email ("I've verified"). */
-    fun refreshVerificationStatus() {
-        viewModelScope.launch {
-            try {
-                val verified = authRepository.reloadIsEmailVerified()
-                _emailVerified.value = verified
-                showMessage(if (verified) R.string.verification_done else R.string.verification_not_yet)
-            } catch (e: Exception) {
-                showMessage(ErrorMessages.forAuth(e))
             }
         }
     }

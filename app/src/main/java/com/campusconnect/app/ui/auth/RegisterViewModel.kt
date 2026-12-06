@@ -16,8 +16,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Registration screen logic. It validates every field with [Validators], then asks
- * [AuthRepository] to create the account and the users/{uid} profile, and to send
- * the verification email.
+ * [AuthRepository] to create the account and the users/{uid} profile.
+ * No email verification step: email + password is all that is needed.
  */
 class RegisterViewModel(private val authRepository: AuthRepository) : ViewModel() {
 

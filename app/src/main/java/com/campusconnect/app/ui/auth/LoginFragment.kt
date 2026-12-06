@@ -9,6 +9,7 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import com.campusconnect.app.CampusConnectApp
 import com.campusconnect.app.R
 import com.campusconnect.app.databinding.FragmentLoginBinding
 import com.campusconnect.app.ui.MainActivity
@@ -38,6 +39,9 @@ class LoginFragment : Fragment() {
         binding.buttonRegister.setOnClickListener {
             findNavController().navigate(R.id.action_login_to_register)
         }
+        // Password reset needs an email service, so it is hidden in the phone-only version.
+        val app = requireActivity().application as CampusConnectApp
+        binding.buttonForgotPassword.isVisible = app.container.authRepository.supportsPasswordReset
         binding.buttonForgotPassword.setOnClickListener {
             findNavController().navigate(
                 R.id.action_login_to_forgotPassword,

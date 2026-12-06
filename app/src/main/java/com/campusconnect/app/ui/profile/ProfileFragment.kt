@@ -44,8 +44,6 @@ class ProfileFragment : Fragment() {
             )
         }
         binding.buttonSampleData.setOnClickListener { viewModel.loadSampleData() }
-        binding.buttonResend.setOnClickListener { viewModel.resendVerificationEmail() }
-        binding.buttonIveVerified.setOnClickListener { viewModel.refreshVerificationStatus() }
         binding.buttonLogout.setOnClickListener {
             viewModel.logout()
             // Clear the back stack so "Back" cannot return to signed-in screens.
@@ -69,10 +67,6 @@ class ProfileFragment : Fragment() {
                 }
                 is UiState.Empty, null -> Unit // not used on this screen
             }
-        }
-        viewModel.emailVerified.observe(viewLifecycleOwner) { verified ->
-            binding.cardVerify.isVisible = !verified
-            binding.textVerified.isVisible = verified
         }
         viewModel.saving.observe(viewLifecycleOwner) { saving ->
             binding.progressSave.isVisible = saving

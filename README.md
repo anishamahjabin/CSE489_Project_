@@ -4,7 +4,8 @@ An Android app for university students: sign in with a student account, read the
 notice board, browse upcoming events and register for them, and search and filter both lists.
 
 - **Language / UI:** Kotlin, XML layouts + ViewBinding, Material 3 (light and dark)
-- **Backend:** Firebase Authentication (email/password) + Cloud Firestore, Spark (free) plan features only
+- **Backend:** Firebase Authentication (email/password) + Cloud Firestore, Spark (free) plan features only.
+  There is also a **phone-only mode** that keeps everything on the device (see below).
 - **Architecture:** MVVM + Repository, LiveData of a sealed `UiState`, coroutines, manual DI
 - **minSdk 26**, target/compile SDK 37
 
@@ -14,13 +15,30 @@ notice board, browse upcoming events and register for them, and search and filte
 
 | Feature | What it does |
 |---|---|
-| **Auth & Profile** | Register (name, student ID, department, email, password, with validation), log in, forgot password, email verification banner, edit name/department, log out. Session persists across app restarts. |
+| **Auth & Profile** | Register (name, student ID, department, email, password, with validation), log in (just email + password, no email verification), forgot password (Firebase only), edit name/department, log out. Session persists across app restarts. |
 | **Notice Board** | Notices newest first, **pinned notices on top**, category chip, date, preview; tap for the full notice. |
 | **Events** | Upcoming events soonest first with "seats left". Event detail with **Register / Registered (tap to cancel) / Event full**. Registration runs in a **Firestore transaction** so an event can never be over-booked. |
 | **Search & Filters** | Search box + category chips on both lists (notices: title/body; events: title/venue). The search and chip survive rotation. |
 | **Quality** | Loading / empty / error-with-Retry states on every data screen, no crash offline (Firestore offline cache), all text in `strings.xml`, 48dp touch targets, content descriptions on icons, rotation-safe. |
 
 ---
+
+## Phone-only mode (no PC, no internet)
+
+Build the app so that it saves everything on the phone itself:
+
+```
+.\gradlew.bat assembleDebug '-Pbackend=local'
+```
+
+Install `app/build/outputs/apk/debug/app-debug.apk` on any Android phone (8.0+), with no
+server, PC or internet needed.
+- Sign up with any email + password, or use the demo account that is created on first start:
+  **student1@campus.edu / campus123**.
+- Log in checks the email and password against the account saved on the phone. The password
+  is never stored. Only a salted PBKDF2-SHA256 hash is kept (`util/PasswordHasher.kt`).
+- The sample notices and events are added on first start. Event registration is atomic (one lock + all-or-nothing save).
+- Each phone has its own data. Accounts and registrations are not shared between phones.
 
 ## How to run (local Firebase emulator, the default)
 
@@ -60,7 +78,7 @@ The app finds the emulator at `10.0.2.2`, which is how the Android emulator reac
 
 ### Tests
 
-`.\gradlew.bat testDebugUnitTest` runs 31 JUnit tests: form validation and search/filter matching.
+`.\gradlew.bat testDebugUnitTest` runs 36 JUnit tests: form validation, search/filter matching and password hashing.
 
 ---
 
@@ -78,8 +96,10 @@ The app finds the emulator at `10.0.2.2`, which is how the Android emulator reac
  └────────┬─────────────────────────────────────────┘
           │ suspend calls
  ┌────────▼──────── data layer (data/) ────────────┐
- │ AuthRepository  UserRepository                  │
- │ NoticeRepository  EventRepository (transactions)│
+ │ AuthRepository  UserRepository   (interfaces)   │
+ │ NoticeRepository  EventRepository               │
+ │  ├─ Firebase*Repository  (Auth + Firestore)     │
+ │  └─ Local*Repository     (phone-only mode)      │
  └────────┬─────────────────────────────────────────┘
           │ Firebase SDK + await()
  ┌────────▼─────────────────────────────────────────┐
@@ -93,13 +113,15 @@ The app finds the emulator at `10.0.2.2`, which is how the Android emulator reac
 app/src/main/java/com/campusconnect/app/
 ├── CampusConnectApp.kt, AppContainer.kt, FirebaseSetup.kt
 ├── data/model/        User, Notice, CampusEvent, Registration
-├── data/repository/   Auth, User, Notice, Event, SampleData repositories
+├── data/repository/   repository interfaces + SampleContent
+│   ├── firebase/      Firebase Auth / Firestore implementations
+│   └── local/         phone-only implementations (LocalStore = JSON file on the device)
 ├── ui/auth/           Login, Register, ForgotPassword (+ ViewModels)
 ├── ui/notices/        list + detail
 ├── ui/events/         list + detail (register / cancel)
-├── ui/profile/        profile, edit, verification, logout
+├── ui/profile/        profile, edit, logout
 ├── ui/common/         shared loading/empty/error view, filter bar
-└── util/              UiState, Validators, SearchFilter, ErrorMessages, Constants…
+└── util/              UiState, Validators, SearchFilter, PasswordHasher, ErrorMessages, Constants…
 ```
 
 ### Firestore data model
@@ -124,6 +146,12 @@ own registration document (`existsAfter` / `getAfter`).
   2-Step Verification on the Google account, which could not be completed. The emulator is
   Google's official tool, free and offline. The code is identical for real Firebase: adding
   `google-services.json` switches over automatically.
+- **Phone-only mode.** The Firebase versions need a PC (emulator) or a live project. To demo on
+  a phone with no PC, every repository is an interface with a Firebase and a local implementation,
+  and `AppContainer` picks one at build time (`-Pbackend=local`). The screens and ViewModels are the same.
+  Passwords are stored only as salted PBKDF2 hashes. The demo account's password is in the source
+  code on purpose so the demo works out of the box. It only exists on the device.
+- **No email verification.** Sign-up and login are just email + password, as requested.
 - **Manual DI (`AppContainer`) instead of Hilt.** It is enough for this size of app and needs no extra dependency.
 - **Transactions for registration.** Read the event and the registration, check capacity, then
   write both. Two students cannot take the last seat at the same time. The rules enforce the same thing on the server.
@@ -145,7 +173,8 @@ own registration document (`existsAfter` / `getAfter`).
 ## Known limitations
 
 - Without `google-services.json`, the app only works while the PC emulators are running. A phone also has to be on the same Wi-Fi.
-- Real verification and reset emails are not sent by the emulator. The links appear in the emulator terminal / Emulator UI.
+- Phone-only mode: data stays on that phone (not shared), there is no password reset, and the sample events are dated relative to the first start, so after about 10 days they move into the past.
+- Reset emails are not really sent by the emulator. The links appear in the emulator terminal / Emulator UI.
 - No admin screens yet: notices and events are created via the seed button or the Emulator UI.
 - No push notifications or pagination (fine for small lists).
 - Placeholder launcher icon.

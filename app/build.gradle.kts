@@ -29,6 +29,12 @@ android {
         val emulatorHost = (project.findProperty("emulatorHost") as String?) ?: "10.0.2.2"
         require(Regex("""[A-Za-z0-9.\-]+""").matches(emulatorHost)) { "emulatorHost must be a host name or IP address" }
         buildConfigField("String", "EMULATOR_HOST", "\"$emulatorHost\"")
+
+        // Data backend: "firebase" (default) or "local" = phone-only mode, everything saved on
+        // the device, no PC or internet needed:  gradlew assembleDebug -Pbackend=local
+        val backend = (project.findProperty("backend") as String?) ?: "firebase"
+        require(backend == "firebase" || backend == "local") { "backend must be firebase or local" }
+        buildConfigField("String", "BACKEND", "\"$backend\"")
     }
 
     buildTypes {

@@ -1,7 +1,7 @@
 # Demo video script (about 7 minutes)
 
 **Before you record**
-1. Run `start-emulators.bat` and wait for "All emulators ready".
+1. **Phone-only APK:** nothing to start, just open the app. **Firebase/emulator version:** run `start-emulators.bat` and wait for "All emulators ready".
 2. Open the app (emulator or phone). Log out so the video starts at the Login screen.
 3. Have these ready in other windows: Android Studio with the 5 code files below opened in tabs,
    and the Emulator UI at http://127.0.0.1:4000.
@@ -30,7 +30,7 @@ Firebase Authentication and Cloud Firestore, and the architecture is MVVM with r
 
 "Passwords must be at least 8 characters, with a letter and a number. The password is only
 sent to Firebase Authentication. We never store it ourselves. After registering, a profile
-document is created in Firestore with the role 'student', and a verification email is sent."
+profile is created with the role 'student'. There is no email verification: email and password are enough."
 
 *Log out, then log in with a wrong password.*
 
@@ -80,7 +80,7 @@ so two students can never take the last seat at the same time. I'll show that co
 *Profile tab. Change the department and tap Save.*
 
 "On the profile I can edit my name and department. Student ID and email are read-only. The
-security rules also block changing them. There's the email verification banner, and Log out."
+security rules also block changing them. And here is Log out."
 
 *(Optional) Turn on airplane mode, open Notices.*
 

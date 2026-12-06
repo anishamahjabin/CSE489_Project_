@@ -1,14 +1,7 @@
 package com.campusconnect.app.data.repository
 
 import com.campusconnect.app.data.model.CampusEvent
-import com.campusconnect.app.data.model.Registration
 import com.campusconnect.app.data.model.User
-import com.campusconnect.app.util.Constants
-import com.google.firebase.Timestamp
-import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.FirebaseFirestoreException
-import com.google.firebase.firestore.Query
-import kotlinx.coroutines.tasks.await
 
 /** What happened when the user tapped Register / Cancel. */
 enum class RegistrationResult { REGISTERED, CANCELLED, EVENT_FULL, ALREADY_REGISTERED, NOT_REGISTERED }
@@ -16,80 +9,23 @@ enum class RegistrationResult { REGISTERED, CANCELLED, EVENT_FULL, ALREADY_REGIS
 /**
  * Reads events and registers / unregisters the current student.
  *
- * Registering uses a Firestore TRANSACTION: it reads the event and the student's
- * registration, checks capacity, then writes both changes together. If two students
- * grab the last seat at the same moment, Firestore retries one of them, which then
- * sees the event is full. So the event can never be over-booked.
+ * Register and cancel are ATOMIC in both implementations (a Firestore transaction,
+ * or a lock around the on-device store), so an event can never be over-booked.
  */
-class EventRepository(private val firestore: FirebaseFirestore) {
-
-    private val events get() = firestore.collection(Constants.COLLECTION_EVENTS)
-
-    private fun registrationRef(eventId: String, uid: String) =
-        events.document(eventId).collection(Constants.COLLECTION_REGISTRATIONS).document(uid)
+interface EventRepository {
 
     /** Events that have not started yet, soonest first. */
-    suspend fun getUpcomingEvents(): List<CampusEvent> =
-        events
-            .whereGreaterThanOrEqualTo(Constants.FIELD_START_TIME, Timestamp.now())
-            .orderBy(Constants.FIELD_START_TIME, Query.Direction.ASCENDING)
-            .get().await()
-            .toObjects(CampusEvent::class.java)
+    suspend fun getUpcomingEvents(): List<CampusEvent>
 
     /** One event, or null if it was deleted. */
-    suspend fun getEvent(eventId: String): CampusEvent? =
-        events.document(eventId).get().await().toObject(CampusEvent::class.java)
+    suspend fun getEvent(eventId: String): CampusEvent?
 
     /** True if [uid] is registered for the event. */
-    suspend fun isRegistered(eventId: String, uid: String): Boolean =
-        registrationRef(eventId, uid).get().await().exists()
+    suspend fun isRegistered(eventId: String, uid: String): Boolean
 
-    /**
-     * Registers [user] for the event (transaction):
-     * creates registrations/{uid} and adds 1 to registeredCount, unless the event is full.
-     */
-    suspend fun register(eventId: String, user: User): RegistrationResult {
-        val eventRef = events.document(eventId)
-        val regRef = registrationRef(eventId, user.uid)
+    /** Adds a registration and +1 to registeredCount, unless already registered or full. */
+    suspend fun register(eventId: String, user: User): RegistrationResult
 
-        return firestore.runTransaction { transaction ->
-            // In a transaction, all reads must happen before any writes.
-            val event = transaction.get(eventRef).toObject(CampusEvent::class.java)
-                ?: throw FirebaseFirestoreException("Event not found", FirebaseFirestoreException.Code.NOT_FOUND)
-            val alreadyRegistered = transaction.get(regRef).exists()
-
-            when {
-                alreadyRegistered -> RegistrationResult.ALREADY_REGISTERED
-                event.isFull -> RegistrationResult.EVENT_FULL
-                else -> {
-                    transaction.set(regRef, Registration(uid = user.uid, name = user.name, studentId = user.studentId))
-                    transaction.update(eventRef, Constants.FIELD_REGISTERED_COUNT, event.registeredCount + 1)
-                    RegistrationResult.REGISTERED
-                }
-            }
-        }.await()
-    }
-
-    /**
-     * Cancels [uid]'s registration (transaction):
-     * deletes registrations/{uid} and subtracts 1 from registeredCount.
-     */
-    suspend fun unregister(eventId: String, uid: String): RegistrationResult {
-        val eventRef = events.document(eventId)
-        val regRef = registrationRef(eventId, uid)
-
-        return firestore.runTransaction { transaction ->
-            val event = transaction.get(eventRef).toObject(CampusEvent::class.java)
-                ?: throw FirebaseFirestoreException("Event not found", FirebaseFirestoreException.Code.NOT_FOUND)
-            val registered = transaction.get(regRef).exists()
-
-            if (!registered) {
-                RegistrationResult.NOT_REGISTERED
-            } else {
-                transaction.delete(regRef)
-                transaction.update(eventRef, Constants.FIELD_REGISTERED_COUNT, event.registeredCount - 1)
-                RegistrationResult.CANCELLED
-            }
-        }.await()
-    }
+    /** Removes the registration and −1 from registeredCount. */
+    suspend fun unregister(eventId: String, uid: String): RegistrationResult
 }

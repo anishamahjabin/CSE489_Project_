@@ -2,19 +2,21 @@ package com.campusconnect.app
 
 import android.app.Application
 
-/** Application class: sets up Firebase once and owns the [AppContainer] used by every screen. */
+/** Application class: picks the backend once and owns the [AppContainer] used by every screen. */
 class CampusConnectApp : Application() {
 
     lateinit var container: AppContainer
         private set
 
-    /** False when Firebase could not be configured (release build without google-services.json). */
-    var firebaseReady = false
+    /** False when no backend could be configured (release Firebase build without google-services.json). */
+    var backendReady = false
         private set
 
     override fun onCreate() {
         super.onCreate()
-        firebaseReady = FirebaseSetup.init(this)
-        container = AppContainer()
+        // Chosen at build time: -Pbackend=local builds the phone-only app (see app/build.gradle.kts).
+        val backend = if (BuildConfig.BACKEND == "local") Backend.LOCAL else Backend.FIREBASE
+        backendReady = backend == Backend.LOCAL || FirebaseSetup.init(this)
+        container = AppContainer(this, backend)
     }
 }

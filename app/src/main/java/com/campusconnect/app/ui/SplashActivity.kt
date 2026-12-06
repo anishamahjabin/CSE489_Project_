@@ -11,7 +11,7 @@ import com.campusconnect.app.util.startFresh
 
 /**
  * Entry point. Signed in -> MainActivity, otherwise -> AuthActivity.
- * Firebase Auth remembers the session, so returning users skip the login screen.
+ * The session is remembered (Firebase Auth or phone-only mode), so returning users skip the login screen.
  */
 class SplashActivity : AppCompatActivity() {
 
@@ -25,13 +25,13 @@ class SplashActivity : AppCompatActivity() {
         val app = application as CampusConnectApp
 
         // Release build without google-services.json: explain instead of crashing.
-        if (!app.firebaseReady) {
+        if (!app.backendReady) {
             binding.progress.hide()
             binding.textMessage.setText(com.campusconnect.app.R.string.error_firebase_not_configured)
             return
         }
 
-        val signedIn = app.container.authRepository.currentUser != null
+        val signedIn = app.container.authRepository.currentUserId != null
         startFresh(if (signedIn) MainActivity::class.java else AuthActivity::class.java)
     }
 }
