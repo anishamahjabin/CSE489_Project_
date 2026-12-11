@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One grey placeholder card for the shimmer loading skeleton (no text, purely visual). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/space_md"
+    android:background="@drawable/bg_skeleton_card"
+    android:orientation="horizontal"
+    android:padding="@dimen/space_md">
+
+    <View
+        android:layout_width="@dimen/icon_large"
+        android:layout_height="@dimen/icon_large"
+        android:background="@drawable/bg_skeleton" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_md"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="16dp"
+            android:background="@drawable/bg_skeleton" />
+
+        <View
+            android:layout_width="120dp"
+            android:layout_height="12dp"
+            android:layout_marginTop="@dimen/space_sm"
+            android:background="@drawable/bg_skeleton" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="12dp"
+            android:layout_marginTop="@dimen/space_md"
+            android:background="@drawable/bg_skeleton" />
+
+        <View
+            android:layout_width="200dp"
+            android:layout_height="12dp"
+            android:layout_marginTop="@dimen/space_sm"
+            android:background="@drawable/bg_skeleton" />
+    </LinearLayout>
+</LinearLayout>

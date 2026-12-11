@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shape scale: 12dp small (fields, chips), 16dp medium (cards), 20dp large (sheets, hero cards). -->
+<resources>
+    <style name="ShapeAppearance.CampusConnect.Small" parent="ShapeAppearance.Material3.Corner.Small">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_small</item>
+    </style>
+    <style name="ShapeAppearance.CampusConnect.Medium" parent="ShapeAppearance.Material3.Corner.Medium">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_medium</item>
+    </style>
+    <style name="ShapeAppearance.CampusConnect.Large" parent="ShapeAppearance.Material3.Corner.Large">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_large</item>
+    </style>
+    <style name="ShapeAppearance.CampusConnect.ExtraLarge" parent="ShapeAppearance.Material3.Corner.ExtraLarge">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_extra_large</item>
+    </style>
+    <!-- Fully rounded (pill / circle). -->
+    <style name="ShapeAppearance.CampusConnect.Full" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+</resources>

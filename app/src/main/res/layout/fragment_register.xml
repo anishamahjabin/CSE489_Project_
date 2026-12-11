@@ -11,6 +11,8 @@
         android:orientation="vertical"
         android:padding="24dp">
 
+        <include layout="@layout/view_brand_logo" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -53,7 +55,7 @@
         <!-- Exposed dropdown menu: the list comes from @array/departments. -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/layoutDepartment"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            style="@style/Widget.CampusConnect.TextInputLayout.Dropdown"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
@@ -126,8 +128,10 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:accessibilityLiveRegion="polite"
+            android:background="@drawable/bg_tag_error"
+            android:padding="12dp"
             android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorError"
+            android:textColor="?attr/colorOnErrorContainer"
             android:visibility="gone" />
 
         <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -140,6 +144,7 @@
 
         <Button
             android:id="@+id/buttonRegister"
+            style="@style/Widget.CampusConnect.Button.Large"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
@@ -147,7 +152,7 @@
 
         <Button
             android:id="@+id/buttonBackToLogin"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="@style/Widget.CampusConnect.Button.Text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/action_go_to_login" />

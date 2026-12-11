@@ -28,7 +28,7 @@ fun ViewFilterBarBinding.setup(
     onQueryChanged: (String) -> Unit,
     onCategoryChanged: (String?) -> Unit
 ) {
-    layoutSearch.setHint(hintRes)
+    inputSearch.setHint(hintRes) // the pill field has no floating label
     if (inputSearch.text.toString() != query) inputSearch.setText(query)
 
     chipGroup.removeAllViews()
@@ -56,4 +56,13 @@ fun ViewFilterBarBinding.setup(
         val chip = checkedIds.firstOrNull()?.let { group.findViewById<Chip>(it) }
         onCategoryChanged(chip?.tag as String?)
     }
+}
+
+/**
+ * Resets the search text and selects the "All" chip. The normal listeners fire,
+ * so the ViewModel is updated the same way as when the user does it by hand.
+ */
+fun ViewFilterBarBinding.clear() {
+    inputSearch.text = null
+    (chipGroup.getChildAt(0) as? Chip)?.isChecked = true
 }

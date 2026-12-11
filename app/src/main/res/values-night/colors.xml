@@ -1,15 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Material 3 colour roles, dark scheme. Generated from the brand seed #3B5BDB (indigo),
+     secondary teal and error red; every text/background pair has a contrast of at least 4.5:1. -->
 <resources>
-    <color name="md_primary">#A5C8FF</color>
-    <color name="md_on_primary">#00315E</color>
-    <color name="md_primary_container">#004785</color>
-    <color name="md_on_primary_container">#D4E3FF</color>
-    <color name="md_secondary">#80D4D9</color>
-    <color name="md_on_secondary">#003739</color>
-    <color name="md_secondary_container">#004F53</color>
-    <color name="md_on_secondary_container">#9CF0F5</color>
-    <color name="md_tertiary">#FFB77C</color>
-    <color name="md_on_tertiary">#4A2800</color>
-    <color name="md_tertiary_container">#6A3C00</color>
-    <color name="md_on_tertiary_container">#FFDCC2</color>
+    <color name="md_primary">#C4C0FF</color>
+    <color name="md_on_primary">#00297A</color>
+    <color name="md_primary_container">#003DAB</color>
+    <color name="md_on_primary_container">#E2DFFF</color>
+    <color name="md_secondary">#56D7F1</color>
+    <color name="md_on_secondary">#00363F</color>
+    <color name="md_secondary_container">#004E5B</color>
+    <color name="md_on_secondary_container">#A5EEFF</color>
+    <color name="md_tertiary">#FFB0CD</color>
+    <color name="md_on_tertiary">#600A36</color>
+    <color name="md_tertiary_container">#7B274D</color>
+    <color name="md_on_tertiary_container">#FFD8E5</color>
+    <color name="md_error">#FFB4A8</color>
+    <color name="md_on_error">#690007</color>
+    <color name="md_error_container">#930013</color>
+    <color name="md_on_error_container">#FFDAD4</color>
+    <color name="md_background">#131318</color>
+    <color name="md_on_background">#E2E2E9</color>
+    <color name="md_surface">#131318</color>
+    <color name="md_on_surface">#E2E2E9</color>
+    <color name="md_surface_variant">#464555</color>
+    <color name="md_on_surface_variant">#C6C4D7</color>
+    <color name="md_outline">#918FA0</color>
+    <color name="md_outline_variant">#464555</color>
+    <color name="md_surface_dim">#131318</color>
+    <color name="md_surface_bright">#39383E</color>
+    <color name="md_surface_container_lowest">#0E0D14</color>
+    <color name="md_surface_container_low">#1B1B20</color>
+    <color name="md_surface_container">#1F1F24</color>
+    <color name="md_surface_container_high">#2A292F</color>
+    <color name="md_surface_container_highest">#35343A</color>
+    <color name="md_inverse_surface">#E2E2E9</color>
+    <color name="md_inverse_on_surface">#303036</color>
+    <color name="md_inverse_primary">#2B53D1</color>
+    <color name="splash_background">#131318</color>
+    <!-- Card surface: white cards on a light grey page; a lighter tone than the page in dark mode. -->
+    <color name="card_surface">#1F1F24</color>
 </resources>

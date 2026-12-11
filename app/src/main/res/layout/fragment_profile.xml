@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <ScrollView
+    <androidx.core.widget.NestedScrollView
         android:id="@+id/content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -14,122 +15,215 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingHorizontal="@dimen/screen_margin"
+            android:paddingTop="@dimen/space_sm"
+            android:paddingBottom="@dimen/space_lg">
 
-            <TextView
-                android:id="@+id/textHeaderName"
+            <!-- Header: initials avatar, name, department, role -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingVertical="@dimen/space_md">
 
+                <TextView
+                    android:id="@+id/textAvatar"
+                    android:layout_width="@dimen/avatar_large"
+                    android:layout_height="@dimen/avatar_large"
+                    android:background="@drawable/bg_circle_tonal"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                    android:textColor="?attr/colorOnPrimaryContainer"
+                    tools:text="AR" />
 
-            <!-- Shown only while the email is NOT verified. -->
+                <TextView
+                    android:id="@+id/textHeaderName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                    android:textColor="?attr/colorOnSurface"
+                    tools:text="Ayesha Rahman" />
 
-            <!-- Editable -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/layoutName"
+                <TextView
+                    android:id="@+id/textHeaderDepartment"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xxs"
+                    android:gravity="center"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="Computer Science &amp; Engineering" />
+
+                <TextView
+                    android:id="@+id/textRole"
+                    style="@style/Widget.CampusConnect.Tag.Primary"
+                    android:layout_marginTop="@dimen/space_sm"
+                    tools:text="Student" />
+            </LinearLayout>
+
+            <!-- Editable: name and department -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.CampusConnect.Card.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:hint="@string/hint_full_name">
+                android:layout_marginTop="@dimen/space_sm">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/inputName"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:autofillHints="name"
-                    android:inputType="textPersonName|textCapWords" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_md">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/layoutDepartment"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                    <TextView
+                        android:id="@+id/textEditTitle"
+                        style="@style/Widget.CampusConnect.SectionTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/section_edit_profile" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layoutName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:hint="@string/hint_full_name">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/inputName"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:autofillHints="name"
+                            android:inputType="textPersonName|textCapWords" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layoutDepartment"
+                        style="@style/Widget.CampusConnect.TextInputLayout.Dropdown"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:hint="@string/hint_department">
+
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                            android:id="@+id/inputDepartment"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="none"
+                            app:simpleItems="@array/departments" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/progressSave"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:indeterminate="true"
+                        android:visibility="gone" />
+
+                    <Button
+                        android:id="@+id/buttonSave"
+                        style="@style/Widget.CampusConnect.Button"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/action_save_changes" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Read-only account details (only you can see these). -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.CampusConnect.Card.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="@string/hint_department">
+                android:layout_marginTop="12dp">
 
-                <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                    android:id="@+id/inputDepartment"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="none"
-                    app:simpleItems="@array/departments" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_md">
 
-            <!-- Read-only: enabled=false greys them out and blocks editing. -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/layoutStudentId"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="@string/hint_student_id"
-                app:helperText="@string/helper_read_only">
+                    <TextView
+                        android:id="@+id/textAccountTitle"
+                        style="@style/Widget.CampusConnect.SectionTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/section_account" />
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/inputStudentId"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:cursorVisible="false"
-                    android:focusable="false"
-                    android:importantForAutofill="no"
-                    android:inputType="textNoSuggestions"
-                    android:longClickable="false" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    <TextView
+                        style="@style/Widget.CampusConnect.Meta"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xxs"
+                        android:text="@string/account_private_note" />
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/layoutEmail"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="@string/hint_email"
-                app:helperText="@string/helper_read_only">
+                    <!-- Read-only: not focusable, so they cannot be edited. -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layoutStudentId"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:hint="@string/hint_student_id"
+                        app:helperText="@string/helper_read_only"
+                        app:startIconDrawable="@drawable/ic_school">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/inputEmail"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:cursorVisible="false"
-                    android:focusable="false"
-                    android:importantForAutofill="no"
-                    android:inputType="textNoSuggestions"
-                    android:longClickable="false" />
-            </com.google.android.material.textfield.TextInputLayout>
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/inputStudentId"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:cursorVisible="false"
+                            android:focusable="false"
+                            android:importantForAutofill="no"
+                            android:inputType="textNoSuggestions"
+                            android:longClickable="false" />
+                    </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.progressindicator.LinearProgressIndicator
-                android:id="@+id/progressSave"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:indeterminate="true"
-                android:visibility="gone" />
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layoutEmail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:hint="@string/hint_email"
+                        app:helperText="@string/helper_read_only"
+                        app:startIconDrawable="@drawable/ic_person">
 
-            <Button
-                android:id="@+id/buttonSave"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="@string/action_save_changes" />
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/inputEmail"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:cursorVisible="false"
+                            android:focusable="false"
+                            android:importantForAutofill="no"
+                            android:inputType="textNoSuggestions"
+                            android:longClickable="false" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-            <!-- Debug builds + admin role only: fills Firestore with demo notices and events. -->
+            <!-- Debug builds + admin role only: fills the database with demo notices and events. -->
             <Button
                 android:id="@+id/buttonSampleData"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.CampusConnect.Button.Tonal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/space_lg"
                 android:text="@string/action_load_sample_data"
                 android:visibility="gone" />
 
             <Button
                 android:id="@+id/buttonLogout"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.CampusConnect.Button.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/action_logout" />
+                android:layout_marginTop="@dimen/space_sm"
+                android:text="@string/action_logout"
+                app:icon="@drawable/ic_logout" />
         </LinearLayout>
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
 
     <include
         android:id="@+id/stateView"

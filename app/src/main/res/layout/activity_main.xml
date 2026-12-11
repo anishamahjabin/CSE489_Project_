@@ -5,8 +5,10 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <!-- fitsSystemWindows pads the toolbar below the status bar (edge-to-edge). -->
+    <!-- fitsSystemWindows pads the toolbar below the status bar (edge-to-edge).
+         Hidden on Home, which draws its own greeting header. -->
     <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:fitsSystemWindows="true">

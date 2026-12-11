@@ -12,6 +12,7 @@ import com.campusconnect.app.R
 import com.campusconnect.app.data.model.CampusEvent
 import com.campusconnect.app.data.repository.EventRepository
 import com.campusconnect.app.util.ErrorMessages
+import com.campusconnect.app.util.OneShot
 import com.campusconnect.app.util.SearchFilter
 import com.campusconnect.app.util.UiState
 import com.campusconnect.app.util.appContainer
@@ -41,12 +42,25 @@ class EventsViewModel(
     /** Selected category chip, or null for "All". */
     val category: String? get() = savedState[KEY_CATEGORY]
 
+    private val _refreshing = MutableLiveData(false)
+    /** True while a pull-to-refresh is running (drives the SwipeRefreshLayout spinner). */
+    val refreshing: LiveData<Boolean> = _refreshing
+
+    private val _message = MutableLiveData<OneShot<Int>>()
+    /** One-off messages for a Snackbar, e.g. "you are offline" after a failed pull-to-refresh. */
+    val message: LiveData<OneShot<Int>> = _message
+
     /**
-     * Loads (or reloads) the events. The spinner is shown only when nothing is on
-     * screen yet; e.g. after returning from a detail screen the list just updates.
+     * Loads (or reloads) the list.
+     *
+     * - First load: shows the skeleton ([UiState.Loading]).
+     * - Background reload (tab shown again): no spinner, the list just updates.
+     * - [userInitiated] (pull-to-refresh): shows the refresh spinner; if it fails while a
+     *   list is on screen, the list stays and a Snackbar explains why.
      */
-    fun refresh() {
-        if (_state.value !is UiState.Success) _state.value = UiState.Loading
+    fun refresh(userInitiated: Boolean = false) {
+        if (userInitiated) _refreshing.value = true
+        else if (allEvents == null) _state.value = UiState.Loading
         viewModelScope.launch {
             try {
                 allEvents = repository.getUpcomingEvents()
@@ -54,7 +68,11 @@ class EventsViewModel(
             } catch (e: Exception) {
                 if (allEvents == null) {
                     _state.value = UiState.Error(ErrorMessages.forData(e))
+                } else if (userInitiated) {
+                    _message.value = OneShot(ErrorMessages.forData(e))
                 }
+            } finally {
+                if (userInitiated) _refreshing.value = false
             }
         }
     }
@@ -80,7 +98,7 @@ class EventsViewModel(
         }
         _state.value = when {
             all.isEmpty() -> UiState.Empty(R.string.empty_events)
-            filtered.isEmpty() -> UiState.Empty(R.string.empty_search_events)
+            filtered.isEmpty() -> UiState.Empty(R.string.empty_search_events, filtered = true)
             else -> UiState.Success(filtered)
         }
     }

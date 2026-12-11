@@ -11,6 +11,9 @@ class LocalNoticeRepository(private val store: LocalStore) : NoticeRepository {
         data.entries(LocalStore.NOTICES).map { (id, n) -> n.toNotice(id) }
     }.sortedByDescending { it.createdAt }.pinnedFirst()
 
+    override suspend fun getPinnedNotices(limit: Long): List<Notice> =
+        getNotices().filter { it.pinned }.take(limit.toInt())
+
     override suspend fun getNotice(id: String): Notice? = store.read { data ->
         data.optJSONObject(LocalStore.NOTICES)?.optJSONObject(id)?.toNotice(id)
     }

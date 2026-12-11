@@ -1,19 +1,103 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Signed-in navigation: 3 bottom-nav tabs plus detail screens. -->
+<!--
+  Signed-in navigation.
+  - One nested graph per bottom-bar tab (menu item id == graph id). NavigationUI then keeps
+    a separate back stack per tab, so switching tabs never loses your place.
+  - Detail screens sit at the root, so any tab can open them (see ui/Router.kt).
+-->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main_nav_graph"
-    app:startDestination="@id/noticesFragment">
+    app:startDestination="@id/home_graph">
 
-    <fragment
-        android:id="@+id/noticesFragment"
-        android:name="com.campusconnect.app.ui.notices.NoticesFragment"
-        android:label="@string/title_notices">
-        <action
-            android:id="@+id/action_notices_to_noticeDetail"
-            app:destination="@id/noticeDetailFragment" />
-    </fragment>
+    <navigation
+        android:id="@+id/home_graph"
+        app:startDestination="@id/homeFragment">
 
+        <fragment
+            android:id="@+id/homeFragment"
+            android:name="com.campusconnect.app.ui.home.HomeFragment"
+            android:label="@string/title_home" />
+
+        <fragment
+            android:id="@+id/campusFragment"
+            android:name="com.campusconnect.app.ui.campus.CampusFragment"
+            android:label="@string/title_campus">
+            <argument
+                android:name="initialTab"
+                android:defaultValue="0"
+                app:argType="integer" />
+        </fragment>
+    </navigation>
+
+    <navigation
+        android:id="@+id/market_graph"
+        app:startDestination="@id/marketFragment">
+
+        <fragment
+            android:id="@+id/marketFragment"
+            android:name="com.campusconnect.app.ui.common.PlaceholderFragment"
+            android:label="@string/title_market">
+            <argument
+                android:name="icon"
+                android:defaultValue="@drawable/ic_market"
+                app:argType="reference" />
+            <argument
+                android:name="message"
+                android:defaultValue="@string/coming_soon_market"
+                app:argType="reference" />
+        </fragment>
+    </navigation>
+
+    <navigation
+        android:id="@+id/lost_found_graph"
+        app:startDestination="@id/lostFoundFragment">
+
+        <fragment
+            android:id="@+id/lostFoundFragment"
+            android:name="com.campusconnect.app.ui.common.PlaceholderFragment"
+            android:label="@string/title_lost_found">
+            <argument
+                android:name="icon"
+                android:defaultValue="@drawable/ic_lost_found"
+                app:argType="reference" />
+            <argument
+                android:name="message"
+                android:defaultValue="@string/coming_soon_lost_found"
+                app:argType="reference" />
+        </fragment>
+    </navigation>
+
+    <navigation
+        android:id="@+id/inbox_graph"
+        app:startDestination="@id/inboxFragment">
+
+        <fragment
+            android:id="@+id/inboxFragment"
+            android:name="com.campusconnect.app.ui.common.PlaceholderFragment"
+            android:label="@string/title_inbox">
+            <argument
+                android:name="icon"
+                android:defaultValue="@drawable/ic_inbox"
+                app:argType="reference" />
+            <argument
+                android:name="message"
+                android:defaultValue="@string/coming_soon_inbox"
+                app:argType="reference" />
+        </fragment>
+    </navigation>
+
+    <navigation
+        android:id="@+id/profile_graph"
+        app:startDestination="@id/profileFragment">
+
+        <fragment
+            android:id="@+id/profileFragment"
+            android:name="com.campusconnect.app.ui.profile.ProfileFragment"
+            android:label="@string/title_profile" />
+    </navigation>
+
+    <!-- Shared detail screens -->
     <fragment
         android:id="@+id/noticeDetailFragment"
         android:name="com.campusconnect.app.ui.notices.NoticeDetailFragment"
@@ -24,15 +108,6 @@
     </fragment>
 
     <fragment
-        android:id="@+id/eventsFragment"
-        android:name="com.campusconnect.app.ui.events.EventsFragment"
-        android:label="@string/title_events">
-        <action
-            android:id="@+id/action_events_to_eventDetail"
-            app:destination="@id/eventDetailFragment" />
-    </fragment>
-
-    <fragment
         android:id="@+id/eventDetailFragment"
         android:name="com.campusconnect.app.ui.events.EventDetailFragment"
         android:label="@string/title_event_detail">
@@ -40,9 +115,4 @@
             android:name="eventId"
             app:argType="string" />
     </fragment>
-
-    <fragment
-        android:id="@+id/profileFragment"
-        android:name="com.campusconnect.app.ui.profile.ProfileFragment"
-        android:label="@string/title_profile" />
 </navigation>

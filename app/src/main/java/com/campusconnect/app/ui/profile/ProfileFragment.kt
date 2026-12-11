@@ -4,24 +4,27 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.campusconnect.app.BuildConfig
+import com.campusconnect.app.R
 import com.campusconnect.app.data.model.User
 import com.campusconnect.app.databinding.FragmentProfileBinding
 import com.campusconnect.app.ui.auth.AuthActivity
 import com.campusconnect.app.ui.auth.toMessage
 import com.campusconnect.app.ui.common.hide
 import com.campusconnect.app.ui.common.showLoading
-import com.campusconnect.app.ui.common.showMessage
+import com.campusconnect.app.ui.common.showError
+import com.campusconnect.app.ui.common.showSnackbar
 import com.campusconnect.app.util.Constants
+import com.campusconnect.app.util.Names
 import com.campusconnect.app.util.UiState
 import com.campusconnect.app.util.clearErrorOnEdit
 import com.campusconnect.app.util.startFresh
-import com.google.android.material.snackbar.Snackbar
 
-/** Shows the signed-in student's profile, lets them edit name/department, and log out. */
+/** Profile tab: header (initials, name, department, role), edit name/department, account details, log out. */
 class ProfileFragment : Fragment() {
 
     private var _binding: FragmentProfileBinding? = null
@@ -34,6 +37,8 @@ class ProfileFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        ViewCompat.setAccessibilityHeading(binding.textEditTitle, true)
+        ViewCompat.setAccessibilityHeading(binding.textAccountTitle, true)
         binding.layoutName.clearErrorOnEdit()
         binding.layoutDepartment.clearErrorOnEdit()
 
@@ -63,7 +68,7 @@ class ProfileFragment : Fragment() {
                 }
                 is UiState.Error -> {
                     binding.content.isVisible = false
-                    binding.stateView.showMessage(state.messageRes) { viewModel.loadProfile() }
+                    binding.stateView.showError(state.messageRes) { viewModel.loadProfile() }
                 }
                 is UiState.Empty, null -> Unit // not used on this screen
             }
@@ -80,12 +85,16 @@ class ProfileFragment : Fragment() {
             binding.layoutDepartment.error = it.toMessage(requireContext())
         }
         viewModel.message.observe(viewLifecycleOwner) { oneShot ->
-            oneShot.getContentIfNotHandled()?.let { Snackbar.make(binding.root, it, Snackbar.LENGTH_LONG).show() }
+            oneShot.getContentIfNotHandled()?.let { showSnackbar(it) }
         }
     }
 
     private fun showProfile(user: User) {
+        binding.textAvatar.text = Names.initials(user.name)
         binding.textHeaderName.text = user.name
+        binding.textHeaderDepartment.text = user.department
+        val admin = user.role == Constants.ROLE_ADMIN
+        binding.textRole.setText(if (admin) R.string.role_admin else R.string.role_student)
         binding.inputStudentId.setText(user.studentId)
         binding.inputEmail.setText(user.email)
         // Demo helper: only in debug builds AND only for admins.

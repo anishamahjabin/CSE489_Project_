@@ -1,16 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Item ids MUST match destination ids in main_nav_graph.xml. -->
+<!-- Item ids MUST match the nested graph ids in main_nav_graph.xml (one back stack per tab). -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
-        android:id="@+id/noticesFragment"
-        android:icon="@drawable/ic_notices"
-        android:title="@string/title_notices" />
+        android:id="@+id/home_graph"
+        android:icon="@drawable/ic_home"
+        android:title="@string/title_home" />
     <item
-        android:id="@+id/eventsFragment"
-        android:icon="@drawable/ic_event"
-        android:title="@string/title_events" />
+        android:id="@+id/market_graph"
+        android:icon="@drawable/ic_market"
+        android:title="@string/title_market" />
     <item
-        android:id="@+id/profileFragment"
+        android:id="@+id/lost_found_graph"
+        android:icon="@drawable/ic_lost_found"
+        android:title="@string/title_lost_found" />
+    <item
+        android:id="@+id/inbox_graph"
+        android:icon="@drawable/ic_inbox"
+        android:title="@string/title_inbox" />
+    <item
+        android:id="@+id/profile_graph"
         android:icon="@drawable/ic_person"
         android:title="@string/title_profile" />
 </menu>

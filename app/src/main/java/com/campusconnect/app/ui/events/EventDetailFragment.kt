@@ -4,18 +4,22 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.campusconnect.app.R
 import com.campusconnect.app.databinding.FragmentEventDetailBinding
+import com.campusconnect.app.ui.Router
 import com.campusconnect.app.ui.common.hide
+import com.campusconnect.app.ui.common.showError
 import com.campusconnect.app.ui.common.showLoading
-import com.campusconnect.app.ui.common.showMessage
+import com.campusconnect.app.ui.common.showSnackbar
+import com.campusconnect.app.ui.common.useContainerTransformEnter
 import com.campusconnect.app.ui.events.EventDetailViewModel.ButtonState
 import com.campusconnect.app.util.DateFormats
 import com.campusconnect.app.util.UiState
-import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.color.MaterialColors
 
 /** Full event information plus the Register / Cancel button. */
 class EventDetailFragment : Fragment() {
@@ -24,12 +28,21 @@ class EventDetailFragment : Fragment() {
     private val binding get() = _binding!!
     private val viewModel: EventDetailViewModel by viewModels { EventDetailViewModel.Factory }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        useContainerTransformEnter()
+    }
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentEventDetailBinding.inflate(inflater, container, false)
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        // Same name as the tapped card, so the card can grow into this screen.
+        binding.root.transitionName =
+            EventAdapter.transitionName(requireArguments().getString(Router.ARG_EVENT_ID).orEmpty())
+        ViewCompat.setAccessibilityHeading(binding.textTitle, true)
         binding.buttonRegister.setOnClickListener { viewModel.onRegisterButtonClicked() }
 
         viewModel.state.observe(viewLifecycleOwner) { state ->
@@ -40,7 +53,7 @@ class EventDetailFragment : Fragment() {
                     binding.stateView.hide()
                     show(state.data)
                 }
-                is UiState.Error -> binding.stateView.showMessage(state.messageRes) { viewModel.load() }
+                is UiState.Error -> binding.stateView.showError(state.messageRes) { viewModel.load() }
                 is UiState.Empty, null -> Unit
             }
         }
@@ -49,23 +62,34 @@ class EventDetailFragment : Fragment() {
             updateButtonEnabled()
         }
         viewModel.message.observe(viewLifecycleOwner) { oneShot ->
-            oneShot.getContentIfNotHandled()?.let {
-                Snackbar.make(binding.root, it, Snackbar.LENGTH_LONG).show()
-            }
+            oneShot.getContentIfNotHandled()?.let { showSnackbar(it) }
         }
     }
 
     private fun show(details: EventDetailViewModel.Details) {
         val event = details.event
         binding.textTitle.text = event.title
-        binding.chipCategory.text = event.category
-        binding.textDateTime.text = DateFormats.dateTime(event.startTime)
+        binding.textCategory.text = event.category
+        binding.textMonth.text = DateFormats.monthShort(event.startTime)
+        binding.textDay.text = DateFormats.dayOfMonth(event.startTime)
+        binding.textDate.text = DateFormats.fullDate(event.startTime)
+        binding.textTime.text = DateFormats.time(event.startTime)
         binding.textVenue.text = event.venue
         binding.textOrganizer.text = event.organizer
-        binding.textSeats.text = getString(
-            R.string.event_seats_detail, seatsText(requireContext(), event), event.registeredCount, event.capacity
-        )
         binding.textDescription.text = event.description
+
+        // Seats: the text says it ("Event full"); the bar's colour only reinforces it.
+        binding.textSeats.text = seatsText(requireContext(), event)
+        binding.textRegistered.text =
+            getString(R.string.event_registered_of, event.registeredCount, event.capacity)
+        binding.progressSeats.max = event.capacity.coerceAtLeast(1)
+        binding.progressSeats.setProgressCompat(event.registeredCount.coerceAtMost(event.capacity), false)
+        binding.progressSeats.setIndicatorColor(
+            MaterialColors.getColor(
+                binding.progressSeats,
+                if (event.isFull) androidx.appcompat.R.attr.colorError else androidx.appcompat.R.attr.colorPrimary
+            )
+        )
 
         binding.buttonRegister.setText(
             when (details.buttonState) {
@@ -74,6 +98,11 @@ class EventDetailFragment : Fragment() {
                 ButtonState.FULL -> R.string.event_full
             }
         )
+        if (details.buttonState == ButtonState.REGISTERED) {
+            binding.buttonRegister.setIconResource(R.drawable.ic_verified)
+        } else {
+            binding.buttonRegister.icon = null
+        }
         updateButtonEnabled()
     }
 

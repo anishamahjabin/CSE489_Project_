@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App mark (same artwork as the launcher icon). Decorative: the screen title names the app. -->
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="64dp"
+    android:layout_height="64dp"
+    android:layout_marginBottom="@dimen/space_lg"
+    android:background="@drawable/bg_brand_logo"
+    android:importantForAccessibility="no"
+    android:scaleType="fitCenter"
+    android:src="@drawable/ic_launcher_foreground" />

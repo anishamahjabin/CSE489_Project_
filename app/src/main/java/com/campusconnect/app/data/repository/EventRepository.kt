@@ -17,6 +17,9 @@ interface EventRepository {
     /** Events that have not started yet, soonest first. */
     suspend fun getUpcomingEvents(): List<CampusEvent>
 
+    /** The next [limit] upcoming events, soonest first (Home screen carousel). */
+    suspend fun getNextEvents(limit: Long): List<CampusEvent>
+
     /** One event, or null if it was deleted. */
     suspend fun getEvent(eventId: String): CampusEvent?
 

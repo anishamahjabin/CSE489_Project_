@@ -21,6 +21,9 @@ class LocalEventRepository(private val store: LocalStore) : EventRepository {
             .sortedBy { it.startTime }
     }
 
+    override suspend fun getNextEvents(limit: Long): List<CampusEvent> =
+        getUpcomingEvents().take(limit.toInt())
+
     override suspend fun getEvent(eventId: String): CampusEvent? = store.read { data ->
         data.optJSONObject(LocalStore.EVENTS)?.optJSONObject(eventId)?.toEvent(eventId)
     }

@@ -19,6 +19,7 @@ object Constants {
 
     const val FIELD_CREATED_AT = "createdAt"
     const val FIELD_START_TIME = "startTime"
+    const val FIELD_PINNED = "pinned"
     const val FIELD_REGISTERED_COUNT = "registeredCount"
     const val FIELD_NAME = "name"
     const val FIELD_DEPARTMENT = "department"

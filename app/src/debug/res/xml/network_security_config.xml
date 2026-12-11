@@ -3,6 +3,6 @@
      Emulator Suite (10.0.2.2 from the Android emulator, or the PC's Wi-Fi address
      from a real phone; see -PemulatorHost in app/build.gradle.kts).
      Release builds keep Android's default (HTTPS only). -->
-<network-security-config>
-    <base-config cleartextTrafficPermitted="true" />
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config cleartextTrafficPermitted="true" tools:ignore="InsecureBaseConfiguration" />
 </network-security-config>

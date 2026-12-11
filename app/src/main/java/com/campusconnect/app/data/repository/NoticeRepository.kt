@@ -8,6 +8,9 @@ interface NoticeRepository {
     /** All notices: pinned ones first, then newest first. */
     suspend fun getNotices(): List<Notice>
 
+    /** Up to [limit] pinned notices, newest first (Home screen carousel). */
+    suspend fun getPinnedNotices(limit: Long): List<Notice>
+
     /** One notice, or null if it was deleted. */
     suspend fun getNotice(id: String): Notice?
 }

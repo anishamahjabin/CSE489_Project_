@@ -35,6 +35,15 @@ class FirebaseEventRepository(private val firestore: FirebaseFirestore) : EventR
             .get().await()
             .toObjects(CampusEvent::class.java)
 
+    /** Same query as [getUpcomingEvents], but only the first [limit] documents are read. */
+    override suspend fun getNextEvents(limit: Long): List<CampusEvent> =
+        events
+            .whereGreaterThanOrEqualTo(Constants.FIELD_START_TIME, Timestamp.now())
+            .orderBy(Constants.FIELD_START_TIME, Query.Direction.ASCENDING)
+            .limit(limit)
+            .get().await()
+            .toObjects(CampusEvent::class.java)
+
     /** One event, or null if it was deleted. */
     override suspend fun getEvent(eventId: String): CampusEvent? =
         events.document(eventId).get().await().toObject(CampusEvent::class.java)

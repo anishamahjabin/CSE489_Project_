@@ -30,6 +30,15 @@ class FirebaseNoticeRepository(private val firestore: FirebaseFirestore) : Notic
             .toObjects(Notice::class.java)
             .pinnedFirst()
 
+    /** Needs the composite index (pinned ASC, createdAt DESC) in firestore.indexes.json. */
+    override suspend fun getPinnedNotices(limit: Long): List<Notice> =
+        notices
+            .whereEqualTo(Constants.FIELD_PINNED, true)
+            .orderBy(Constants.FIELD_CREATED_AT, Query.Direction.DESCENDING)
+            .limit(limit)
+            .get().await()
+            .toObjects(Notice::class.java)
+
     override suspend fun getNotice(id: String): Notice? =
         notices.document(id).get().await().toObject(Notice::class.java)
 }

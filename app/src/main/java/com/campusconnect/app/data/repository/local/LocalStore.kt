@@ -1,6 +1,7 @@
 package com.campusconnect.app.data.repository.local
 
 import android.content.Context
+import androidx.core.content.edit
 import android.util.AtomicFile
 import com.campusconnect.app.data.model.CampusEvent
 import com.campusconnect.app.data.model.Notice
@@ -40,7 +41,7 @@ class LocalStore(context: Context) {
     var sessionUid: String?
         get() = prefs.getString(KEY_SESSION_UID, null)
         set(value) {
-            prefs.edit().apply { if (value == null) remove(KEY_SESSION_UID) else putString(KEY_SESSION_UID, value) }.apply()
+            prefs.edit { if (value == null) remove(KEY_SESSION_UID) else putString(KEY_SESSION_UID, value) }
         }
 
     /** Reads the data under the lock. */

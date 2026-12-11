@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spacing on an 8dp grid. Use these instead of raw numbers in layouts. -->
+<!-- The full spacing/icon scale is kept even where a step is not used yet. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
+    <dimen name="space_xxs">2dp</dimen>
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_sm">8dp</dimen>
+    <dimen name="space_md">16dp</dimen>
+    <dimen name="space_lg">24dp</dimen>
+    <dimen name="space_xl">32dp</dimen>
+    <dimen name="space_xxl">48dp</dimen>
+
+    <!-- Left/right margin of every screen. -->
+    <dimen name="screen_margin">16dp</dimen>
+    <!-- Minimum size of anything tappable (accessibility). -->
+    <dimen name="touch_target">48dp</dimen>
+
+    <dimen name="corner_small">12dp</dimen>
+    <dimen name="corner_medium">16dp</dimen>
+    <dimen name="corner_large">20dp</dimen>
+    <dimen name="corner_extra_large">28dp</dimen>
+
+    <dimen name="icon_small">18dp</dimen>
+    <dimen name="icon_medium">24dp</dimen>
+    <dimen name="icon_large">40dp</dimen>
+    <dimen name="avatar_large">72dp</dimen>
+    <dimen name="empty_state_icon">72dp</dimen>
+    <!-- Width of one card in a horizontal "carousel" row on Home. -->
+    <dimen name="carousel_card_width">280dp</dimen>
+    <dimen name="carousel_gap">12dp</dimen>
+    <dimen name="card_elevation">1dp</dimen>
+</resources>

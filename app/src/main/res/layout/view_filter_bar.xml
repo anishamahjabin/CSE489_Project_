@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Search box + category chips, shared by the Notices and Events tabs. -->
+<!-- Pill search field + category chips, shared by the Notices and Events lists. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingTop="8dp">
+    android:paddingTop="@dimen/space_sm">
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/layoutSearch"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+        style="@style/Widget.CampusConnect.TextInputLayout.Search"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
+        android:layout_marginHorizontal="@dimen/screen_margin"
         app:endIconContentDescription="@string/cd_clear_search"
         app:endIconMode="clear_text"
         app:startIconContentDescription="@string/cd_search"
@@ -24,20 +24,24 @@
             android:layout_height="wrap_content"
             android:imeOptions="actionSearch"
             android:inputType="text"
-            android:maxLines="1" />
+            android:maxLines="1"
+            android:minHeight="@dimen/touch_target"
+            android:paddingVertical="12dp" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
         android:clipToPadding="false"
-        android:paddingHorizontal="16dp"
+        android:paddingHorizontal="@dimen/screen_margin"
         android:scrollbars="none">
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chipGroup"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            app:chipSpacingHorizontal="@dimen/space_sm"
             app:selectionRequired="true"
             app:singleLine="true"
             app:singleSelection="true" />
