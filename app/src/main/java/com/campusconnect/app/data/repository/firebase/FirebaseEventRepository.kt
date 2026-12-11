@@ -33,6 +33,7 @@ class FirebaseEventRepository(private val firestore: FirebaseFirestore) : EventR
             .whereGreaterThanOrEqualTo(Constants.FIELD_START_TIME, Timestamp.now())
             .orderBy(Constants.FIELD_START_TIME, Query.Direction.ASCENDING)
             .get().await()
+            .requireServerOrCache()
             .toObjects(CampusEvent::class.java)
 
     /** Same query as [getUpcomingEvents], but only the first [limit] documents are read. */
@@ -42,6 +43,7 @@ class FirebaseEventRepository(private val firestore: FirebaseFirestore) : EventR
             .orderBy(Constants.FIELD_START_TIME, Query.Direction.ASCENDING)
             .limit(limit)
             .get().await()
+            .requireServerOrCache()
             .toObjects(CampusEvent::class.java)
 
     /** One event, or null if it was deleted. */

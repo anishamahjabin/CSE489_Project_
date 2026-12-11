@@ -27,6 +27,7 @@ class FirebaseNoticeRepository(private val firestore: FirebaseFirestore) : Notic
         notices
             .orderBy(Constants.FIELD_CREATED_AT, Query.Direction.DESCENDING)
             .get().await()
+            .requireServerOrCache()
             .toObjects(Notice::class.java)
             .pinnedFirst()
 
@@ -37,6 +38,7 @@ class FirebaseNoticeRepository(private val firestore: FirebaseFirestore) : Notic
             .orderBy(Constants.FIELD_CREATED_AT, Query.Direction.DESCENDING)
             .limit(limit)
             .get().await()
+            .requireServerOrCache()
             .toObjects(Notice::class.java)
 
     override suspend fun getNotice(id: String): Notice? =

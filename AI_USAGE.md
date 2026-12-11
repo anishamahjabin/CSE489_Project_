@@ -17,6 +17,8 @@ below, reviewed the result and tested it myself.
 | 6. Search & Filters | `SearchFilter` + 7 JUnit tests, shared filter bar (search box + category chips), filter state in `SavedStateHandle`. Made the emulator host configurable for real-phone testing. | Tested search, chips and rotation. |
 | 7. Phone-only mode | Repository interfaces with Firebase and on-device implementations, `LocalStore` (JSON file + lock), `PasswordHasher` (salted PBKDF2) + 5 JUnit tests, removed email verification. | Asked for simple email + password login with no verification that works on my phone without a PC. Tested it on my phone. |
 | 8. Docs | README (setup, architecture, decisions), this log, setup log, demo script. | Reviewed and edited the documents. |
+| P1. Audit | Read the code and docs, ran the build, tests (36/36) and lint, wrote `docs/AUDIT.md` (what exists, UI weaknesses, plan) and `docs/REGRESSION.md`. | Gave the new brief (redesign + features 4–7) and the rules. |
+| P2. Design system + navigation | Brand palette script (seed #3B5BDB, contrast-checked), M3 theme light/dark, Plus Jakarta Sans type scale, shapes, spacing, component styles, icons, adaptive launcher icon, splash screen. 5-tab bottom bar with a back stack per tab, Home dashboard, Campus (Notices \| Events) screen, `Router`, restyled lists (skeleton, pull-to-refresh, empty/error states), detail screens (container transform), auth and profile. 14 new unit tests (50 total), lint 0 errors. | To check: Home, Campus, all three features, dark mode, font size 200 %, "Remove animations". |
 
 **What I learned / checked myself:** how MVVM separates UI from data, why the event registration
 must be a transaction, how the Firestore rules stop a student from changing other people's data,

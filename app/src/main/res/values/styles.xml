@@ -107,8 +107,9 @@
     <style name="Widget.CampusConnect.BottomNavigation" parent="Widget.Material3.BottomNavigationView">
         <item name="labelVisibilityMode">labeled</item>
         <item name="backgroundTint">?attr/colorSurfaceContainer</item>
-        <item name="itemTextAppearanceActive">?attr/textAppearanceLabelMedium</item>
-        <item name="itemTextAppearanceInactive">?attr/textAppearanceLabelMedium</item>
+        <!-- Slightly tighter label so "Lost & Found" fits five tabs on a 360dp phone. -->
+        <item name="itemTextAppearanceActive">@style/TextAppearance.CampusConnect.NavLabel</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.CampusConnect.NavLabel</item>
     </style>
     <style name="Widget.CampusConnect.TabLayout" parent="Widget.Material3.TabLayout">
         <item name="tabTextAppearance">?attr/textAppearanceTitleSmall</item>
@@ -129,6 +130,11 @@
 
     <!-- ===== Text helpers ===== -->
     <!-- Section title with a "See all" link on the same row (Home, detail screens). -->
+    <!-- Default for every TextView (set in the theme): brand font at Body Medium. -->
+    <style name="Widget.CampusConnect.TextView" parent="android:Widget.TextView">
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+    </style>
+
     <!-- Section heading (set width/height/weight where it is used). -->
     <style name="Widget.CampusConnect.SectionTitle" parent="">
         <item name="android:textAppearance">?attr/textAppearanceTitleMedium</item>

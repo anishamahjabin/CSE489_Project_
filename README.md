@@ -117,10 +117,13 @@ app/src/main/java/com/campusconnect/app/
 │   ├── firebase/      Firebase Auth / Firestore implementations
 │   └── local/         phone-only implementations (LocalStore = JSON file on the device)
 ├── ui/auth/           Login, Register, ForgotPassword (+ ViewModels)
+├── ui/home/           Home dashboard (greeting, quick actions, carousels)
+├── ui/campus/         Campus screen: Notices | Events pages (ViewPager2)
+├── ui/Router.kt       opens screens (detail by id, tabs, Campus)
 ├── ui/notices/        list + detail
 ├── ui/events/         list + detail (register / cancel)
 ├── ui/profile/        profile, edit, logout
-├── ui/common/         shared loading/empty/error view, filter bar
+├── ui/common/         shared loading/empty/error view, filter bar, transitions, snackbar, placeholder tab
 └── util/              UiState, Validators, SearchFilter, PasswordHasher, ErrorMessages, Constants…
 ```
 
@@ -170,11 +173,27 @@ own registration document (`existsAfter` / `getAfter`).
 - **Toolchain:** built with JDK 24, targeting Java 17 bytecode.
 - `/docs` contained no extra specification, so the feature prompt was followed as written.
 
+### Phase 2 (redesign) decisions
+
+- **Tabs follow the new brief, not the Milestone 1 wireframe.** The wireframe had Home, Events, Market,
+  Lost & Found and Profile; the brief asks for Home, Market, Lost & Found, Inbox and Profile. Notices and
+  Events now live on a **Campus** screen (Notices | Events tabs) opened from Home ("See all", "Browse events").
+- **One nested navigation graph per tab** (menu item id = graph id), so every tab keeps its own back stack.
+  Detail screens are at the root of the graph and opened through `ui/Router.kt` from any tab.
+- **Brand palette** generated from the seed `#3B5BDB` with an LCH tone script; dynamic colour is off so the
+  brand stays the same on every phone. Lowest body-text contrast: 5.8:1 (light), 7.2:1 (dark).
+- **Font:** Plus Jakarta Sans (SIL Open Font License, copy in `docs/licenses/`), bundled in `res/font`.
+- **Home carousels use limited queries** (5 pinned notices, next 5 events) instead of loading every notice.
+  The pinned query needs the composite index `notices (pinned ASC, createdAt DESC)` in `firestore.indexes.json`.
+- **The Home search bar opens Campus for now**; global search arrives in Phase 7.
+- **Motion respects "Remove animations":** the shimmer and the card-to-detail container transform are skipped.
+
 ## Known limitations
 
 - Without `google-services.json`, the app only works while the PC emulators are running. A phone also has to be on the same Wi-Fi.
 - Phone-only mode: data stays on that phone (not shared), there is no password reset, and the sample events are dated relative to the first start, so after about 10 days they move into the past.
 - Reset emails are not really sent by the emulator. The links appear in the emulator terminal / Emulator UI.
 - No admin screens yet: notices and events are created via the seed button or the Emulator UI.
-- No push notifications or pagination (fine for small lists).
-- Placeholder launcher icon.
+- Landscape uses the same bottom bar as portrait (no navigation rail), so lists show less content in landscape.
+- No push notifications. The Notices and Events lists still load the whole (small) collection so that
+  search and chips can filter on the device; pagination is used for the new, larger lists.

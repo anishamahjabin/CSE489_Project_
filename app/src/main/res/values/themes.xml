@@ -40,9 +40,10 @@
         <item name="colorSurfaceInverse">@color/md_inverse_surface</item>
         <item name="colorOnSurfaceInverse">@color/md_inverse_on_surface</item>
 
-        <!-- Typography: Plus Jakarta Sans on the M3 type scale -->
-        <item name="fontFamily">@font/plus_jakarta_sans</item>
-        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <!-- Typography: Plus Jakarta Sans on the M3 type scale. The font is set in each text
+             appearance (NOT as a theme-wide fontFamily, which would override the bold headline
+             weights). Plain TextViews without a textAppearance get Body Medium. -->
+        <item name="android:textViewStyle">@style/Widget.CampusConnect.TextView</item>
         <item name="textAppearanceDisplaySmall">@style/TextAppearance.CampusConnect.DisplaySmall</item>
         <item name="textAppearanceHeadlineLarge">@style/TextAppearance.CampusConnect.HeadlineLarge</item>
         <item name="textAppearanceHeadlineMedium">@style/TextAppearance.CampusConnect.HeadlineMedium</item>

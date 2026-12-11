@@ -54,4 +54,9 @@
         <item name="fontFamily">@font/plus_jakarta_sans_medium</item>
         <item name="android:fontFamily">@font/plus_jakarta_sans_medium</item>
     </style>
+    <!-- Bottom-bar labels: Label Medium without extra letter spacing, 11sp. -->
+    <style name="TextAppearance.CampusConnect.NavLabel" parent="TextAppearance.CampusConnect.LabelMedium">
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
 </resources>

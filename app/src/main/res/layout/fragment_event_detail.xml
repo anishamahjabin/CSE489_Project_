@@ -163,7 +163,9 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
                             android:importantForAccessibility="no"
+                            app:trackColor="?attr/colorSurfaceContainerHighest"
                             app:trackCornerRadius="4dp"
+                            app:trackStopIndicatorSize="0dp"
                             app:trackThickness="8dp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -194,10 +196,13 @@
             android:visibility="gone" />
 
         <!-- Bottom action bar -->
+        <com.google.android.material.divider.MaterialDivider
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/colorSurfaceContainer"
             android:padding="@dimen/space_md">
 
             <com.google.android.material.button.MaterialButton
@@ -205,7 +210,8 @@
                 style="@style/Widget.CampusConnect.Button.Large"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/action_register_event" />
+                android:text="@string/action_register_event"
+                app:iconGravity="textStart" />
         </FrameLayout>
     </LinearLayout>
 
