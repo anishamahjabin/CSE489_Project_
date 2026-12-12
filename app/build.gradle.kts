@@ -35,6 +35,12 @@ android {
         val backend = (project.findProperty("backend") as String?) ?: "firebase"
         require(backend == "firebase" || backend == "local") { "backend must be firebase or local" }
         buildConfigField("String", "BACKEND", "\"$backend\"")
+
+        // REQUIRE_VERIFIED_EMAIL_TO_POST: when true, students must verify their email before
+        // posting in Lost & Found or the Marketplace. Off by default (sign-up has no verification
+        // step):  gradlew assembleDebug -PrequireVerifiedEmail=true
+        val requireVerifiedEmail = (project.findProperty("requireVerifiedEmail") as String?)?.toBooleanStrict() ?: false
+        buildConfigField("boolean", "REQUIRE_VERIFIED_EMAIL_TO_POST", requireVerifiedEmail.toString())
     }
 
     buildTypes {

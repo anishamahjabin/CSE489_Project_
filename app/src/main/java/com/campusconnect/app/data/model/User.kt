@@ -5,7 +5,8 @@ import com.google.firebase.firestore.DocumentId
 import com.google.firebase.firestore.ServerTimestamp
 
 /**
- * A student profile stored at users/{uid}.
+ * The PRIVATE part of a student profile, stored at users/{uid}: readable only by the student
+ * and by admins. The fields other students may see live in [PublicProfile].
  * Default values give Firestore the empty constructor it needs to build the object.
  */
 data class User(
@@ -15,5 +16,6 @@ data class User(
     val department: String = "",
     val email: String = "",
     val role: String = "student",
+    val suspended: Boolean = false,         // set by admins only (security rules)
     @ServerTimestamp val createdAt: Timestamp? = null  // null = "let the server set the time"
 )

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- View tags used by ui/common/Base64Images.kt -->
+    <item name="tag_image_job" type="id" />
+    <item name="tag_image_key" type="id" />
+</resources>

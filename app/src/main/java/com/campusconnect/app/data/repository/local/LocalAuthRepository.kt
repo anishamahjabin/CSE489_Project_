@@ -62,6 +62,12 @@ class LocalAuthRepository(private val store: LocalStore) : AuthRepository {
         throw LocalAuthException(Reason.RESET_NOT_AVAILABLE)
     }
 
+    // Phone-only accounts have no real email address to verify.
+    override val supportsEmailVerification: Boolean = false
+    override val isEmailVerified: Boolean = false
+    override suspend fun sendEmailVerification() = Unit
+    override suspend fun refreshEmailVerified(): Boolean = false
+
     override fun logout() {
         store.sessionUid = null
     }

@@ -3,6 +3,7 @@ rules_version = '2';
 // CampusConnect Firestore security rules.
 // Rules are checked by Firestore on the server, so they protect the data
 // even if someone modifies the app. Anything not explicitly allowed is DENIED.
+// Tests: firebase/test/*.test.mjs (run with `npm run test:rules` in the firebase folder).
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -18,11 +19,42 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
-    // True when the caller's own users/{uid} document has role == "admin".
-    // (Reads that document; if it does not exist the check is simply false.)
-    function isAdmin() {
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    // The caller's own users/{uid} document. get() in rules ignores the read rules, and
+    // repeated get()/exists() calls for the same path in one request count as one read.
+    function me() {
+      return get(userPath(request.auth.uid));
+    }
+
+    // Signed in, has a profile, and NOT suspended by an admin. Every write a student
+    // makes requires this. Uses .get() with a default so older profiles without the
+    // "suspended" field still work.
+    function isActive() {
       return signedIn()
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin";
+        && exists(userPath(request.auth.uid))
+        && me().data.get('suspended', false) != true;
+    }
+
+    // True when the caller is an active admin (users/{uid}.role == "admin").
+    function isAdmin() {
+      return isActive() && me().data.get('role', '') == 'admin';
+    }
+
+    // True when Firebase Auth says the caller's email address is verified.
+    function emailVerified() {
+      return request.auth.token.email_verified == true;
+    }
+
+    // The fields an update changes.
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function isText(value, maxLength) {
+      return value is string && value.size() <= maxLength;
     }
 
     // Path of the caller's registration document for an event.
@@ -30,22 +62,54 @@ service cloud.firestore {
       return /databases/$(database)/documents/events/$(eventId)/registrations/$(request.auth.uid);
     }
 
-    // ---------- users/{uid} ----------
+    // ---------- users/{uid}: PRIVATE profile (email, student ID, role, suspended) ----------
     match /users/{uid} {
-      // A user can read only their own profile.
-      allow read: if isOwner(uid);
+      // Only the user themself and admins can read it.
+      allow read: if isOwner(uid) || isAdmin();
 
-      // A user can create only their own profile, and only as a "student"
-      // (nobody can make themselves an admin from the app).
+      // A user can create only their own profile, as an active "student"
+      // (nobody can make themselves an admin or pre-suspend/unsuspend from the app).
       allow create: if isOwner(uid)
-        && request.resource.data.role == "student";
+        && request.resource.data.keys().hasOnly(['name', 'studentId', 'department', 'email', 'role', 'suspended', 'createdAt'])
+        && request.resource.data.role == 'student'
+        && request.resource.data.get('suspended', false) == false;
 
-      // A user can update only their own profile, and only the editable fields
-      // (name, department). This also means role, studentId and email can never change.
-      allow update: if isOwner(uid)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["name", "department"]);
+      // The user may change only name and department (so role, studentId, email and
+      // suspended can never be changed by them). Admins may change only "suspended",
+      // and never on their own profile.
+      allow update: if (isOwner(uid) && isActive()
+          && changedKeys().hasOnly(['name', 'department']))
+        || (isAdmin() && uid != request.auth.uid
+          && changedKeys().hasOnly(['suspended'])
+          && request.resource.data.suspended is bool);
 
       // Profiles cannot be deleted from the app.
+      allow delete: if false;
+    }
+
+    // ---------- publicProfiles/{uid}: what other students see ----------
+    // name, department, verified, ratingSum, ratingCount. Never contact details.
+    match /publicProfiles/{uid} {
+      allow read: if signedIn();
+
+      // Created by the user, with no ratings, and "verified" only with a verified email.
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['name', 'department', 'verified', 'ratingSum', 'ratingCount', 'lastRatingId', 'createdAt'])
+        && isText(request.resource.data.get('name', ''), 80)
+        && isText(request.resource.data.get('department', ''), 100)
+        && request.resource.data.get('ratingSum', 0) == 0
+        && request.resource.data.get('ratingCount', 0) == 0
+        && (request.resource.data.get('verified', false) == false || emailVerified());
+
+      // The user keeps name/department in step with users/{uid} and can become verified.
+      // ratingSum/ratingCount cannot be changed here (only by the rating transaction).
+      allow update: if isOwner(uid) && isActive()
+        && changedKeys().hasOnly(['name', 'department', 'verified', 'createdAt'])
+        && isText(request.resource.data.name, 80)
+        && isText(request.resource.data.department, 100)
+        && (request.resource.data.get('verified', false) == false || emailVerified())
+        && (!('createdAt' in changedKeys()) || request.resource.data.createdAt == request.time);
+
       allow delete: if false;
     }
 
@@ -66,13 +130,13 @@ service cloud.firestore {
       // Only admins can create or delete events.
       allow create, delete: if isAdmin();
 
-      // Admins can update anything. Students may update ONLY registeredCount,
+      // Admins can update anything. Active students may update ONLY registeredCount,
       // and only by exactly +1 (when they register) or -1 (when they cancel).
       // existsAfter() makes sure the matching registration document is created
       // (or deleted) in the SAME transaction, so the count cannot be faked.
       allow update: if isAdmin() || (
-        signedIn()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["registeredCount"])
+        isActive()
+        && changedKeys().hasOnly(['registeredCount'])
         && (
           // Register: count goes up by 1, stays within capacity, registration is being created.
           (request.resource.data.registeredCount == resource.data.registeredCount + 1
@@ -93,23 +157,72 @@ service cloud.firestore {
         // A user can read their own registration (admins can read all).
         allow read: if isOwner(uid) || isAdmin();
 
-        // A user can create only THEIR OWN registration (document id = their uid),
+        // An active user can create only THEIR OWN registration (document id = their uid),
         // and only while registeredCount goes up by 1 in the same transaction
         // (so nobody can register without taking a seat and skip the capacity check).
-        allow create: if isOwner(uid)
+        allow create: if isOwner(uid) && isActive()
           && request.resource.data.uid == uid
           && getAfter(/databases/$(database)/documents/events/$(eventId)).data.registeredCount
              == get(/databases/$(database)/documents/events/$(eventId)).data.registeredCount + 1;
 
         // A user can delete only their own registration (cancel),
         // and only while registeredCount goes down by 1 in the same transaction.
-        allow delete: if isOwner(uid)
+        allow delete: if isOwner(uid) && isActive()
           && getAfter(/databases/$(database)/documents/events/$(eventId)).data.registeredCount
              == get(/databases/$(database)/documents/events/$(eventId)).data.registeredCount - 1;
 
         // Registrations are never edited.
         allow update: if false;
       }
+    }
+
+    // ---------- notifications/{uid}/items/{itemId} ----------
+    match /notifications/{uid}/items/{itemId} {
+      // Only the receiver reads, marks as read, or deletes their notifications.
+      allow read: if isOwner(uid);
+      allow update: if isOwner(uid) && isActive()
+        && changedKeys().hasOnly(['read'])
+        && request.resource.data.read is bool;
+      allow delete: if isOwner(uid);
+
+      // Any active user may notify another user, but only in their own name
+      // (fromUid == caller), unread, stamped with the server time, and size-limited.
+      allow create: if isActive()
+        && request.resource.data.keys().hasOnly(['type', 'title', 'body', 'route', 'args', 'read', 'createdAt', 'fromUid'])
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.read == false
+        && request.resource.data.createdAt == request.time
+        && isText(request.resource.data.type, 40)
+        && isText(request.resource.data.title, 120)
+        && isText(request.resource.data.body, 500)
+        && isText(request.resource.data.route, 40)
+        && request.resource.data.args is map
+        && request.resource.data.args.size() <= 10;
+    }
+
+    // ---------- reports/{reportId} ----------
+    // reportId = "{reporterUid}_{targetType}_{targetId}", so a user can report a target once.
+    match /reports/{reportId} {
+      // Admins read everything. A reporter may read the ids that start with their uid
+      // (their own reports, including checking whether one exists yet).
+      allow get: if isAdmin() || (signedIn() && reportId.split('_')[0] == request.auth.uid);
+      allow list: if isAdmin();
+
+      allow create: if isActive()
+        && reportId == request.auth.uid + '_' + request.resource.data.targetType + '_' + request.resource.data.targetId
+        && request.resource.data.keys().hasOnly(['targetType', 'targetId', 'targetOwnerUid', 'reason', 'details', 'reporterUid', 'status', 'createdAt'])
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.targetType in ['listing', 'lostFound', 'user', 'chat']
+        && request.resource.data.reason in ['spam', 'scam', 'prohibited', 'offensive', 'other']
+        && isText(request.resource.data.targetId, 200)
+        && isText(request.resource.data.targetOwnerUid, 128)
+        && isText(request.resource.data.details, 500)
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time;
+
+      // Only admins handle reports (Feature 9).
+      allow update: if isAdmin() && changedKeys().hasOnly(['status', 'resolvedBy', 'resolvedAt', 'action']);
+      allow delete: if false;
     }
   }
 }

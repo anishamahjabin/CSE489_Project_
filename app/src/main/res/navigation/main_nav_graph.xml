@@ -115,4 +115,13 @@
             android:name="eventId"
             app:argType="string" />
     </fragment>
+
+    <fragment
+        android:id="@+id/publicProfileFragment"
+        android:name="com.campusconnect.app.ui.profile.PublicProfileFragment"
+        android:label="@string/title_public_profile">
+        <argument
+            android:name="uid"
+            app:argType="string" />
+    </fragment>
 </navigation>

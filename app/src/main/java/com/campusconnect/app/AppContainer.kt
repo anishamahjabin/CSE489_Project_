@@ -1,24 +1,37 @@
 package com.campusconnect.app
 
 import android.content.Context
+import android.util.Log
 import com.campusconnect.app.data.repository.AuthRepository
 import com.campusconnect.app.data.repository.EventRepository
 import com.campusconnect.app.data.repository.NoticeRepository
+import com.campusconnect.app.data.repository.NotificationRepository
+import com.campusconnect.app.data.repository.ReportRepository
 import com.campusconnect.app.data.repository.SampleDataRepository
 import com.campusconnect.app.data.repository.UserRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseAuthRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseEventRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseNoticeRepository
+import com.campusconnect.app.data.repository.firebase.FirebaseNotificationRepository
+import com.campusconnect.app.data.repository.firebase.FirebaseReportRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseSampleDataRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseUserRepository
 import com.campusconnect.app.data.repository.local.LocalAuthRepository
 import com.campusconnect.app.data.repository.local.LocalEventRepository
 import com.campusconnect.app.data.repository.local.LocalNoticeRepository
+import com.campusconnect.app.data.repository.local.LocalNotificationRepository
+import com.campusconnect.app.data.repository.local.LocalReportRepository
 import com.campusconnect.app.data.repository.local.LocalSampleDataRepository
 import com.campusconnect.app.data.repository.local.LocalStore
 import com.campusconnect.app.data.repository.local.LocalUserRepository
+import com.campusconnect.app.util.Constants
+import com.campusconnect.app.util.PostingPolicy
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /** Where the app keeps its data. */
 enum class Backend {
@@ -75,5 +88,36 @@ class AppContainer(context: Context, val backend: Backend) {
     }
     val sampleDataRepository: SampleDataRepository by lazy {
         if (isLocal) LocalSampleDataRepository(localStore) else FirebaseSampleDataRepository(firestore)
+    }
+    val notificationRepository: NotificationRepository by lazy {
+        if (isLocal) LocalNotificationRepository(localStore) else FirebaseNotificationRepository(firestore, authRepository)
+    }
+    val reportRepository: ReportRepository by lazy {
+        if (isLocal) LocalReportRepository(localStore) else FirebaseReportRepository(firestore, authRepository)
+    }
+    val postingPolicy: PostingPolicy by lazy {
+        PostingPolicy(authRepository, Constants.REQUIRE_VERIFIED_EMAIL_TO_POST)
+    }
+
+    /** For short background work that must finish even if the screen that started it closes. */
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var syncedUid: String? = null
+
+    /**
+     * Once per signed-in account and app start: creates or repairs the user's public profile
+     * (accounts made before public profiles existed get one). Failures are retried next start.
+     */
+    fun syncPublicProfileOnce() {
+        val uid = authRepository.currentUserId ?: return
+        if (syncedUid == uid) return
+        syncedUid = uid
+        appScope.launch {
+            try {
+                userRepository.syncPublicProfile(uid, authRepository.isEmailVerified)
+            } catch (e: Exception) {
+                syncedUid = null
+                Log.w("AppContainer", "Public profile sync failed (${e.javaClass.simpleName})")
+            }
+        }
     }
 }

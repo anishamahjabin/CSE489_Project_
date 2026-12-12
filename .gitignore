@@ -39,3 +39,6 @@ ui-debug.log
 
 # Built APKs handed out for testing
 dist/
+
+# Node tooling for rules tests and the seed script
+firebase/node_modules/

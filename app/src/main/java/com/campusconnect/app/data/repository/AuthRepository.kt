@@ -26,5 +26,21 @@ interface AuthRepository {
 
     suspend fun sendPasswordReset(email: String)
 
+    /** True if this backend can verify email addresses (Firebase only). */
+    val supportsEmailVerification: Boolean
+
+    /** True if the signed-in account's email address is verified. */
+    val isEmailVerified: Boolean
+
+    /** Sends a verification link to the signed-in account's email address. */
+    suspend fun sendEmailVerification()
+
+    /**
+     * Reloads the account from the server (after the user clicked the link) and returns
+     * the new [isEmailVerified]. Also refreshes the sign-in token, which the security
+     * rules read to allow publicProfiles.verified = true.
+     */
+    suspend fun refreshEmailVerified(): Boolean
+
     fun logout()
 }

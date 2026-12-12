@@ -66,5 +66,22 @@ class FirebaseAuthRepository(
         auth.sendPasswordResetEmail(email).await()
     }
 
+    override val supportsEmailVerification: Boolean = true
+
+    override val isEmailVerified: Boolean get() = auth.currentUser?.isEmailVerified == true
+
+    override suspend fun sendEmailVerification() {
+        val user = auth.currentUser ?: throw IllegalStateException("Not signed in")
+        user.sendEmailVerification().await()
+    }
+
+    override suspend fun refreshEmailVerified(): Boolean {
+        val user = auth.currentUser ?: return false
+        user.reload().await()
+        val verified = auth.currentUser?.isEmailVerified == true
+        if (verified) user.getIdToken(true).await() // new token carries email_verified = true
+        return verified
+    }
+
     override fun logout() = auth.signOut()
 }

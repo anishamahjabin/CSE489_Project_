@@ -58,6 +58,9 @@ class ProfileViewModel(
 
     private val uid: String? get() = authRepository.currentUserId
 
+    /** The signed-in user id (for "See your public profile"). */
+    val currentUserId: String? get() = uid
+
     init {
         loadProfile()
     }

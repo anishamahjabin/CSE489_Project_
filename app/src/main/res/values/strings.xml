@@ -160,4 +160,40 @@
     <string name="profile_saved">Profile updated</string>
     <string name="profile_saved_offline">You are offline. Your changes are saved on this device and will sync when you are back online.</string>
     <string name="action_load_sample_data">Load sample data (debug, admin only)</string>
+    <!-- People: user card and public profile -->
+    <string name="title_public_profile">Student profile</string>
+    <string name="user_verified">Verified student</string>
+    <string name="rating_none">No ratings yet</string>
+    <!-- Short rating next to the stars, e.g. "4.5 (12)" -->
+    <string name="rating_short">%1$s (%2$d)</string>
+    <plurals name="rating_count">
+        <item quantity="one">%d rating from a buyer</item>
+        <item quantity="other">%d ratings from buyers</item>
+    </plurals>
+    <!-- Read by TalkBack, e.g. "Rated 4.5 out of 5 from 12 ratings" -->
+    <plurals name="cd_rating">
+        <item quantity="one">Rated %1$s out of 5 from %2$d rating</item>
+        <item quantity="other">Rated %1$s out of 5 from %2$d ratings</item>
+    </plurals>
+    <string name="action_open_profile">open profile</string>
+    <string name="public_profile_privacy">Email addresses, phone numbers and student IDs are never shown to other students. Use in-app messages to get in touch.</string>
+    <string name="action_report_user">Report user</string>
+    <string name="action_view_public_profile">See your public profile</string>
+
+    <!-- Reports -->
+    <string name="report_title_listing">Report this listing</string>
+    <string name="report_title_lost_found">Report this post</string>
+    <string name="report_title_user">Report this user</string>
+    <string name="report_title_chat">Report this conversation</string>
+    <string name="report_subtitle">Reports are private. An admin will review it and take action if needed.</string>
+    <string name="report_reason_label">Reason</string>
+    <string name="report_reason_spam">Spam</string>
+    <string name="report_reason_scam">Scam</string>
+    <string name="report_reason_prohibited">Prohibited item</string>
+    <string name="report_reason_offensive">Offensive</string>
+    <string name="report_reason_other">Other</string>
+    <string name="hint_report_details">Details (optional)</string>
+    <string name="action_send_report">Send report</string>
+    <string name="report_sent">Thanks. Your report was sent to the admins.</string>
+    <string name="report_already">You have already reported this.</string>
 </resources>

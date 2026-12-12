@@ -1,0 +1,141 @@
+package com.campusconnect.app.util.image
+
+import android.content.ContentResolver
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.ImageDecoder
+import android.graphics.Matrix
+import android.media.ExifInterface
+import android.net.Uri
+import android.os.Build
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** Photos ready to save: one thumbnail for the main document and up to 3 full photos. */
+class PreparedImages(val thumbBase64: String, val photosBase64: List<String>) {
+    val photoCount: Int get() = photosBase64.size
+
+    companion object {
+        val NONE = PreparedImages("", emptyList())
+    }
+}
+
+/**
+ * Turns photos picked with the system Photo Picker into small JPEGs stored as Base64
+ * (limits in [ImageLimits]). Runs off the main thread. The size maths lives in [ImageMath].
+ */
+object ImageCodec {
+
+    /**
+     * Decodes, rotates upright, shrinks and compresses the pictures at [uris] (at most
+     * [ImageLimits.MAX_PHOTOS] are used). The thumbnail is made from the first picture.
+     *
+     * @throws IOException if a picture cannot be read.
+     * @throws ImageTooLargeException if a picture cannot be made small enough.
+     */
+    suspend fun prepare(resolver: ContentResolver, uris: List<Uri>): PreparedImages =
+        withContext(Dispatchers.Default) {
+            if (uris.isEmpty()) return@withContext PreparedImages.NONE
+            var thumb = ""
+            val photos = uris.take(ImageLimits.MAX_PHOTOS).mapIndexed { index, uri ->
+                val bitmap = decode(resolver, uri, ImageLimits.PHOTO_MAX_PX)
+                try {
+                    if (index == 0) {
+                        thumb = encodeJpeg(bitmap, ImageLimits.THUMB_MAX_PX, ImageLimits.THUMB_QUALITY,
+                            ImageLimits.THUMB_MAX_BASE64_CHARS).base64
+                    }
+                    encodeJpeg(bitmap, ImageLimits.PHOTO_MAX_PX, ImageLimits.PHOTO_QUALITY,
+                        ImageLimits.PHOTO_MAX_BASE64_CHARS).base64
+                } finally {
+                    bitmap.recycle()
+                }
+            }
+            PreparedImages(thumb, photos)
+        }
+
+    /** Encodes an in-memory picture (used for generated demo images). */
+    fun encodeJpeg(bitmap: Bitmap, maxEdge: Int, quality: Int, budgetChars: Int): EncodedImage =
+        ImageMath.encodeWithinBudget(maxEdge, quality, budgetChars) { edge, q ->
+            val (w, h) = ImageMath.scaledSize(bitmap.width, bitmap.height, edge)
+            val scaled = if (w == bitmap.width && h == bitmap.height) bitmap
+            else Bitmap.createScaledBitmap(bitmap, w, h, true)
+            try {
+                ByteArrayOutputStream().use { out ->
+                    scaled.compress(Bitmap.CompressFormat.JPEG, q, out)
+                    out.toByteArray()
+                }
+            } finally {
+                if (scaled !== bitmap) scaled.recycle()
+            }
+        }
+
+    /** Decodes Base64 JPEG text into a bitmap, or null if it is empty or broken. */
+    fun decodeBase64(base64: String): Bitmap? {
+        if (base64.isEmpty()) return null
+        val bytes = ImageMath.fromBase64(base64) ?: return null
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+    }
+
+    /** Decodes [uri] with its longer edge at most [maxEdge], upright, on an opaque background. */
+    private fun decode(resolver: ContentResolver, uri: Uri, maxEdge: Int): Bitmap {
+        val decoded = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            // ImageDecoder applies the EXIF rotation itself.
+            ImageDecoder.decodeBitmap(ImageDecoder.createSource(resolver, uri)) { decoder, info, _ ->
+                val (w, h) = ImageMath.scaledSize(info.size.width, info.size.height, maxEdge)
+                decoder.setTargetSize(w, h)
+                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE // needed for compress()
+            }
+        } else {
+            decodeLegacy(resolver, uri, maxEdge)
+        }
+        return withOpaqueBackground(decoded)
+    }
+
+    /** Android 8.0–8.1: BitmapFactory with sampling, then EXIF rotation and exact scaling. */
+    private fun decodeLegacy(resolver: ContentResolver, uri: Uri, maxEdge: Int): Bitmap {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+            ?: throw IOException("Cannot open image")
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw IOException("Not an image")
+
+        val options = BitmapFactory.Options().apply {
+            inSampleSize = ImageMath.sampleSizeFor(bounds.outWidth, bounds.outHeight, maxEdge)
+        }
+        val sampled = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+            ?: throw IOException("Cannot decode image")
+
+        val rotation = resolver.openInputStream(uri)?.use { stream ->
+            when (ExifInterface(stream).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                else -> 0f
+            }
+        } ?: 0f
+
+        val (w, h) = ImageMath.scaledSize(sampled.width, sampled.height, maxEdge)
+        val matrix = Matrix().apply {
+            postScale(w.toFloat() / sampled.width, h.toFloat() / sampled.height)
+            postRotate(rotation)
+        }
+        val result = Bitmap.createBitmap(sampled, 0, 0, sampled.width, sampled.height, matrix, true)
+        if (result !== sampled) sampled.recycle()
+        return result
+    }
+
+    /** JPEG has no transparency: draw see-through pictures (PNG, WebP) on white, not black. */
+    private fun withOpaqueBackground(bitmap: Bitmap): Bitmap {
+        if (!bitmap.hasAlpha()) return bitmap
+        val opaque = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)
+        Canvas(opaque).apply {
+            drawColor(Color.WHITE)
+            drawBitmap(bitmap, 0f, 0f, null)
+        }
+        bitmap.recycle()
+        return opaque
+    }
+}

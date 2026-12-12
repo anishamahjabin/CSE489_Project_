@@ -23,6 +23,7 @@ object Router {
     const val ARG_NOTICE_ID = "noticeId"
     const val ARG_EVENT_ID = "eventId"
     const val ARG_CAMPUS_TAB = "initialTab"
+    const val ARG_USER_ID = "uid"
 
     const val CAMPUS_TAB_NOTICES = 0
     const val CAMPUS_TAB_EVENTS = 1
@@ -38,6 +39,24 @@ object Router {
     /** Opens the Campus screen (Notices | Events tabs) on the given tab. */
     fun openCampus(from: Fragment, tab: Int) =
         navigate(from, R.id.campusFragment, bundleOf(ARG_CAMPUS_TAB to tab), null)
+
+    /** Opens what other students see about a user: name, department, verified badge, rating. */
+    fun openPublicProfile(from: Fragment, uid: String) =
+        navigate(from, R.id.publicProfileFragment, bundleOf(ARG_USER_ID to uid), null)
+
+    /**
+     * Opens the screen named by a stored route (see [RouteResolver]), e.g. from a notification.
+     * @return false if the route is unknown or incomplete (nothing happens).
+     */
+    fun open(from: Fragment, route: String?, args: Map<String, String>): Boolean {
+        when (val destination = RouteResolver.resolve(route, args)) {
+            is Destination.Notice -> openNotice(from, destination.id)
+            is Destination.Event -> openEvent(from, destination.id)
+            is Destination.PublicProfile -> openPublicProfile(from, destination.uid)
+            null -> return false
+        }
+        return true
+    }
 
     /** Switches bottom-bar tab, e.g. a Home quick action that opens Market. */
     fun openTab(from: Fragment, @IdRes tabGraphId: Int) {

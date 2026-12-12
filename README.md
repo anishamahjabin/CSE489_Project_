@@ -33,8 +33,9 @@ Build the app so that it saves everything on the phone itself:
 
 Install `app/build/outputs/apk/debug/app-debug.apk` on any Android phone (8.0+), with no
 server, PC or internet needed.
-- Sign up with any email + password, or use the demo account that is created on first start:
-  **student1@campus.edu / campus123**.
+- Sign up with any email + password, or use a demo account created on first start (password **campus123**):
+  **student1@campus.edu** (Nadia Rahman), **student2@campus.edu** (Arif Hossain), **admin@campus.edu** (admin).
+  Log out and in again to switch between two people on one phone.
 - Log in checks the email and password against the account saved on the phone. The password
   is never stored. Only a salted PBKDF2-SHA256 hash is kept (`util/PasswordHasher.kt`).
 - The sample notices and events are added on first start. Event registration is atomic (one lock + all-or-nothing save).
@@ -52,9 +53,16 @@ Google account and no billing, and everything stays on your PC.
    Leave that window open. The Emulator UI is at **http://127.0.0.1:4000**.
 2. Start an Android emulator (AVD).
 3. Build and install: `.\gradlew.bat installDebug` (or press Run in Android Studio).
-4. Register a new account in the app. To load demo data, make the account an admin:
-   Emulator UI → Firestore → `users/{your uid}` → set `role` to `admin`. Then go to
-   Profile → **Load sample data (debug, admin only)**.
+4. Create the demo accounts (once, with the emulators running):
+   ```
+   cd firebase
+   npm install
+   npm run seed
+   ```
+   This creates **admin@campus.edu** (admin), **student1@campus.edu** and **student2@campus.edu**
+   (verified students), all with the password **campus123**. It only ever talks to the local
+   emulators (`demo-` project), and running it again is safe.
+5. Log in as admin@campus.edu → Profile → **Load sample data (debug, admin only)** for the notices and events.
 
 The app finds the emulator at `10.0.2.2`, which is how the Android emulator reaches the PC.
 
@@ -78,7 +86,11 @@ The app finds the emulator at `10.0.2.2`, which is how the Android emulator reac
 
 ### Tests
 
-`.\gradlew.bat testDebugUnitTest` runs 36 JUnit tests: form validation, search/filter matching and password hashing.
+- `.\gradlew.bat testDebugUnitTest`: 79 JUnit tests (validation, search, password hashing, date
+  formats, image size maths, ratings, routes, report ids, posting policy).
+- Firestore rules: `cd firebase`, `npm install` once, then `npm run test:rules`. It starts its own
+  Firestore emulator on port 8180 (so it can run next to the app's emulators) and runs 30 cases
+  with `@firebase/rules-unit-testing`.
 
 ---
 
@@ -112,7 +124,7 @@ The app finds the emulator at `10.0.2.2`, which is how the Android emulator reac
 ```
 app/src/main/java/com/campusconnect/app/
 ├── CampusConnectApp.kt, AppContainer.kt, FirebaseSetup.kt
-├── data/model/        User, Notice, CampusEvent, Registration
+├── data/model/        User, PublicProfile, Notice, CampusEvent, Registration, Report, AppNotification
 ├── data/repository/   repository interfaces + SampleContent
 │   ├── firebase/      Firebase Auth / Firestore implementations
 │   └── local/         phone-only implementations (LocalStore = JSON file on the device)
@@ -122,19 +134,26 @@ app/src/main/java/com/campusconnect/app/
 ├── ui/Router.kt       opens screens (detail by id, tabs, Campus)
 ├── ui/notices/        list + detail
 ├── ui/events/         list + detail (register / cancel)
-├── ui/profile/        profile, edit, logout
-├── ui/common/         shared loading/empty/error view, filter bar, transitions, snackbar, placeholder tab
-└── util/              UiState, Validators, SearchFilter, PasswordHasher, ErrorMessages, Constants…
+├── ui/profile/        profile, edit, logout; public profile (what other students see)
+├── ui/report/         Report bottom sheet (reason chips + details)
+├── ui/RouteResolver.kt  stored routes ("notice" + {id}) → screens; used by notifications
+├── ui/common/         shared loading/empty/error view, filter bar, transitions, snackbar, user card, Base64 images
+├── util/image/        ImageMath (size budget, pure) + ImageCodec (Photo Picker images → Base64 JPEG)
+└── util/              UiState, Validators, SearchFilter, PasswordHasher, ErrorMessages, Ratings, PostingPolicy, Constants…
+firebase/              Node tooling: rules tests (test/) and the emulator seed script (seed/)
 ```
 
 ### Firestore data model
 
 | Collection | Fields |
 |---|---|
-| `users/{uid}` | name, studentId, department, email, role (`student`/`admin`), createdAt |
+| `users/{uid}` (private) | name, studentId, department, email, role (`student`/`admin`), suspended, createdAt |
+| `publicProfiles/{uid}` | name, department, verified, ratingSum, ratingCount, lastRatingId, createdAt |
 | `notices/{id}` | title, body, category, pinned, createdAt, postedBy |
 | `events/{id}` | title, description, venue, category, organizer, startTime, capacity, registeredCount, createdAt |
 | `events/{id}/registrations/{uid}` | uid, name, studentId, registeredAt |
+| `notifications/{uid}/items/{id}` | type, title, body, route, args, read, createdAt, fromUid |
+| `reports/{reporterUid}_{targetType}_{targetId}` | targetType, targetId, targetOwnerUid, reason, details, reporterUid, status, createdAt |
 
 Security rules are in [`firestore.rules`](firestore.rules). Students can only read and write their own
 profile, and only `name` and `department` can be changed. Only admins write notices and events. A student
@@ -187,6 +206,34 @@ own registration document (`existsAfter` / `getAfter`).
   The pinned query needs the composite index `notices (pinned ASC, createdAt DESC)` in `firestore.indexes.json`.
 - **The Home search bar opens Campus for now**; global search arrives in Phase 7.
 - **Motion respects "Remove animations":** the shimmer and the card-to-detail container transform are skipped.
+
+### Phase 3 (shared infrastructure) decisions
+
+- **Public profile split into its own collection.** The brief puts `verified`, `ratingSum` and
+  `ratingCount` on `users/{uid}`, but other students must see them on user cards, and Firestore rules
+  cannot hide single fields of a document. Making `users` readable would expose email addresses and
+  student IDs. So `users/{uid}` stays private (owner and admins) and `publicProfiles/{uid}` holds only
+  name, department, verified and rating. `suspended` and `role` stay private. Accounts made before
+  this change get a public profile at their next app start (`AppContainer.syncPublicProfileOnce`).
+- **`verified` can only become true with a verified email.** The rules check `request.auth.token.email_verified`.
+  The seed marks the demo accounts verified in the Auth emulator.
+- **REQUIRE_VERIFIED_EMAIL_TO_POST is off by default** in every build, because sign-up deliberately
+  has no verification step. Turn it on with `-PrequireVerifiedEmail=true`. Phone-only mode cannot
+  verify email, so it is never blocked there.
+- **Photos as Base64 in Firestore (no Cloud Storage on the free plan).** The thumbnail (320 px, JPEG
+  quality 60, at most 60 000 characters) lives in the item document. Each full photo (1024 px, quality 70)
+  is its own document in a `photos` subcollection, under 300 KB, max 3 per post. If a picture is too big,
+  the quality drops to 30 and then the picture shrinks. Production would upload to Cloud Storage and keep
+  only a URL. Base64 adds about 33 % to the size, and every read of a photo costs a document read.
+- **One report per person and target.** The report id is `{reporterUid}_{targetType}_{targetId}`. A
+  transaction creates it only if it does not exist yet, so a second report says "You have already reported this."
+- **Suspended users cannot write anything.** Every student write in the rules requires `isActive()`:
+  signed in, has a profile, and `suspended` is not true. Missing `suspended` fields count as not suspended.
+- **Seeding without the Admin SDK.** `firebase/seed/seed.mjs` uses `@firebase/rules-unit-testing`
+  (already needed for the rules tests) with rules disabled, plus the Auth emulator's REST API. It refuses
+  any project id that does not start with `demo-`.
+- **Notification text is written by the sender.** `NotificationRepository.enqueue` stores a title and body
+  plus a `type` and `args`, so Feature 8 can format the text on the receiving phone instead.
 
 ## Known limitations
 

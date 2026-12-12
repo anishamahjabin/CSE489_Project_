@@ -1,36 +1,74 @@
 package com.campusconnect.app.data.repository.firebase
 
+import com.campusconnect.app.data.model.PublicProfile
 import com.campusconnect.app.data.model.User
 import com.campusconnect.app.data.repository.UserRepository
 import com.campusconnect.app.util.Constants
 import com.google.android.gms.tasks.Task
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** [UserRepository] backed by the Firestore "users" collection. */
+/** [UserRepository] backed by the Firestore "users" and "publicProfiles" collections. */
 class FirebaseUserRepository(private val firestore: FirebaseFirestore) : UserRepository {
 
     private val users get() = firestore.collection(Constants.COLLECTION_USERS)
+    private val publicProfiles get() = firestore.collection(Constants.COLLECTION_PUBLIC_PROFILES)
 
-    /** Creates users/{uid}. Security rules only allow role = "student" here. */
+    /**
+     * Creates users/{uid} and publicProfiles/{uid} in one batch (both or neither).
+     * Security rules only allow role = "student", suspended = false and an empty rating here.
+     */
     override suspend fun createUser(user: User) {
-        users.document(user.uid).set(user).await()
+        val public = PublicProfile(name = user.name, department = user.department)
+        firestore.batch()
+            .set(users.document(user.uid), user)
+            .set(publicProfiles.document(user.uid), public)
+            .commit().await()
     }
 
     override suspend fun getUser(uid: String): User? =
         users.document(uid).get().await().toObject(User::class.java)
 
     /**
-     * Updates only name and department.
+     * Updates only name and department, in both documents.
      * @return true if the server confirmed the change; false if the device is offline.
      *         In that case Firestore has saved the change on the device and will
      *         send it automatically when the connection comes back.
      */
-    override suspend fun updateProfile(uid: String, name: String, department: String): Boolean =
-        users.document(uid).update(
-            mapOf(Constants.FIELD_NAME to name, Constants.FIELD_DEPARTMENT to department)
-        ).awaitOrQueuedOffline()
+    override suspend fun updateProfile(uid: String, name: String, department: String): Boolean {
+        val fields = mapOf(Constants.FIELD_NAME to name, Constants.FIELD_DEPARTMENT to department)
+        return firestore.batch()
+            .update(users.document(uid), fields)
+            .set(publicProfiles.document(uid), fields, SetOptions.merge())
+            .commit().awaitOrQueuedOffline()
+    }
+
+    override suspend fun getPublicProfile(uid: String): PublicProfile? =
+        publicProfiles.document(uid).get().await().toObject(PublicProfile::class.java)
+
+    override suspend fun syncPublicProfile(uid: String, emailVerified: Boolean) {
+        val user = getUser(uid) ?: return
+        val ref = publicProfiles.document(uid)
+        val public = ref.get().await().toObject(PublicProfile::class.java)
+        if (public == null) {
+            ref.set(PublicProfile(name = user.name, department = user.department, verified = emailVerified)).await()
+            return
+        }
+        val changes = buildMap<String, Any> {
+            if (public.name != user.name) put(Constants.FIELD_NAME, user.name)
+            if (public.department != user.department) put(Constants.FIELD_DEPARTMENT, user.department)
+            if (emailVerified && !public.verified) put(FIELD_VERIFIED, true)
+            if (public.createdAt == null) put(Constants.FIELD_CREATED_AT, FieldValue.serverTimestamp())
+        }
+        if (changes.isNotEmpty()) ref.update(changes).await()
+    }
+
+    private companion object {
+        const val FIELD_VERIFIED = "verified"
+    }
 }
 
 /** How long to wait for the server before treating a write as "queued offline". */

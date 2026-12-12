@@ -5,6 +5,7 @@ import androidx.core.content.edit
 import android.util.AtomicFile
 import com.campusconnect.app.data.model.CampusEvent
 import com.campusconnect.app.data.model.Notice
+import com.campusconnect.app.data.model.PublicProfile
 import com.campusconnect.app.data.model.Registration
 import com.campusconnect.app.data.model.User
 import com.campusconnect.app.data.repository.SampleContent
@@ -70,7 +71,8 @@ class LocalStore(context: Context) {
         } else {
             seed()
         }
-        if (!file.baseFile.exists()) save(data)
+        // New app versions add demo content to existing installs (see [upgrade]).
+        if (!file.baseFile.exists() || upgrade(data)) save(data)
         cache = data
         return data
     }
@@ -91,13 +93,32 @@ class LocalStore(context: Context) {
         val data = JSONObject()
         SampleContent.notices().forEach { data.section(NOTICES).put(it.id, it.toJson()) }
         SampleContent.events().forEach { data.section(EVENTS).put(it.id, it.toJson()) }
-        val demo = User(
-            uid = DEMO_UID, name = "Test Student", studentId = "22021-1-60-001",
-            department = "Computer Science & Engineering", email = DEMO_EMAIL,
-            role = Constants.ROLE_STUDENT, createdAt = Timestamp.now()
-        )
-        data.section(USERS).put(DEMO_UID, demo.toJson(PasswordHasher.hash(DEMO_PASSWORD)))
+        upgrade(data)
         return data
+    }
+
+    /**
+     * Adds the demo content of newer app versions that [data] does not have yet.
+     * Never overwrites what the user created or changed. Returns true if anything changed.
+     */
+    private fun upgrade(data: JSONObject): Boolean {
+        val version = data.optInt(SEED_VERSION, 0)
+        if (version >= CURRENT_SEED_VERSION) return false
+        if (version < 2) {
+            // v2: the demo accounts (one admin, two verified students) for Lost & Found,
+            // Marketplace and Messaging, so two people can try them on one phone.
+            val users = data.section(USERS)
+            LocalDemoData.accounts().forEach { user ->
+                val existing = users.optJSONObject(user.uid)
+                if (existing == null) {
+                    users.put(user.uid, user.toJson(PasswordHasher.hash(DEMO_PASSWORD), verified = true))
+                } else if (!existing.has("verified")) {
+                    existing.put("verified", true).put("ratingSum", 0L).put("ratingCount", 0L).put("suspended", false)
+                }
+            }
+        }
+        data.put(SEED_VERSION, CURRENT_SEED_VERSION)
+        return true
     }
 
     companion object {
@@ -109,11 +130,14 @@ class LocalStore(context: Context) {
         const val NOTICES = "notices"
         const val EVENTS = "events"
         const val REGISTRATIONS = "registrations"
+        const val NOTIFICATIONS = "notifications"
+        const val REPORTS = "reports"
         const val PASSWORD_HASH = "passwordHash"
 
-        // Demo account created on first start of the phone-only mode (documented in the README).
-        private const val DEMO_UID = "demo-student-1"
-        private const val DEMO_EMAIL = "student1@campus.edu"
+        private const val SEED_VERSION = "seedVersion"
+        private const val CURRENT_SEED_VERSION = 2
+
+        // Password of every demo account (documented in the README). The accounts exist only on this phone.
         private const val DEMO_PASSWORD = "campus123"
     }
 }
@@ -130,18 +154,32 @@ internal fun JSONObject.entries(name: String): List<Pair<String, JSONObject>> {
     return section.keys().asSequence().map { it to section.getJSONObject(it) }.toList()
 }
 
-private fun JSONObject.putTime(key: String, time: Timestamp?) = apply { if (time != null) put(key, time.toDate().time) }
-private fun JSONObject.time(key: String): Timestamp? = if (has(key)) Timestamp(Date(getLong(key))) else null
+internal fun JSONObject.putTime(key: String, time: Timestamp?) = apply { if (time != null) put(key, time.toDate().time) }
+internal fun JSONObject.time(key: String): Timestamp? = if (has(key)) Timestamp(Date(getLong(key))) else null
 
-internal fun User.toJson(passwordHash: String): JSONObject = JSONObject()
+/**
+ * One local account: the [User] fields, the password hash and the public-profile fields
+ * (verified, rating). On the phone both "documents" are one JSON object, because nobody
+ * else can read the file anyway.
+ */
+internal fun User.toJson(passwordHash: String, verified: Boolean = false): JSONObject = JSONObject()
     .put("name", name).put("studentId", studentId).put("department", department)
-    .put("email", email).put("role", role).put(LocalStore.PASSWORD_HASH, passwordHash)
+    .put("email", email).put("role", role).put("suspended", suspended)
+    .put(LocalStore.PASSWORD_HASH, passwordHash)
+    .put("verified", verified).put("ratingSum", 0L).put("ratingCount", 0L)
     .putTime("createdAt", createdAt)
 
 internal fun JSONObject.toUser(uid: String) = User(
     uid = uid, name = optString("name"), studentId = optString("studentId"),
     department = optString("department"), email = optString("email"),
-    role = optString("role", Constants.ROLE_STUDENT), createdAt = time("createdAt")
+    role = optString("role", Constants.ROLE_STUDENT), suspended = optBoolean("suspended"),
+    createdAt = time("createdAt")
+)
+
+internal fun JSONObject.toPublicProfile(uid: String) = PublicProfile(
+    uid = uid, name = optString("name"), department = optString("department"),
+    verified = optBoolean("verified"), ratingSum = optLong("ratingSum"), ratingCount = optLong("ratingCount"),
+    createdAt = time("createdAt")
 )
 
 internal fun Notice.toJson(): JSONObject = JSONObject()

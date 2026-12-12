@@ -128,6 +128,28 @@
         <item name="shapeAppearance">@style/ShapeAppearance.CampusConnect.ExtraLarge</item>
     </style>
 
+    <!-- Read-only star rating (user cards, public profile). -->
+    <style name="Widget.CampusConnect.RatingBar.Small" parent="Widget.AppCompat.RatingBar.Small">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:isIndicator">true</item>
+        <item name="android:numStars">5</item>
+        <item name="android:stepSize">0.5</item>
+        <item name="android:progressTint">?attr/colorPrimary</item>
+        <item name="android:secondaryProgressTint">?attr/colorPrimary</item>
+        <item name="android:progressBackgroundTint">?attr/colorOutlineVariant</item>
+    </style>
+    <style name="Widget.CampusConnect.RatingBar.Indicator" parent="Widget.AppCompat.RatingBar.Indicator">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:isIndicator">true</item>
+        <item name="android:numStars">5</item>
+        <item name="android:stepSize">0.5</item>
+        <item name="android:progressTint">?attr/colorPrimary</item>
+        <item name="android:secondaryProgressTint">?attr/colorPrimary</item>
+        <item name="android:progressBackgroundTint">?attr/colorOutlineVariant</item>
+    </style>
+
     <!-- ===== Text helpers ===== -->
     <!-- Section title with a "See all" link on the same row (Home, detail screens). -->
     <!-- Default for every TextView (set in the theme): brand font at Body Medium. -->

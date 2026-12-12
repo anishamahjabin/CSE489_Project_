@@ -12,6 +12,7 @@ import com.campusconnect.app.BuildConfig
 import com.campusconnect.app.R
 import com.campusconnect.app.data.model.User
 import com.campusconnect.app.databinding.FragmentProfileBinding
+import com.campusconnect.app.ui.Router
 import com.campusconnect.app.ui.auth.AuthActivity
 import com.campusconnect.app.ui.auth.toMessage
 import com.campusconnect.app.ui.common.hide
@@ -49,6 +50,9 @@ class ProfileFragment : Fragment() {
             )
         }
         binding.buttonSampleData.setOnClickListener { viewModel.loadSampleData() }
+        binding.buttonPublicProfile.setOnClickListener {
+            viewModel.currentUserId?.let { Router.openPublicProfile(this, it) }
+        }
         binding.buttonLogout.setOnClickListener {
             viewModel.logout()
             // Clear the back stack so "Back" cannot return to signed-in screens.
