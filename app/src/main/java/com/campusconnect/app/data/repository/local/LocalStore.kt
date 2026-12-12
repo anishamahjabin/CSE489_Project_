@@ -117,6 +117,15 @@ class LocalStore(context: Context) {
                 }
             }
         }
+        if (version < 3) {
+            // v3: demo Lost & Found posts (two matches, a pending claim, a returned item).
+            val names = LocalDemoData.accounts().associate { it.uid to it.name }
+            val posts = data.section(LOST_FOUND)
+            val now = System.currentTimeMillis()
+            LocalDemoData.lostFoundPosts().filter { !posts.has(it.id) }.forEach { post ->
+                posts.put(post.id, LocalDemoData.toJson(post, names, now))
+            }
+        }
         data.put(SEED_VERSION, CURRENT_SEED_VERSION)
         return true
     }
@@ -132,10 +141,11 @@ class LocalStore(context: Context) {
         const val REGISTRATIONS = "registrations"
         const val NOTIFICATIONS = "notifications"
         const val REPORTS = "reports"
+        const val LOST_FOUND = "lostFound"
         const val PASSWORD_HASH = "passwordHash"
 
         private const val SEED_VERSION = "seedVersion"
-        private const val CURRENT_SEED_VERSION = 2
+        private const val CURRENT_SEED_VERSION = 3
 
         // Password of every demo account (documented in the README). The accounts exist only on this phone.
         private const val DEMO_PASSWORD = "campus123"

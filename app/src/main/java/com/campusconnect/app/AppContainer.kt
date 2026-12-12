@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.campusconnect.app.data.repository.AuthRepository
 import com.campusconnect.app.data.repository.EventRepository
+import com.campusconnect.app.data.repository.LostFoundRepository
 import com.campusconnect.app.data.repository.NoticeRepository
 import com.campusconnect.app.data.repository.NotificationRepository
 import com.campusconnect.app.data.repository.ReportRepository
@@ -11,6 +12,7 @@ import com.campusconnect.app.data.repository.SampleDataRepository
 import com.campusconnect.app.data.repository.UserRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseAuthRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseEventRepository
+import com.campusconnect.app.data.repository.firebase.FirebaseLostFoundRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseNoticeRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseNotificationRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseReportRepository
@@ -18,6 +20,7 @@ import com.campusconnect.app.data.repository.firebase.FirebaseSampleDataReposito
 import com.campusconnect.app.data.repository.firebase.FirebaseUserRepository
 import com.campusconnect.app.data.repository.local.LocalAuthRepository
 import com.campusconnect.app.data.repository.local.LocalEventRepository
+import com.campusconnect.app.data.repository.local.LocalLostFoundRepository
 import com.campusconnect.app.data.repository.local.LocalNoticeRepository
 import com.campusconnect.app.data.repository.local.LocalNotificationRepository
 import com.campusconnect.app.data.repository.local.LocalReportRepository
@@ -26,6 +29,8 @@ import com.campusconnect.app.data.repository.local.LocalStore
 import com.campusconnect.app.data.repository.local.LocalUserRepository
 import com.campusconnect.app.util.Constants
 import com.campusconnect.app.util.PostingPolicy
+import com.campusconnect.app.util.image.AndroidImagePreparer
+import com.campusconnect.app.util.image.ImagePreparer
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CoroutineScope
@@ -95,6 +100,14 @@ class AppContainer(context: Context, val backend: Backend) {
     val reportRepository: ReportRepository by lazy {
         if (isLocal) LocalReportRepository(localStore) else FirebaseReportRepository(firestore, authRepository)
     }
+    private val notificationTexts by lazy { AndroidNotificationTexts(appContext) }
+
+    val lostFoundRepository: LostFoundRepository by lazy {
+        if (isLocal) LocalLostFoundRepository(localStore, notificationTexts)
+        else FirebaseLostFoundRepository(firestore, authRepository, userRepository, notificationTexts)
+    }
+    val imagePreparer: ImagePreparer by lazy { AndroidImagePreparer(appContext) }
+
     val postingPolicy: PostingPolicy by lazy {
         PostingPolicy(authRepository, Constants.REQUIRE_VERIFIED_EMAIL_TO_POST)
     }

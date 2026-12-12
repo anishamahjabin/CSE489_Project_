@@ -1,3 +1,7 @@
+// minSdk 26: the platform ExifInterface reads from a stream; androidx.exifinterface would be
+// an extra dependency for no gain here.
+@file:Suppress("ExifInterface")
+
 package com.campusconnect.app.util.image
 
 import android.content.ContentResolver
@@ -10,6 +14,8 @@ import android.graphics.Matrix
 import android.media.ExifInterface
 import android.net.Uri
 import android.os.Build
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.scale
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -38,31 +44,46 @@ object ImageCodec {
      * @throws ImageTooLargeException if a picture cannot be made small enough.
      */
     suspend fun prepare(resolver: ContentResolver, uris: List<Uri>): PreparedImages =
+        prepare(resolver, kept = emptyList(), picked = uris)
+
+    /**
+     * Like [prepare], for the edit screen: [kept] are photos already saved (Base64, used as they
+     * are), followed by newly [picked] ones. The thumbnail is made from the first photo.
+     */
+    suspend fun prepare(resolver: ContentResolver, kept: List<String>, picked: List<Uri>): PreparedImages =
         withContext(Dispatchers.Default) {
-            if (uris.isEmpty()) return@withContext PreparedImages.NONE
-            var thumb = ""
-            val photos = uris.take(ImageLimits.MAX_PHOTOS).mapIndexed { index, uri ->
+            val keptPhotos = kept.take(ImageLimits.MAX_PHOTOS)
+            val pickedUris = picked.take(ImageLimits.MAX_PHOTOS - keptPhotos.size)
+            if (keptPhotos.isEmpty() && pickedUris.isEmpty()) return@withContext PreparedImages.NONE
+            var thumb = keptPhotos.firstOrNull()?.let { first ->
+                val bitmap = decodeBase64(first) ?: throw IOException("Saved photo is damaged")
+                try { encodeThumb(bitmap) } finally { bitmap.recycle() }
+            }
+            val newPhotos = pickedUris.map { uri ->
                 val bitmap = decode(resolver, uri, ImageLimits.PHOTO_MAX_PX)
                 try {
-                    if (index == 0) {
-                        thumb = encodeJpeg(bitmap, ImageLimits.THUMB_MAX_PX, ImageLimits.THUMB_QUALITY,
-                            ImageLimits.THUMB_MAX_BASE64_CHARS).base64
-                    }
+                    if (thumb == null) thumb = encodeThumb(bitmap)
                     encodeJpeg(bitmap, ImageLimits.PHOTO_MAX_PX, ImageLimits.PHOTO_QUALITY,
                         ImageLimits.PHOTO_MAX_BASE64_CHARS).base64
                 } finally {
                     bitmap.recycle()
                 }
             }
-            PreparedImages(thumb, photos)
+            PreparedImages(thumb.orEmpty(), keptPhotos + newPhotos)
         }
+
+    /** A small, upright preview of a picked photo for the form (not saved anywhere). */
+    fun preview(resolver: ContentResolver, uri: Uri, maxEdge: Int): Bitmap = decode(resolver, uri, maxEdge)
+
+    private fun encodeThumb(bitmap: Bitmap): String =
+        encodeJpeg(bitmap, ImageLimits.THUMB_MAX_PX, ImageLimits.THUMB_QUALITY, ImageLimits.THUMB_MAX_BASE64_CHARS).base64
 
     /** Encodes an in-memory picture (used for generated demo images). */
     fun encodeJpeg(bitmap: Bitmap, maxEdge: Int, quality: Int, budgetChars: Int): EncodedImage =
         ImageMath.encodeWithinBudget(maxEdge, quality, budgetChars) { edge, q ->
             val (w, h) = ImageMath.scaledSize(bitmap.width, bitmap.height, edge)
             val scaled = if (w == bitmap.width && h == bitmap.height) bitmap
-            else Bitmap.createScaledBitmap(bitmap, w, h, true)
+            else bitmap.scale(w, h)
             try {
                 ByteArrayOutputStream().use { out ->
                     scaled.compress(Bitmap.CompressFormat.JPEG, q, out)
@@ -130,7 +151,7 @@ object ImageCodec {
     /** JPEG has no transparency: draw see-through pictures (PNG, WebP) on white, not black. */
     private fun withOpaqueBackground(bitmap: Bitmap): Bitmap {
         if (!bitmap.hasAlpha()) return bitmap
-        val opaque = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)
+        val opaque = createBitmap(bitmap.width, bitmap.height)
         Canvas(opaque).apply {
             drawColor(Color.WHITE)
             drawBitmap(bitmap, 0f, 0f, null)

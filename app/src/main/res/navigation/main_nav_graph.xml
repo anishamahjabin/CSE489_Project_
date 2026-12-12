@@ -55,17 +55,8 @@
 
         <fragment
             android:id="@+id/lostFoundFragment"
-            android:name="com.campusconnect.app.ui.common.PlaceholderFragment"
-            android:label="@string/title_lost_found">
-            <argument
-                android:name="icon"
-                android:defaultValue="@drawable/ic_lost_found"
-                app:argType="reference" />
-            <argument
-                android:name="message"
-                android:defaultValue="@string/coming_soon_lost_found"
-                app:argType="reference" />
-        </fragment>
+            android:name="com.campusconnect.app.ui.lostfound.LostFoundFragment"
+            android:label="@string/title_lost_found" />
     </navigation>
 
     <navigation
@@ -122,6 +113,31 @@
         android:label="@string/title_public_profile">
         <argument
             android:name="uid"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/lostFoundDetailFragment"
+        android:name="com.campusconnect.app.ui.lostfound.LostFoundDetailFragment"
+        android:label="@string/title_lost_found_detail">
+        <argument
+            android:name="postId"
+            app:argType="string" />
+    </fragment>
+
+    <!-- Create (postId = null) or edit a Lost & Found post. -->
+    <fragment
+        android:id="@+id/lostFoundEditFragment"
+        android:name="com.campusconnect.app.ui.lostfound.LostFoundEditFragment"
+        android:label="@string/title_lost_found_new">
+        <argument
+            android:name="postId"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+        <argument
+            android:name="lostFoundType"
+            android:defaultValue="lost"
             app:argType="string" />
     </fragment>
 </navigation>

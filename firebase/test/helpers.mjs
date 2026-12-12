@@ -16,9 +16,10 @@ export async function createEnv() {
   });
 }
 
-// Test users: two active students, an admin and a suspended student.
+// Test users: three active students, an admin and a suspended student.
 export const ALICE = 'alice';
 export const BOB = 'bob';
+export const CAROL = 'carol';
 export const ADMIN = 'admin';
 export const SAM = 'sam'; // suspended
 
@@ -36,9 +37,10 @@ export async function seedBase(env) {
     const db = ctx.firestore();
     await setDoc(doc(db, 'users', ALICE), studentProfile('Alice'));
     await setDoc(doc(db, 'users', BOB), studentProfile('Bob'));
+    await setDoc(doc(db, 'users', CAROL), studentProfile('Carol'));
     await setDoc(doc(db, 'users', ADMIN), studentProfile('Admin', { role: 'admin' }));
     await setDoc(doc(db, 'users', SAM), studentProfile('Sam', { suspended: true }));
-    for (const [uid, name] of [[ALICE, 'Alice'], [BOB, 'Bob'], [ADMIN, 'Admin'], [SAM, 'Sam']]) {
+    for (const [uid, name] of [[ALICE, 'Alice'], [BOB, 'Bob'], [CAROL, 'Carol'], [ADMIN, 'Admin'], [SAM, 'Sam']]) {
       await setDoc(doc(db, 'publicProfiles', uid), {
         name, department: 'CSE', verified: false, ratingSum: 0, ratingCount: 0, lastRatingId: '', createdAt: Timestamp.now(),
       });
@@ -69,4 +71,23 @@ export function report(reporterUid, extra = {}) {
     targetType: 'listing', targetId: 'L1', targetOwnerUid: BOB, reason: 'scam', details: '',
     reporterUid, status: 'open', createdAt: serverTimestamp(), ...extra,
   };
+}
+
+/** A valid Lost & Found post as the app writes it (server timestamps). */
+export function lostFoundPost(ownerUid, ownerName, extra = {}) {
+  return {
+    type: 'lost', title: 'Black leather wallet', description: 'Lost near the library entrance in the afternoon.',
+    category: 'Wallet', locationName: 'Library', eventDate: Timestamp.fromMillis(Date.now() - 86_400_000),
+    proofQuestion: '', ownerUid, ownerName, status: 'open', thumbBase64: 'aGVsbG8=', photoCount: 0,
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...extra,
+  };
+}
+
+/** The same post as stored data (fixed timestamps), for writing with rules disabled. */
+export function storedLostFoundPost(ownerUid, ownerName, extra = {}) {
+  return lostFoundPost(ownerUid, ownerName, { createdAt: Timestamp.now(), updatedAt: Timestamp.now(), ...extra });
+}
+
+export function claim(claimantUid, claimantName, extra = {}) {
+  return { claimantUid, claimantName, answer: 'It has my library card inside', status: 'pending', createdAt: serverTimestamp(), ...extra };
 }

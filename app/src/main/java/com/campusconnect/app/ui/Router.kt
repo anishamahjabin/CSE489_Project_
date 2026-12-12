@@ -24,6 +24,8 @@ object Router {
     const val ARG_EVENT_ID = "eventId"
     const val ARG_CAMPUS_TAB = "initialTab"
     const val ARG_USER_ID = "uid"
+    const val ARG_POST_ID = "postId"
+    const val ARG_LOST_FOUND_TYPE = "lostFoundType"
 
     const val CAMPUS_TAB_NOTICES = 0
     const val CAMPUS_TAB_EVENTS = 1
@@ -44,6 +46,14 @@ object Router {
     fun openPublicProfile(from: Fragment, uid: String) =
         navigate(from, R.id.publicProfileFragment, bundleOf(ARG_USER_ID to uid), null)
 
+    /** Opens a Lost & Found post. [card] (optional) is the list card that grows into the detail. */
+    fun openLostFound(from: Fragment, postId: String, card: View? = null) =
+        navigate(from, R.id.lostFoundDetailFragment, bundleOf(ARG_POST_ID to postId), card)
+
+    /** Opens the Lost & Found form: [postId] null = new post of [type]; otherwise edit that post. */
+    fun openLostFoundEditor(from: Fragment, postId: String?, type: String) =
+        navigate(from, R.id.lostFoundEditFragment, bundleOf(ARG_POST_ID to postId, ARG_LOST_FOUND_TYPE to type), null)
+
     /**
      * Opens the screen named by a stored route (see [RouteResolver]), e.g. from a notification.
      * @return false if the route is unknown or incomplete (nothing happens).
@@ -53,6 +63,7 @@ object Router {
             is Destination.Notice -> openNotice(from, destination.id)
             is Destination.Event -> openEvent(from, destination.id)
             is Destination.PublicProfile -> openPublicProfile(from, destination.uid)
+            is Destination.LostFound -> openLostFound(from, destination.id)
             null -> return false
         }
         return true
@@ -65,8 +76,10 @@ object Router {
 
     private fun navigate(from: Fragment, @IdRes destinationId: Int, args: Bundle, card: View?) {
         val navController = from.findNavController()
-        // Ignore a second tap that arrives while the first navigation is already done.
-        if (navController.currentDestination?.id == destinationId) return
+        // Ignore a second tap that arrives after the first one already opened the same screen
+        // (same destination AND same arguments; a match on a detail screen opens another post).
+        val current = navController.currentBackStackEntry
+        if (current?.destination?.id == destinationId && sameArguments(current.arguments, args)) return
         val extras = if (card != null && card.transitionName != null && from.requireContext().animationsEnabled()) {
             FragmentNavigatorExtras(card to card.transitionName)
         } else {
@@ -75,4 +88,9 @@ object Router {
         if (extras != null) prepareListExit(from)
         navController.navigate(destinationId, args, null, extras)
     }
+
+    /** True if every argument in [wanted] has the same value in [current]. */
+    @Suppress("DEPRECATION") // Bundle.get(key): only used to compare values
+    private fun sameArguments(current: Bundle?, wanted: Bundle): Boolean =
+        wanted.keySet().all { key -> current?.get(key) == wanted.get(key) }
 }

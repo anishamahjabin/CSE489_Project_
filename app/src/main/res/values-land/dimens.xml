@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Landscape: a 240dp-wide 4:3 photo is 180dp tall, so the details stay visible below it. -->
+    <dimen name="detail_photo_max_width">240dp</dimen>
+</resources>

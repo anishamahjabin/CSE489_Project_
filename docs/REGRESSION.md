@@ -1,7 +1,8 @@
 # Regression checklist
 
 Run after every phase on the Android emulator with the Firebase emulators running
-(`start-emulators.bat`). Test account: `student1@campus.edu` / `campus123` (admin).
+(`start-emulators.bat`) and the demo data seeded (`cd firebase`, `npm run seed`). Accounts (password
+`campus123`): `student1@campus.edu` (Nadia), `student2@campus.edu` (Arif), `admin@campus.edu` (admin).
 Mark each line ✅ or ❌ in the commit message or AI_USAGE notes when something fails.
 
 ## Build and tests
@@ -14,7 +15,7 @@ Mark each line ✅ or ❌ in the commit message or AI_USAGE notes when something
 - [ ] Switching tabs keeps each tab's place (e.g. open Campus from Home, switch to Profile, back to Home: still on Campus)
 - [ ] Home: greeting with first name, today's date, search bar, 3 quick actions, pinned notices and upcoming events with "See all"
 - [ ] "See all" / "Browse events" open Campus on the right tab (Notices | Events, swipeable)
-- [ ] Tabs not built yet (Market, Lost & Found, Inbox) show a "Coming in the next update" message
+- [ ] Tabs not built yet (Market, Inbox) show a "Coming in the next update" message
 
 ## Feature 1: Authentication & Profile
 - [ ] Cold start shows the splash screen (brand icon), then Login (signed out) or Home (signed in)
@@ -43,6 +44,19 @@ Mark each line ✅ or ❌ in the commit message or AI_USAGE notes when something
 - [ ] Cancel gives the seat back
 - [ ] A full event shows "Event full" and the button is disabled
 - [ ] Back to the list: seats left is up to date
+
+## Feature 4: Lost & Found (tab)
+- [ ] Lost | Found switch; newest first; image cards (placeholder without a photo); status badge (Open, Claim pending, Returned)
+- [ ] Category chips and the location filter narrow the list; no match shows "No posts match these filters" with Clear filters
+- [ ] Scrolling to the end loads the next 20 (footer spinner; Retry on failure)
+- [ ] Post: empty form shows an error on every field; found posts ask for a proof question; future dates cannot be picked
+- [ ] Post with 1–3 photos: opens the new post; Back returns to the list, where it is at the top
+- [ ] Detail: photos (swipe, "1 / 3"), poster's card opens their public profile, "Possible matches" opens the matching post
+- [ ] As student2 on a found post by student1: "This is mine", answer, Send: status "Claim pending", "Your claim is waiting…"
+- [ ] As student1 (owner): the claim with its answer; Approve: post "Returned", claim "Approved"; Reject on the last claim reopens the post
+- [ ] Owner menu: Edit (fields prefilled, type fixed), Mark as returned, Delete (confirm); other students see Report instead
+- [ ] Airplane mode: the list and a cached post open; claiming says to connect first; no crash
+- [ ] Rotation on the list, detail and form keeps filters, typed text, picked photos and the date
 
 ## Cross-cutting
 - [ ] Airplane mode: lists show the cached data or an error with Retry; no crash

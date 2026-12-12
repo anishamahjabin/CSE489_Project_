@@ -34,7 +34,6 @@
     <!-- Tabs whose features arrive in a later update -->
     <string name="coming_soon_title">Coming in the next update</string>
     <string name="coming_soon_market">Buy and sell books, gadgets and more with other students.</string>
-    <string name="coming_soon_lost_found">Report lost items and help return found ones to their owners.</string>
     <string name="coming_soon_inbox">Your conversations with buyers, sellers and finders will appear here.</string>
 
     <!-- Auth: login -->
@@ -196,4 +195,137 @@
     <string name="action_send_report">Send report</string>
     <string name="report_sent">Thanks. Your report was sent to the admins.</string>
     <string name="report_already">You have already reported this.</string>
+
+    <!-- Shared actions and form text -->
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_report">Report</string>
+    <string name="action_approve">Approve</string>
+    <string name="action_reject">Reject</string>
+    <string name="action_post">Post</string>
+    <string name="action_add_photo">Add photo</string>
+    <string name="saving">Saving</string>
+    <string name="loading_more">Loading more</string>
+    <string name="error_load_more">Could not load more. Tap to try again.</string>
+    <string name="hint_title">Title</string>
+    <string name="hint_description">Description</string>
+    <string name="hint_location">Location on campus</string>
+    <string name="form_category">Category</string>
+    <string name="form_photos">Photos</string>
+    <string name="form_photos_hint">Up to 3. The first photo is the cover. Photos are compressed before upload.</string>
+    <string name="photos_limit">You can add up to 3 photos.</string>
+    <string name="error_choose_category">Choose a category.</string>
+    <string name="error_date_future">The date cannot be in the future.</string>
+    <string name="error_invalid_price">Enter a price between ৳0 and ৳10,00,000.</string>
+    <string name="error_image_too_large">That photo is too large even after compressing. Try another one.</string>
+    <string name="error_image_read">Could not open that photo. Try another one.</string>
+    <plurals name="error_too_short">
+        <item quantity="one">Use at least %d character.</item>
+        <item quantity="other">Use at least %d characters.</item>
+    </plurals>
+    <plurals name="error_too_long">
+        <item quantity="one">Use at most %d character.</item>
+        <item quantity="other">Use at most %d characters.</item>
+    </plurals>
+    <string name="saved_offline_upload_later">You are offline. Your post is saved on this device and will be uploaded when you are back online.</string>
+    <!-- Photo pager: "2 / 3" -->
+    <string name="photo_counter">%1$d / %2$d</string>
+    <!-- TalkBack: "Photo 2 of 3: Blue wallet" -->
+    <string name="cd_photo_of">Photo %1$d of %2$d: %3$s</string>
+    <string name="cd_photo_cover">Photo %1$d, cover photo</string>
+    <string name="cd_photo_number">Photo %1$d</string>
+    <string name="cd_remove_photo">Remove photo %1$d</string>
+    <string name="cd_no_photo">No photo</string>
+    <string name="cd_pick_date">Pick a date</string>
+
+    <!-- Email verification (only when posting requires a verified email) -->
+    <string name="verify_email_title">Verify your email to post</string>
+    <string name="verify_email_body">We sent a link to your university email. Open it, then tap \"I have verified\".</string>
+    <string name="action_send_verification">Send link again</string>
+    <string name="action_verified_recheck">I have verified</string>
+    <string name="verify_email_sent">Verification link sent. Check your inbox.</string>
+    <string name="verify_email_done">Thanks, your email is verified.</string>
+    <string name="verify_email_pending">Not verified yet. Open the link in the email first.</string>
+    <string name="verify_email_needed">Verify your email before posting.</string>
+
+    <!-- Lost & Found -->
+    <string name="title_lost_found_detail">Item details</string>
+    <string name="title_lost_found_new">New post</string>
+    <string name="title_lost_found_edit">Edit post</string>
+    <string name="lf_type_lost">Lost</string>
+    <string name="lf_type_found">Found</string>
+    <string name="lf_status_open">Open</string>
+    <string name="lf_status_claim_pending">Claim pending</string>
+    <string name="lf_status_returned">Returned</string>
+    <!-- "Lost on Mon, 8 Dec" -->
+    <string name="lf_lost_on">Lost on %1$s</string>
+    <string name="lf_found_on">Found on %1$s</string>
+    <string name="lf_filter_location">Location</string>
+    <string name="lf_any_location">Any location</string>
+    <string name="action_post_item">Post an item</string>
+    <string name="empty_lost_found_title">Nothing here yet</string>
+    <string name="empty_lost">No lost items reported. Lost something? Post it so others can help.</string>
+    <string name="empty_found">No found items posted yet. Found something? Post it to return it.</string>
+    <string name="empty_lost_found_filtered">No posts match these filters. Try another category or location.</string>
+    <!-- TalkBack for a list card: type, title, category, place, date, status -->
+    <string name="cd_lost_found_card">%1$s: %2$s. %3$s, %4$s. %5$s. %6$s.</string>
+    <string name="lf_form_type">What happened?</string>
+    <string name="lf_i_lost">I lost something</string>
+    <string name="lf_i_found">I found something</string>
+    <string name="helper_title_lost">For example: Black leather wallet</string>
+    <string name="helper_title_found">Describe it without giving away details only the owner would know</string>
+    <string name="helper_description_lf">Where exactly, what time, any marks or contents</string>
+    <string name="hint_date_lost">Date lost</string>
+    <string name="hint_date_found">Date found</string>
+    <string name="hint_proof_question">Question only the owner can answer</string>
+    <string name="helper_proof_question">For example: What is the name on the card inside?</string>
+    <string name="lf_section_details">Details</string>
+    <string name="lf_section_posted_by">Posted by</string>
+    <string name="lf_section_proof">Proof question</string>
+    <string name="lf_section_claims">Claims</string>
+    <string name="lf_no_claims">No one has claimed this item yet.</string>
+    <string name="lf_claims_offline">Claims could not be loaded. Connect to the internet and open this post again.</string>
+    <string name="lf_section_matches">Possible matches</string>
+    <string name="lf_matches_hint">Posts of the opposite type with a similar category, place, date and words.</string>
+    <string name="lf_match_strong">Strong match</string>
+    <string name="lf_match_good">Good match</string>
+    <string name="lf_match_possible">Possible match</string>
+    <!-- "Library · Mon, 8 Dec" -->
+    <string name="lf_match_meta">%1$s · %2$s</string>
+    <!-- TalkBack: "Strong match: Black wallet. Library · Mon, 8 Dec" -->
+    <string name="cd_match_card">%1$s: %2$s. %3$s</string>
+    <string name="lf_action_claim">This is mine</string>
+    <string name="lf_action_mark_returned">Mark as returned</string>
+    <string name="lf_claim_title">Claim this item</string>
+    <string name="lf_claim_subtitle">The finder sees your answer and decides. Only claim items that are really yours.</string>
+    <string name="hint_claim_answer">Your answer</string>
+    <string name="lf_action_send_claim">Send claim</string>
+    <string name="lf_claim_sent">Claim sent. The finder will review your answer.</string>
+    <string name="lf_claim_answer">Answer: %1$s</string>
+    <string name="lf_claim_status_approved">Approved</string>
+    <string name="lf_claim_status_rejected">Rejected</string>
+    <string name="cd_approve_claim">Approve claim from %1$s</string>
+    <string name="cd_reject_claim">Reject claim from %1$s</string>
+    <string name="lf_my_claim_pending">Your claim is waiting for the finder to review it.</string>
+    <string name="lf_my_claim_approved">Your claim was approved. Arrange the hand-over with the finder.</string>
+    <string name="lf_my_claim_rejected">Your claim was not approved.</string>
+    <string name="lf_confirm_approve_title">Approve this claim?</string>
+    <string name="lf_confirm_approve_message">%1$s will be told the item is theirs, and the post will be marked as returned. Other pending claims will be rejected.</string>
+    <string name="lf_confirm_reject_title">Reject this claim?</string>
+    <string name="lf_confirm_reject_message">%1$s will be told their claim was not approved.</string>
+    <string name="lf_claim_approved_message">Claim approved. The post is marked as returned.</string>
+    <string name="lf_claim_rejected_message">Claim rejected.</string>
+    <string name="lf_confirm_returned_title">Mark as returned?</string>
+    <string name="lf_confirm_returned_message">The post stays visible with a Returned badge, and no one can claim it. Pending claims are turned down.</string>
+    <string name="lf_marked_returned">Marked as returned.</string>
+    <string name="lf_confirm_delete_title">Delete this post?</string>
+    <string name="lf_confirm_delete_message">The post, its photos and its claims are removed. This cannot be undone.</string>
+
+    <!-- In-app notification texts (stored with the notification) -->
+    <string name="notif_claim_received_title">New claim on your post</string>
+    <string name="notif_claim_received_body">%1$s says \"%2$s\" is theirs. Review their answer.</string>
+    <string name="notif_claim_approved_title">Your claim was approved</string>
+    <string name="notif_claim_approved_body">The finder confirmed \"%1$s\" is yours.</string>
+    <string name="notif_claim_rejected_title">Claim not approved</string>
+    <string name="notif_claim_rejected_body">Your claim for \"%1$s\" was not approved.</string>
 </resources>

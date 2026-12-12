@@ -7,8 +7,9 @@
 // nothing the app created is deleted. Refuses to run against anything but a "demo-"
 // emulator project, so it can never touch a live Firebase project.
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, getDoc, serverTimestamp, setDoc, setLogLevel } from 'firebase/firestore';
-import { ACCOUNTS, DEMO_PASSWORD } from './data.mjs';
+import { doc, getDoc, serverTimestamp, setDoc, setLogLevel, Timestamp, writeBatch } from 'firebase/firestore';
+import { ACCOUNTS, DEMO_PASSWORD, LOST_FOUND_POSTS } from './data.mjs';
+import { demoPhotoBase64 } from './demoImage.mjs';
 
 const PROJECT_ID = process.env.SEED_PROJECT_ID ?? 'demo-campusconnect';
 const HOST = process.env.SEED_EMULATOR_HOST ?? '127.0.0.1';
@@ -73,6 +74,44 @@ async function seedAccounts(db) {
   return uids;
 }
 
+const HOUR = 3_600_000;
+
+/** Midnight (this computer's time zone) [days] days ago, like the app's date picker. */
+function daysAgo(days) {
+  const date = new Date();
+  date.setHours(0, 0, 0, 0);
+  date.setDate(date.getDate() - days);
+  return Timestamp.fromDate(date);
+}
+
+/** The demo Lost & Found posts with one generated photo each (and the pending claim). */
+async function seedLostFound(db, uids) {
+  const names = Object.fromEntries(ACCOUNTS.map((a) => [a.key, a.name]));
+  const now = Date.now();
+  for (const post of LOST_FOUND_POSTS) {
+    const created = Timestamp.fromMillis(now - post.hoursAgo * HOUR);
+    const ref = doc(db, 'lostFound', post.id);
+    const batch = writeBatch(db);
+    batch.set(ref, {
+      type: post.type, title: post.title, description: post.description, category: post.category,
+      locationName: post.locationName, eventDate: daysAgo(post.daysAgo), proofQuestion: post.proofQuestion ?? '',
+      ownerUid: uids[post.owner], ownerName: names[post.owner], status: post.status ?? 'open',
+      thumbBase64: demoPhotoBase64(post.top, post.bottom, 320, 240), photoCount: 1,
+      createdAt: created, updatedAt: created,
+    });
+    batch.set(doc(ref, 'photos', '0'), { data: demoPhotoBase64(post.top, post.bottom, 1024, 768), index: 0 });
+    if (post.claim) {
+      const claimant = uids[post.claim.by];
+      batch.set(doc(ref, 'claims', claimant), {
+        claimantUid: claimant, claimantName: names[post.claim.by], answer: post.claim.answer,
+        status: 'pending', createdAt: Timestamp.fromMillis(created.toMillis() + HOUR),
+      });
+    }
+    await batch.commit();
+    console.log(`  ${post.type.padEnd(6)} ${(post.status ?? 'open').padEnd(14)} ${post.title}`);
+  }
+}
+
 async function main() {
   try {
     await fetch(AUTH_URL);
@@ -89,7 +128,9 @@ async function main() {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
       console.log('Accounts (password for all: ' + DEMO_PASSWORD + ')');
-      await seedAccounts(db);
+      const uids = await seedAccounts(db);
+      console.log('Lost & Found posts');
+      await seedLostFound(db, uids);
     });
     console.log('Done. Data is saved to emulator-data when the emulators are stopped with Ctrl+C.');
   } finally {

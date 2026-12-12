@@ -11,21 +11,21 @@ beforeEach(async () => { await env.clearFirestore(); await seedBase(env); });
 
 describe('users (private profile)', () => {
   it('a new user can create their own profile as a student', async () => {
-    await assertSucceeds(setDoc(doc(dbAs(env, 'carol'), 'users', 'carol'), studentProfile('Carol')));
+    await assertSucceeds(setDoc(doc(dbAs(env, 'dana'), 'users', 'dana'), studentProfile('Dana')));
   });
 
   it('a new user cannot make themselves an admin', async () => {
-    await assertFails(setDoc(doc(dbAs(env, 'carol'), 'users', 'carol'), studentProfile('Carol', { role: 'admin' })));
+    await assertFails(setDoc(doc(dbAs(env, 'dana'), 'users', 'dana'), studentProfile('Dana', { role: 'admin' })));
   });
 
   it('a new user cannot create a profile that is already suspended or has extra fields', async () => {
-    const db = dbAs(env, 'carol');
-    await assertFails(setDoc(doc(db, 'users', 'carol'), studentProfile('Carol', { suspended: true })));
-    await assertFails(setDoc(doc(db, 'users', 'carol'), studentProfile('Carol', { verified: true })));
+    const db = dbAs(env, 'dana');
+    await assertFails(setDoc(doc(db, 'users', 'dana'), studentProfile('Dana', { suspended: true })));
+    await assertFails(setDoc(doc(db, 'users', 'dana'), studentProfile('Dana', { verified: true })));
   });
 
   it("nobody can create someone else's profile", async () => {
-    await assertFails(setDoc(doc(dbAs(env, ALICE), 'users', 'carol'), studentProfile('Carol')));
+    await assertFails(setDoc(doc(dbAs(env, ALICE), 'users', 'dana'), studentProfile('Dana')));
   });
 
   it('the owner can change name and department only', async () => {
@@ -66,14 +66,14 @@ describe('publicProfiles', () => {
   });
 
   it('verified = true needs a verified email in the sign-in token', async () => {
-    await assertFails(setDoc(doc(dbAs(env, 'carol'), 'publicProfiles', 'carol'), fresh({ verified: true })));
-    await assertSucceeds(setDoc(doc(dbAs(env, 'carol', { email_verified: true }), 'publicProfiles', 'carol'), fresh({ verified: true })));
+    await assertFails(setDoc(doc(dbAs(env, 'dana'), 'publicProfiles', 'dana'), fresh({ verified: true })));
+    await assertSucceeds(setDoc(doc(dbAs(env, 'dana', { email_verified: true }), 'publicProfiles', 'dana'), fresh({ verified: true })));
   });
 
   it('a public profile cannot start with ratings or contact details', async () => {
-    const db = dbAs(env, 'carol');
-    await assertFails(setDoc(doc(db, 'publicProfiles', 'carol'), fresh({ ratingSum: 5, ratingCount: 1 })));
-    await assertFails(setDoc(doc(db, 'publicProfiles', 'carol'), fresh({ email: 'carol@campus.edu' })));
+    const db = dbAs(env, 'dana');
+    await assertFails(setDoc(doc(db, 'publicProfiles', 'dana'), fresh({ ratingSum: 5, ratingCount: 1 })));
+    await assertFails(setDoc(doc(db, 'publicProfiles', 'dana'), fresh({ email: 'dana@campus.edu' })));
   });
 
   it('the owner cannot change their own rating', async () => {

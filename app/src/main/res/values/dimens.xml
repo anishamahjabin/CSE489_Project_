@@ -29,4 +29,8 @@
     <dimen name="carousel_card_width">280dp</dimen>
     <dimen name="carousel_gap">12dp</dimen>
     <dimen name="card_elevation">1dp</dimen>
+    <!-- Square photo on list cards (Lost &amp; Found). -->
+    <dimen name="list_thumb">96dp</dimen>
+    <!-- Widest the 4:3 photo on a detail screen gets (tablets); smaller in values-land. -->
+    <dimen name="detail_photo_max_width">720dp</dimen>
 </resources>

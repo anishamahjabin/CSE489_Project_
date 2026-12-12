@@ -1,5 +1,7 @@
 package com.campusconnect.app.ui
 
+import com.campusconnect.app.data.model.Routes
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

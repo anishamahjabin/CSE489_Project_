@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rounded background for a small non-interactive tag in a neutral colour
+     (?attr/colorSurfaceContainerHighest), e.g. "Returned". -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="8dp" />
+    <solid android:color="?attr/colorSurfaceContainerHighest" />
+</shape>

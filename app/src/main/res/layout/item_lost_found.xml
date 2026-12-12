@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One Lost & Found card: photo on the leading side, then status, category, title, place, date. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="@dimen/screen_margin"
+    android:layout_marginBottom="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="12dp">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/imageThumb"
+            android:layout_width="@dimen/list_thumb"
+            android:layout_height="@dimen/list_thumb"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            app:shapeAppearance="@style/ShapeAppearance.CampusConnect.Small"
+            tools:src="@drawable/placeholder_photo" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/textStatus"
+                    style="@style/Widget.CampusConnect.Tag.Primary"
+                    tools:text="Open" />
+
+                <TextView
+                    android:id="@+id/textCategory"
+                    style="@style/Widget.CampusConnect.Tag"
+                    android:layout_marginStart="@dimen/space_sm"
+                    tools:text="Wallet" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/textTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                tools:text="Black leather wallet" />
+
+            <TextView
+                android:id="@+id/textLocation"
+                style="@style/Widget.CampusConnect.Meta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:drawablePadding="@dimen/space_xs"
+                android:gravity="center_vertical"
+                app:drawableStartCompat="@drawable/ic_place_small"
+                app:drawableTint="?attr/colorOnSurfaceVariant"
+                tools:text="Library" />
+
+            <TextView
+                android:id="@+id/textDate"
+                style="@style/Widget.CampusConnect.Meta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xxs"
+                android:drawablePadding="@dimen/space_xs"
+                android:gravity="center_vertical"
+                app:drawableStartCompat="@drawable/ic_schedule_small"
+                app:drawableTint="?attr/colorOnSurfaceVariant"
+                tools:text="Lost on Sat, 5 Dec" />
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

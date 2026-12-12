@@ -57,6 +57,28 @@ service cloud.firestore {
       return value is string && value.size() <= maxLength;
     }
 
+    // A string of min..max characters.
+    function isTextBetween(value, minLength, maxLength) {
+      return value is string && value.size() >= minLength && value.size() <= maxLength;
+    }
+
+    // Keep these lists in step with util/Constants.kt.
+    function campusLocations() {
+      return ['Library', 'Cafeteria', 'Main Gate', 'Reception Lobby', 'Auditorium', 'Study Area'];
+    }
+
+    function lostFoundCategories() {
+      return ['Wallet', 'ID Card', 'Phone', 'Keys', 'Bag', 'Books', 'Electronics', 'Clothing', 'Other'];
+    }
+
+    function lostFoundPath(postId) {
+      return /databases/$(database)/documents/lostFound/$(postId);
+    }
+
+    function claimPath(postId, uid) {
+      return /databases/$(database)/documents/lostFound/$(postId)/claims/$(uid);
+    }
+
     // Path of the caller's registration document for an event.
     function myRegistration(eventId) {
       return /databases/$(database)/documents/events/$(eventId)/registrations/$(request.auth.uid);
@@ -173,6 +195,120 @@ service cloud.firestore {
 
         // Registrations are never edited.
         allow update: if false;
+      }
+    }
+
+    // ---------- lostFound/{postId} ----------
+    // Readable by every signed-in user. Photos are Base64 in photos/{0..2}; claims are in
+    // claims/{claimantUid} (one per student). Limits mirror util/FieldError.kt and ImageLimits.
+    match /lostFound/{postId} {
+
+      // Every field a post has, valid. Used on create and on every update.
+      function validPost(d) {
+        return d.keys().hasOnly(['type', 'title', 'description', 'category', 'locationName', 'eventDate',
+            'proofQuestion', 'ownerUid', 'ownerName', 'status', 'thumbBase64', 'photoCount', 'createdAt', 'updatedAt'])
+          && d.keys().hasAll(['type', 'title', 'description', 'category', 'locationName', 'eventDate',
+            'proofQuestion', 'ownerUid', 'ownerName', 'status', 'thumbBase64', 'photoCount', 'createdAt', 'updatedAt'])
+          && d.type in ['lost', 'found']
+          && isTextBetween(d.title, 3, 80)
+          && isTextBetween(d.description, 10, 1000)
+          && d.category in lostFoundCategories()
+          && d.locationName in campusLocations()
+          // The date picker allows today or earlier; one day of slack covers time zones.
+          && d.eventDate is timestamp && d.eventDate < request.time + duration.value(1, 'd')
+          // Found posts need a proof question; lost posts have none.
+          && (d.type == 'found' ? isTextBetween(d.proofQuestion, 5, 150) : d.proofQuestion == '')
+          && isText(d.ownerName, 80)
+          && d.status in ['open', 'claim_pending', 'returned']
+          && isText(d.thumbBase64, 60000)
+          && d.photoCount is int && d.photoCount >= 0 && d.photoCount <= 3
+          && d.updatedAt == request.time;
+      }
+
+      allow read: if signedIn();
+
+      // An active student posts in their own name, as "open", stamped with the server time.
+      allow create: if isActive()
+        && validPost(request.resource.data)
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerName == me().data.name
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isActive() && (
+        // The owner edits the details (never the type, owner or creation time). Status may
+        // only move to "returned", or back to "open" when the last pending claim is rejected.
+        (resource.data.ownerUid == request.auth.uid
+          && changedKeys().hasOnly(['title', 'description', 'category', 'locationName', 'eventDate',
+              'proofQuestion', 'thumbBase64', 'photoCount', 'status', 'updatedAt'])
+          && validPost(request.resource.data)
+          && (!('status' in changedKeys())
+              || request.resource.data.status == 'returned'
+              || (resource.data.status == 'claim_pending' && request.resource.data.status == 'open')))
+        ||
+        // Another student claims a found item: status becomes "claim_pending", and their own
+        // claim document must be created in the SAME batch (it did not exist before).
+        (resource.data.ownerUid != request.auth.uid
+          && resource.data.type == 'found'
+          && resource.data.status in ['open', 'claim_pending']
+          && changedKeys().hasOnly(['status', 'updatedAt'])
+          && request.resource.data.status == 'claim_pending'
+          && request.resource.data.updatedAt == request.time
+          && !exists(claimPath(postId, request.auth.uid))
+          && existsAfter(claimPath(postId, request.auth.uid)))
+      );
+
+      // The owner or an admin (moderation) can delete a post.
+      allow delete: if (isActive() && resource.data.ownerUid == request.auth.uid) || isAdmin();
+
+      // ---------- lostFound/{postId}/photos/{photoId} ----------
+      match /photos/{photoId} {
+        allow read: if signedIn();
+
+        // Only the post's owner, only slots 0..2 below photoCount, at most 300,000 characters.
+        // getAfter() so photos can be written in the same batch that creates the post.
+        allow create, update: if isActive()
+          && photoId in ['0', '1', '2']
+          && getAfter(lostFoundPath(postId)).data.ownerUid == request.auth.uid
+          && int(photoId) < getAfter(lostFoundPath(postId)).data.photoCount
+          && request.resource.data.keys().hasOnly(['data', 'index'])
+          && isText(request.resource.data.data, 300000)
+          && request.resource.data.index == int(photoId);
+
+        allow delete: if (isActive() && get(lostFoundPath(postId)).data.ownerUid == request.auth.uid) || isAdmin();
+      }
+
+      // ---------- lostFound/{postId}/claims/{claimantUid} ----------
+      match /claims/{claimantUid} {
+        // The claimant, the post's owner and admins. Other students never see the answers.
+        allow read: if isOwner(claimantUid)
+          || (signedIn() && get(lostFoundPath(postId)).data.ownerUid == request.auth.uid)
+          || isAdmin();
+
+        // A student claims a found item they did not post, once, while the post is open or
+        // already has a pending claim, and only together with the post's status update.
+        allow create: if isOwner(claimantUid) && isActive()
+          && request.resource.data.keys().hasOnly(['claimantUid', 'claimantName', 'answer', 'status', 'createdAt'])
+          && request.resource.data.claimantUid == claimantUid
+          && request.resource.data.claimantName == me().data.name
+          && isTextBetween(request.resource.data.answer, 1, 300)
+          && request.resource.data.status == 'pending'
+          && request.resource.data.createdAt == request.time
+          && get(lostFoundPath(postId)).data.type == 'found'
+          && get(lostFoundPath(postId)).data.ownerUid != request.auth.uid
+          && get(lostFoundPath(postId)).data.status in ['open', 'claim_pending']
+          && getAfter(lostFoundPath(postId)).data.status == 'claim_pending';
+
+        // Only the post's owner decides, once: pending -> approved or rejected.
+        allow update: if isActive()
+          && get(lostFoundPath(postId)).data.ownerUid == request.auth.uid
+          && resource.data.status == 'pending'
+          && request.resource.data.status in ['approved', 'rejected']
+          && changedKeys().hasOnly(['status', 'decidedAt'])
+          && request.resource.data.decidedAt == request.time;
+
+        // Removed with the post (by its owner) or by an admin.
+        allow delete: if (isActive() && get(lostFoundPath(postId)).data.ownerUid == request.auth.uid) || isAdmin();
       }
     }
 

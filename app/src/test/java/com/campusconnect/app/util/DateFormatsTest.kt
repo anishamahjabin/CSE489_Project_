@@ -53,4 +53,28 @@ class DateFormatsTest {
         assertEquals(PartOfDay.EVENING, PartOfDay.of(17))
         assertEquals(PartOfDay.EVENING, PartOfDay.of(0))
     }
+
+    @Test fun shortDate() = assertEquals("Sat, 5 Dec", DateFormats.shortDate(timestamp, dhaka))
+
+    @Test fun shortDate_nullIsEmpty() = assertEquals("", DateFormats.shortDate(null, dhaka))
+
+    @Test fun mediumDate() = assertEquals("Sat, 5 Dec 2026", DateFormats.mediumDate(LocalDate.of(2026, 12, 5)))
+
+    @Test fun startOfDay_isMidnightInZone() {
+        val start = DateFormats.startOfDay(LocalDate.of(2026, 12, 5), dhaka)
+        // Midnight in Dhaka (UTC+6) is 18:00 UTC the day before.
+        assertEquals(ZonedDateTime.of(2026, 12, 4, 18, 0, 0, 0, ZoneId.of("UTC")).toEpochSecond(), start.seconds)
+    }
+
+    @Test fun localDate_roundTripsStartOfDay() {
+        val date = LocalDate.of(2026, 3, 1)
+        assertEquals(date, DateFormats.localDate(DateFormats.startOfDay(date, dhaka), dhaka))
+    }
+
+    @Test fun localDate_dependsOnZone() {
+        // 15:30 in Dhaka on 5 Dec is still 5 Dec in UTC, but 01:00 in Dhaka is the 4th in UTC.
+        val earlyMorning = Timestamp(ZonedDateTime.of(2026, 12, 5, 1, 0, 0, 0, dhaka).toEpochSecond(), 0)
+        assertEquals(LocalDate.of(2026, 12, 5), DateFormats.localDate(earlyMorning, dhaka))
+        assertEquals(LocalDate.of(2026, 12, 4), DateFormats.localDate(earlyMorning, ZoneId.of("UTC")))
+    }
 }

@@ -1,7 +1,8 @@
 # CampusConnect: Milestone 2
 
 An Android app for university students: sign in with a student account, read the
-notice board, browse upcoming events and register for them, and search and filter both lists.
+notice board, browse upcoming events and register for them, search and filter both lists, and
+report lost or found items, with match suggestions and owner-approved claims.
 
 - **Language / UI:** Kotlin, XML layouts + ViewBinding, Material 3 (light and dark)
 - **Backend:** Firebase Authentication (email/password) + Cloud Firestore, Spark (free) plan features only.
@@ -18,6 +19,7 @@ notice board, browse upcoming events and register for them, and search and filte
 | **Auth & Profile** | Register (name, student ID, department, email, password, with validation), log in (just email + password, no email verification), forgot password (Firebase only), edit name/department, log out. Session persists across app restarts. |
 | **Notice Board** | Notices newest first, **pinned notices on top**, category chip, date, preview; tap for the full notice. |
 | **Events** | Upcoming events soonest first with "seats left". Event detail with **Register / Registered (tap to cancel) / Event full**. Registration runs in a **Firestore transaction** so an event can never be over-booked. |
+| **Lost & Found** | Lost \| Found lists, newest first, 20 per page, with category chips and a location filter. Post with type, title, description, category, campus location, date and up to 3 photos (compressed on the phone); found posts need a **proof question**. Detail: photo carousel, poster's card, status badge, and the **top 3 matches** of the opposite type (category, place, date and shared words). "This is mine" sends the answer to the proof question; the finder **approves or rejects**. Approving marks the item returned, turns down the other claims and notifies everyone involved. Owners can edit, mark returned and delete; others can report the post. |
 | **Search & Filters** | Search box + category chips on both lists (notices: title/body; events: title/venue). The search and chip survive rotation. |
 | **Quality** | Loading / empty / error-with-Retry states on every data screen, no crash offline (Firestore offline cache), all text in `strings.xml`, 48dp touch targets, content descriptions on icons, rotation-safe. |
 
@@ -39,6 +41,8 @@ server, PC or internet needed.
 - Log in checks the email and password against the account saved on the phone. The password
   is never stored. Only a salted PBKDF2-SHA256 hash is kept (`util/PasswordHasher.kt`).
 - The sample notices and events are added on first start. Event registration is atomic (one lock + all-or-nothing save).
+- Six demo Lost & Found posts are added too (with generated pictures): a wallet and a set of keys that
+  each have a matching lost/found post, a pending claim from Arif on the keys Nadia found, and a returned hoodie.
 - Each phone has its own data. Accounts and registrations are not shared between phones.
 
 ## How to run (local Firebase emulator, the default)
@@ -60,8 +64,10 @@ Google account and no billing, and everything stays on your PC.
    npm run seed
    ```
    This creates **admin@campus.edu** (admin), **student1@campus.edu** and **student2@campus.edu**
-   (verified students), all with the password **campus123**. It only ever talks to the local
-   emulators (`demo-` project), and running it again is safe.
+   (verified students), all with the password **campus123**, and six demo Lost & Found posts
+   (two lost/found matches, one pending claim, one returned item). It only ever talks to the local
+   emulators (`demo-` project). Running it again is safe: it resets the six demo posts and leaves
+   everything made in the app alone.
 5. Log in as admin@campus.edu → Profile → **Load sample data (debug, admin only)** for the notices and events.
 
 The app finds the emulator at `10.0.2.2`, which is how the Android emulator reaches the PC.
@@ -86,10 +92,11 @@ The app finds the emulator at `10.0.2.2`, which is how the Android emulator reac
 
 ### Tests
 
-- `.\gradlew.bat testDebugUnitTest`: 79 JUnit tests (validation, search, password hashing, date
-  formats, image size maths, ratings, routes, report ids, posting policy).
+- `.\gradlew.bat testDebugUnitTest`: 138 JUnit tests (validation, search, password hashing, date
+  formats, image size maths, ratings, routes, report ids, posting policy, match scoring, post
+  validation, paging, and the three Lost & Found ViewModels with fake repositories and MockK).
 - Firestore rules: `cd firebase`, `npm install` once, then `npm run test:rules`. It starts its own
-  Firestore emulator on port 8180 (so it can run next to the app's emulators) and runs 30 cases
+  Firestore emulator on port 8180 (so it can run next to the app's emulators) and runs 52 cases
   with `@firebase/rules-unit-testing`.
 
 ---
@@ -124,7 +131,8 @@ The app finds the emulator at `10.0.2.2`, which is how the Android emulator reac
 ```
 app/src/main/java/com/campusconnect/app/
 ├── CampusConnectApp.kt, AppContainer.kt, FirebaseSetup.kt
-├── data/model/        User, PublicProfile, Notice, CampusEvent, Registration, Report, AppNotification
+├── data/model/        User, PublicProfile, Notice, CampusEvent, Registration, Report, AppNotification,
+│                      LostFoundPost (+ Claim, draft, filter), Page, Routes
 ├── data/repository/   repository interfaces + SampleContent
 │   ├── firebase/      Firebase Auth / Firestore implementations
 │   └── local/         phone-only implementations (LocalStore = JSON file on the device)
@@ -134,12 +142,15 @@ app/src/main/java/com/campusconnect/app/
 ├── ui/Router.kt       opens screens (detail by id, tabs, Campus)
 ├── ui/notices/        list + detail
 ├── ui/events/         list + detail (register / cancel)
+├── ui/lostfound/      list (Lost | Found, filters, paging), detail (photos, claims, matches), create/edit form
 ├── ui/profile/        profile, edit, logout; public profile (what other students see)
 ├── ui/report/         Report bottom sheet (reason chips + details)
 ├── ui/RouteResolver.kt  stored routes ("notice" + {id}) → screens; used by notifications
-├── ui/common/         shared loading/empty/error view, filter bar, transitions, snackbar, user card, Base64 images
+├── ui/common/         shared loading/empty/error view, filter bar, transitions, snackbar, user card,
+│                      image loading, paging (PagedListLoader + footer), photo pager/editor, verify-email banner
 ├── util/image/        ImageMath (size budget, pure) + ImageCodec (Photo Picker images → Base64 JPEG)
-└── util/              UiState, Validators, SearchFilter, PasswordHasher, ErrorMessages, Ratings, PostingPolicy, Constants…
+└── util/              UiState, Validators, PostValidators, MatchScorer, ContentChanges, SearchFilter,
+                       PasswordHasher, ErrorMessages, Ratings, PostingPolicy, Constants…
 firebase/              Node tooling: rules tests (test/) and the emulator seed script (seed/)
 ```
 
@@ -153,12 +164,19 @@ firebase/              Node tooling: rules tests (test/) and the emulator seed s
 | `events/{id}` | title, description, venue, category, organizer, startTime, capacity, registeredCount, createdAt |
 | `events/{id}/registrations/{uid}` | uid, name, studentId, registeredAt |
 | `notifications/{uid}/items/{id}` | type, title, body, route, args, read, createdAt, fromUid |
+| `lostFound/{id}` | type (`lost`/`found`), title, description, category, locationName, eventDate, proofQuestion (found only), ownerUid, ownerName, status (`open`/`claim_pending`/`returned`), thumbBase64, photoCount, createdAt, updatedAt |
+| `lostFound/{id}/photos/{0..2}` | data (Base64 JPEG), index |
+| `lostFound/{id}/claims/{claimantUid}` | claimantUid, claimantName, answer, status (`pending`/`approved`/`rejected`), createdAt, decidedAt |
 | `reports/{reporterUid}_{targetType}_{targetId}` | targetType, targetId, targetOwnerUid, reason, details, reporterUid, status, createdAt |
 
 Security rules are in [`firestore.rules`](firestore.rules). Students can only read and write their own
 profile, and only `name` and `department` can be changed. Only admins write notices and events. A student
 can change an event's `registeredCount` only by +1 or −1, and only together with creating or deleting their
 own registration document (`existsAfter` / `getAfter`).
+Lost & Found posts are checked field by field (allowed keys, lengths, category and location lists, photo
+limits, server timestamps, poster's real name). Only the owner edits or closes a post. Another student can
+change a found post only to `claim_pending`, and only in the same batch that creates their own first claim.
+Claim answers are visible to the claimant, the post's owner and admins, and only the owner decides a claim, once.
 
 ---
 
@@ -235,6 +253,35 @@ own registration document (`existsAfter` / `getAfter`).
 - **Notification text is written by the sender.** `NotificationRepository.enqueue` stores a title and body
   plus a `type` and `args`, so Feature 8 can format the text on the receiving phone instead.
 
+### Phase 4 (Lost & Found) decisions
+
+- **Claims only on found posts, one per student.** The claim id is the claimant's uid, so a second claim
+  is impossible. The proof question is public; the answers are not.
+- **Claiming is one batch:** claim + post status `claim_pending` + notification to the finder. The rules
+  check `!exists` before and `existsAfter` after, so a post cannot be set to "claim pending" without a
+  real claim. Approving marks the post returned and turns down the other pending claims; rejecting the
+  last pending claim reopens the post; "Mark as returned" also turns pending claims down. Every
+  claimant is notified, and a decision cannot be changed.
+- **Matching runs on the phone** (`util/MatchScorer`, unit-tested): same category 40 points, same place 20,
+  dates within 7 days up to 20, shared words up to 20. A suggestion needs at least 45, so the same category
+  alone (every wallet) is not a match. Candidates are the 50 newest open posts of the opposite type,
+  because Firestore has no text search. The top 3 are shown as Strong (70+), Good (50+) or Possible.
+  Combining marks count as letters, so Bengali words are compared whole.
+- **Paging:** 20 posts per page with the last document as the cursor. Filters are equality filters, so each
+  combination has a composite index in `firestore.indexes.json` (5 for `lostFound`). Lists reload on return
+  only when a post was created, changed or deleted (`ContentChanges`).
+- **Fixed campus locations** (`Constants.CAMPUS_LOCATIONS`) instead of free text, so posts can be
+  filtered and matched by place and the rules can check the value.
+- **Dates:** the picked day is stored as midnight in the phone's time zone. The rules allow up to one day
+  ahead of the server's clock so that time zones never block a post made "today".
+- **Offline:** post, claim and decision writes wait at most 10 s for the server, then count as queued
+  (Firestore sends them when the phone is back online, and the screen already shows them from the local cache).
+  If the claims cannot be read offline, the post is still shown and claiming waits until the phone is online.
+- **Demo pictures are generated** (a colour gradient) instead of shipping photos: as PNG by the seed script
+  and as JPEG with `Canvas` in phone-only mode.
+- **Deferred to Phase 6 (Messaging):** the "Message" button on a post and the automatic chat message
+  when a claim is approved, because chats do not exist yet. The approval already notifies the claimant.
+
 ## Known limitations
 
 - Without `google-services.json`, the app only works while the PC emulators are running. A phone also has to be on the same Wi-Fi.
@@ -242,5 +289,6 @@ own registration document (`existsAfter` / `getAfter`).
 - Reset emails are not really sent by the emulator. The links appear in the emulator terminal / Emulator UI.
 - No admin screens yet: notices and events are created via the seed button or the Emulator UI.
 - Landscape uses the same bottom bar as portrait (no navigation rail), so lists show less content in landscape.
+- Lost & Found: no "Message the poster" yet (Phase 6), and match suggestions only look at the 50 newest posts of the other type.
 - No push notifications. The Notices and Events lists still load the whole (small) collection so that
   search and chips can filter on the device; pagination is used for the new, larger lists.

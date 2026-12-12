@@ -37,6 +37,22 @@ object DateFormats {
     fun fullDate(timestamp: Timestamp?, zone: ZoneId = ZoneId.systemDefault()): String =
         format(timestamp, "EEEE, d MMMM yyyy", zone)
 
+    /** Example: "Sat, 5 Dec" (Lost & Found cards: when the item was lost or found). */
+    fun shortDate(timestamp: Timestamp?, zone: ZoneId = ZoneId.systemDefault()): String =
+        format(timestamp, "EEE, d MMM", zone)
+
+    /** Example: "Sat, 5 Dec 2026" (a picked date on a form). */
+    fun mediumDate(date: LocalDate): String =
+        date.format(DateTimeFormatter.ofPattern("EEE, d MMM yyyy", Locale.getDefault()))
+
+    /** The start of [date] in [zone], as a Firestore Timestamp (dates picked on forms). */
+    fun startOfDay(date: LocalDate, zone: ZoneId = ZoneId.systemDefault()): Timestamp =
+        Timestamp(java.util.Date.from(date.atStartOfDay(zone).toInstant()))
+
+    /** The calendar date of [timestamp] in [zone]. */
+    fun localDate(timestamp: Timestamp, zone: ZoneId = ZoneId.systemDefault()): LocalDate =
+        timestamp.toDate().toInstant().atZone(zone).toLocalDate()
+
     /** Example: "Friday, 11 December", the date line under the Home greeting. */
     fun longDate(date: LocalDate): String =
         date.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault()))
