@@ -7,7 +7,9 @@
 // nothing the app created is deleted. Refuses to run against anything but a "demo-"
 // emulator project, so it can never touch a live Firebase project.
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, getDoc, serverTimestamp, setDoc, setLogLevel, Timestamp, writeBatch } from 'firebase/firestore';
+import {
+  collection, doc, getDoc, getDocs, serverTimestamp, setDoc, setLogLevel, Timestamp, writeBatch,
+} from 'firebase/firestore';
 import { ACCOUNTS, DEMO_PASSWORD, LOST_FOUND_POSTS } from './data.mjs';
 import { demoPhotoBase64 } from './demoImage.mjs';
 
@@ -84,7 +86,7 @@ function daysAgo(days) {
   return Timestamp.fromDate(date);
 }
 
-/** The demo Lost & Found posts with one generated photo each (and the pending claim). */
+/** The demo Lost & Found posts with one generated photo each (and the pending claim). Resets them. */
 async function seedLostFound(db, uids) {
   const names = Object.fromEntries(ACCOUNTS.map((a) => [a.key, a.name]));
   const now = Date.now();
@@ -92,6 +94,8 @@ async function seedLostFound(db, uids) {
     const created = Timestamp.fromMillis(now - post.hoursAgo * HOUR);
     const ref = doc(db, 'lostFound', post.id);
     const batch = writeBatch(db);
+    // Reset: claims made on a demo post while testing would not match its reset status.
+    (await getDocs(collection(ref, 'claims'))).forEach((claim) => batch.delete(claim.ref));
     batch.set(ref, {
       type: post.type, title: post.title, description: post.description, category: post.category,
       locationName: post.locationName, eventDate: daysAgo(post.daysAgo), proofQuestion: post.proofQuestion ?? '',
