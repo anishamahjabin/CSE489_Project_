@@ -73,6 +73,34 @@
                     android:text="@string/action_view_public_profile" />
             </LinearLayout>
 
+            <!-- Marketplace shortcuts -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_md"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/buttonMyListings"
+                    style="@style/Widget.CampusConnect.Button.Tonal"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/space_xs"
+                    android:layout_weight="1"
+                    android:text="@string/action_my_listings"
+                    app:icon="@drawable/ic_sell" />
+
+                <Button
+                    android:id="@+id/buttonSavedListings"
+                    style="@style/Widget.CampusConnect.Button.Tonal"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_xs"
+                    android:layout_weight="1"
+                    android:text="@string/action_saved_listings"
+                    app:icon="@drawable/ic_favorite_border" />
+            </LinearLayout>
+
             <!-- Editable: name and department -->
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.CampusConnect.Card.Outlined"

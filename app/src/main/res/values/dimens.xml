@@ -33,4 +33,8 @@
     <dimen name="list_thumb">96dp</dimen>
     <!-- Widest the 4:3 photo on a detail screen gets (tablets); smaller in values-land. -->
     <dimen name="detail_photo_max_width">720dp</dimen>
+    <!-- Marketplace grid: 12dp outer padding + 4dp card margin = 16dp screen margin; 8dp between cards. -->
+    <dimen name="grid_outer_padding">12dp</dimen>
+    <dimen name="grid_gap_half">4dp</dimen>
+    <dimen name="carousel_listing_width">168dp</dimen>
 </resources>

@@ -181,6 +181,16 @@
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
 
+    <!-- Error line under a chip group on a form (hidden until there is an error). -->
+    <style name="Widget.CampusConnect.FormError" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:accessibilityLiveRegion">polite</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodySmall</item>
+        <item name="android:textColor">?attr/colorError</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
     <!-- ===== Text helpers ===== -->
     <!-- Section title with a "See all" link on the same row (Home, detail screens). -->
     <!-- Default for every TextView (set in the theme): brand font at Body Medium. -->

@@ -36,7 +36,7 @@ class PagedListLoaderTest {
     }
 
     private fun TestScope.loader(fetcher: suspend (Any?) -> Page<String> = ::fetch) =
-        PagedListLoader(backgroundScope, fetcher) { UiState.Empty(R.string.empty_lost) }
+        PagedListLoader(backgroundScope, fetcher, emptyState = { UiState.Empty(R.string.empty_lost) })
 
     @Test fun firstPage_thenMore_untilTheEnd() = runTest(main.dispatcher) {
         val loader = loader()

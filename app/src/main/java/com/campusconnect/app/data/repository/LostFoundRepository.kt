@@ -15,6 +15,9 @@ interface LostFoundRepository {
 
     suspend fun getPost(id: String): LostFoundPost?
 
+    /** The newest posts of both types (Home), any status. */
+    suspend fun getRecentPosts(limit: Int): List<LostFoundPost>
+
     /** The full photos (Base64 JPEG), in order. */
     suspend fun getPhotos(postId: String): List<String>
 

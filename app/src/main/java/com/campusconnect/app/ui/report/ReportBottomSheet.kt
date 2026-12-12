@@ -15,6 +15,7 @@ import com.campusconnect.app.data.model.ReportReason
 import com.campusconnect.app.data.model.ReportTarget
 import com.campusconnect.app.databinding.SheetReportBinding
 import com.campusconnect.app.ui.common.showSnackbar
+import com.campusconnect.app.ui.common.expandOnOpen
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
 /**
@@ -36,6 +37,7 @@ class ReportBottomSheet : BottomSheetDialogFragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        expandOnOpen()
         binding.textTitle.setText(
             when (viewModel.target) {
                 ReportTarget.LISTING -> R.string.report_title_listing

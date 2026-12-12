@@ -53,6 +53,9 @@ class FakeLostFoundRepository(var currentUid: String = "me") : LostFoundReposito
         return posts[id]
     }
 
+    override suspend fun getRecentPosts(limit: Int): List<LostFoundPost> =
+        posts.values.sortedByDescending { it.createdAt }.take(limit)
+
     override suspend fun getPhotos(postId: String): List<String> = photos[postId].orEmpty()
 
     override suspend fun getMatchCandidates(post: LostFoundPost, limit: Int): List<LostFoundPost> =

@@ -71,6 +71,19 @@ service cloud.firestore {
       return ['Wallet', 'ID Card', 'Phone', 'Keys', 'Bag', 'Books', 'Electronics', 'Clothing', 'Other'];
     }
 
+    function listingCategories() {
+      return ['Books', 'Electronics', 'Furniture', 'Clothing', 'Stationery', 'Other'];
+    }
+
+    function listingPath(listingId) {
+      return /databases/$(database)/documents/listings/$(listingId);
+    }
+
+    // users/{sellerUid}/ratings/{ratingId}
+    function ratingPath(sellerUid, ratingId) {
+      return /databases/$(database)/documents/users/$(sellerUid)/ratings/$(ratingId);
+    }
+
     function lostFoundPath(postId) {
       return /databases/$(database)/documents/lostFound/$(postId);
     }
@@ -123,16 +136,65 @@ service cloud.firestore {
         && request.resource.data.get('ratingCount', 0) == 0
         && (request.resource.data.get('verified', false) == false || emailVerified());
 
-      // The user keeps name/department in step with users/{uid} and can become verified.
-      // ratingSum/ratingCount cannot be changed here (only by the rating transaction).
-      allow update: if isOwner(uid) && isActive()
-        && changedKeys().hasOnly(['name', 'department', 'verified', 'createdAt'])
-        && isText(request.resource.data.name, 80)
-        && isText(request.resource.data.department, 100)
-        && (request.resource.data.get('verified', false) == false || emailVerified())
-        && (!('createdAt' in changedKeys()) || request.resource.data.createdAt == request.time);
+      allow update: if isActive() && (
+        // The user keeps name/department in step with users/{uid} and can become verified.
+        // They can never change their own ratingSum/ratingCount.
+        (isOwner(uid)
+          && changedKeys().hasOnly(['name', 'department', 'verified', 'createdAt'])
+          && isText(request.resource.data.name, 80)
+          && isText(request.resource.data.department, 100)
+          && (request.resource.data.get('verified', false) == false || emailVerified())
+          && (!('createdAt' in changedKeys()) || request.resource.data.createdAt == request.time))
+        ||
+        // The rating transaction of a buyer (never the user themself): one new rating
+        // document (lastRatingId) is created in the SAME transaction, the count grows by
+        // one and the sum by exactly that rating's stars.
+        (uid != request.auth.uid
+          && changedKeys().hasOnly(['ratingSum', 'ratingCount', 'lastRatingId'])
+          && request.resource.data.lastRatingId is string
+          && !exists(ratingPath(uid, request.resource.data.lastRatingId))
+          && existsAfter(ratingPath(uid, request.resource.data.lastRatingId))
+          && request.resource.data.ratingCount == resource.data.get('ratingCount', 0) + 1
+          && request.resource.data.ratingSum == resource.data.get('ratingSum', 0)
+               + getAfter(ratingPath(uid, request.resource.data.lastRatingId)).data.stars)
+      );
 
       allow delete: if false;
+    }
+
+    // ---------- users/{uid}/favorites/{listingId}: the "Saved" hearts ----------
+    match /users/{uid}/favorites/{listingId} {
+      // Private to the user.
+      allow read, delete: if isOwner(uid);
+      // Saving (again) writes the same small shape.
+      allow create, update: if isOwner(uid) && isActive()
+        && request.resource.data.keys().hasOnly(['listingId', 'createdAt'])
+        && request.resource.data.listingId == listingId
+        && request.resource.data.createdAt == request.time;
+    }
+
+    // ---------- users/{sellerUid}/ratings/{raterUid}_{listingId} ----------
+    match /users/{sellerUid}/ratings/{ratingId} {
+      // Ratings are public (they explain the stars on a seller's card).
+      allow read: if signedIn();
+
+      // Only the buyer of a SOLD listing (soldToUid == caller) rates its seller, once
+      // (the id is fixed per buyer and listing, and ratings are never updated), and only
+      // together with the seller's ratingSum/ratingCount (publicProfiles rule above).
+      allow create: if isActive()
+        && ratingId == request.auth.uid + '_' + request.resource.data.listingId
+        && request.resource.data.keys().hasOnly(['stars', 'comment', 'listingId', 'raterUid', 'createdAt'])
+        && request.resource.data.raterUid == request.auth.uid
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+        && isText(request.resource.data.comment, 300)
+        && request.resource.data.createdAt == request.time
+        && get(listingPath(request.resource.data.listingId)).data.sellerUid == sellerUid
+        && get(listingPath(request.resource.data.listingId)).data.status == 'sold'
+        && get(listingPath(request.resource.data.listingId)).data.soldToUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/publicProfiles/$(sellerUid)).data.lastRatingId == ratingId;
+
+      allow update, delete: if false;
     }
 
     // ---------- notices/{noticeId} ----------
@@ -309,6 +371,80 @@ service cloud.firestore {
 
         // Removed with the post (by its owner) or by an admin.
         allow delete: if (isActive() && get(lostFoundPath(postId)).data.ownerUid == request.auth.uid) || isAdmin();
+      }
+    }
+
+    // ---------- listings/{listingId} (Marketplace) ----------
+    // Readable by every signed-in user. Photos as in lostFound. Limits mirror util/FieldError.kt.
+    match /listings/{listingId} {
+
+      // Every field a listing has, valid. Used on create and on every update.
+      function validListing(d) {
+        return d.keys().hasOnly(['title', 'description', 'priceBdt', 'negotiable', 'condition', 'category',
+            'meetupSpots', 'thumbBase64', 'photoCount', 'sellerUid', 'sellerName', 'status', 'soldToUid',
+            'createdAt', 'updatedAt'])
+          && d.keys().hasAll(['title', 'description', 'priceBdt', 'negotiable', 'condition', 'category',
+            'meetupSpots', 'thumbBase64', 'photoCount', 'sellerUid', 'sellerName', 'status', 'soldToUid',
+            'createdAt', 'updatedAt'])
+          && isTextBetween(d.title, 3, 80)
+          && isTextBetween(d.description, 10, 1000)
+          // Whole taka, ৳0 (free) to ৳10,00,000.
+          && d.priceBdt is int && d.priceBdt >= 0 && d.priceBdt <= 1000000
+          && d.negotiable is bool
+          && d.condition in ['new', 'like_new', 'good', 'fair']
+          && d.category in listingCategories()
+          // One or more public campus places.
+          && d.meetupSpots is list && d.meetupSpots.size() >= 1 && d.meetupSpots.size() <= 6
+          && d.meetupSpots.hasOnly(campusLocations())
+          && isText(d.sellerName, 80)
+          && d.status in ['available', 'reserved', 'sold']
+          && d.soldToUid is string
+          && isText(d.thumbBase64, 60000)
+          && d.photoCount is int && d.photoCount >= 0 && d.photoCount <= 3
+          && d.updatedAt == request.time;
+      }
+
+      allow read: if signedIn();
+
+      // An active student sells in their own name; a new listing is available and unsold.
+      allow create: if isActive()
+        && validListing(request.resource.data)
+        && request.resource.data.sellerUid == request.auth.uid
+        && request.resource.data.sellerName == me().data.name
+        && request.resource.data.status == 'available'
+        && request.resource.data.soldToUid == ''
+        && request.resource.data.createdAt == request.time;
+
+      // Only the seller, and only until it is sold (sold is final). The seller, name and
+      // creation time never change. soldToUid is set only when marking it sold, and never
+      // to the seller (nobody rates themself); '' = sold outside the app.
+      allow update: if isActive()
+        && resource.data.sellerUid == request.auth.uid
+        && resource.data.status != 'sold'
+        && changedKeys().hasOnly(['title', 'description', 'priceBdt', 'negotiable', 'condition', 'category',
+            'meetupSpots', 'thumbBase64', 'photoCount', 'status', 'soldToUid', 'updatedAt'])
+        && validListing(request.resource.data)
+        && (request.resource.data.status == 'sold'
+            ? request.resource.data.soldToUid != request.auth.uid
+            : request.resource.data.soldToUid == '');
+
+      // The seller or an admin (moderation) can delete a listing.
+      allow delete: if (isActive() && resource.data.sellerUid == request.auth.uid) || isAdmin();
+
+      // ---------- listings/{listingId}/photos/{photoId} ----------
+      match /photos/{photoId} {
+        allow read: if signedIn();
+
+        // Only the seller, slots 0..2 below photoCount, at most 300,000 characters each.
+        allow create, update: if isActive()
+          && photoId in ['0', '1', '2']
+          && getAfter(listingPath(listingId)).data.sellerUid == request.auth.uid
+          && int(photoId) < getAfter(listingPath(listingId)).data.photoCount
+          && request.resource.data.keys().hasOnly(['data', 'index'])
+          && isText(request.resource.data.data, 300000)
+          && request.resource.data.index == int(photoId);
+
+        allow delete: if (isActive() && get(listingPath(listingId)).data.sellerUid == request.auth.uid) || isAdmin();
       }
     }
 

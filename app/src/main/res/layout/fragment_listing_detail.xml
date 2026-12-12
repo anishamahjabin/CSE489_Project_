@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Marketplace listing. The root is the shared element of the card -> detail transition. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="@dimen/space_lg">
+
+                <!-- Photos (4:3), narrower in landscape (detail_photo_max_width). -->
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/colorSurfaceContainerHighest">
+
+                    <androidx.viewpager2.widget.ViewPager2
+                        android:id="@+id/photoPager"
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        app:layout_constraintDimensionRatio="4:3"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintWidth_max="@dimen/detail_photo_max_width" />
+
+                    <ImageView
+                        android:id="@+id/imageNoPhoto"
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:contentDescription="@string/cd_no_photo"
+                        android:scaleType="center"
+                        android:src="@drawable/ic_image_placeholder"
+                        android:visibility="gone"
+                        app:layout_constraintBottom_toBottomOf="@id/photoPager"
+                        app:layout_constraintEnd_toEndOf="@id/photoPager"
+                        app:layout_constraintStart_toStartOf="@id/photoPager"
+                        app:layout_constraintTop_toTopOf="@id/photoPager" />
+
+                    <TextView
+                        android:id="@+id/textPhotoCounter"
+                        style="@style/Widget.CampusConnect.PhotoCounter"
+                        android:layout_margin="12dp"
+                        android:visibility="gone"
+                        app:layout_constraintBottom_toBottomOf="@id/photoPager"
+                        app:layout_constraintEnd_toEndOf="@id/photoPager"
+                        tools:text="1/3"
+                        tools:visibility="visible" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/screen_margin"
+                    android:paddingTop="@dimen/space_md">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/textPrice"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="?attr/textAppearanceHeadlineMedium"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textStyle="bold"
+                            tools:text="৳1,200" />
+
+                        <TextView
+                            android:id="@+id/textNegotiable"
+                            style="@style/Widget.CampusConnect.Tag.Primary"
+                            android:layout_marginStart="12dp"
+                            android:text="@string/listing_negotiable" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/textTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                        android:textColor="?attr/colorOnSurface"
+                        tools:text="Calculus textbook, 8th edition" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        app:chipSpacingVertical="@dimen/space_xs">
+
+                        <TextView
+                            android:id="@+id/textStatus"
+                            style="@style/Widget.CampusConnect.Tag"
+                            tools:text="Available" />
+
+                        <TextView
+                            android:id="@+id/textCondition"
+                            style="@style/Widget.CampusConnect.Tag"
+                            tools:text="Like new" />
+
+                        <TextView
+                            android:id="@+id/textCategory"
+                            style="@style/Widget.CampusConnect.Tag"
+                            tools:text="Books" />
+                    </com.google.android.material.chip.ChipGroup>
+
+                    <TextView
+                        android:id="@+id/textPosted"
+                        style="@style/Widget.CampusConnect.InfoRow"
+                        app:drawableStartCompat="@drawable/ic_schedule_small"
+                        tools:text="Posted on Sat, 5 Dec 2026" />
+
+                    <!-- Shown to the buyer after the sale: rate the seller, or the rating given. -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/buyerCard"
+                        style="@style/Widget.CampusConnect.Card.Tonal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:visibility="gone"
+                        tools:visibility="visible">
+
+                        <TextView
+                            android:id="@+id/textBuyer"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:accessibilityLiveRegion="polite"
+                            android:drawablePadding="12dp"
+                            android:gravity="center_vertical"
+                            android:padding="@dimen/space_md"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorOnPrimaryContainer"
+                            app:drawableStartCompat="@drawable/ic_star"
+                            app:drawableTint="?attr/colorOnPrimaryContainer"
+                            tools:text="You bought this item. Rate the seller to help other students." />
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Safety banner (always visible). -->
+                    <com.google.android.material.card.MaterialCardView
+                        style="@style/Widget.CampusConnect.Card.Outlined"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:drawablePadding="12dp"
+                            android:gravity="center_vertical"
+                            android:padding="@dimen/space_md"
+                            android:text="@string/safety_banner"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorOnSurface"
+                            app:drawableStartCompat="@drawable/ic_shield"
+                            app:drawableTint="?attr/colorPrimary" />
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <TextView
+                        style="@style/Widget.CampusConnect.SectionTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_lg"
+                        android:text="@string/lf_section_details" />
+
+                    <TextView
+                        android:id="@+id/textDescription"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_sm"
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textIsSelectable="true"
+                        tools:text="Used for one semester. A few notes in pencil." />
+
+                    <TextView
+                        style="@style/Widget.CampusConnect.SectionTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_lg"
+                        android:text="@string/listing_section_meetup" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipsMeetup"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs" />
+
+                    <TextView
+                        style="@style/Widget.CampusConnect.SectionTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_lg"
+                        android:text="@string/listing_section_seller" />
+
+                    <include
+                        android:id="@+id/sellerCard"
+                        layout="@layout/view_user_card"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_sm" />
+                </LinearLayout>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
+        <LinearLayout
+            android:id="@+id/actionBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.google.android.material.divider.MaterialDivider
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="@dimen/space_md">
+
+                <!-- Save / unsave (buyers only). Icon-only, 56dp wide, described in code. -->
+                <Button
+                    android:id="@+id/buttonFavorite"
+                    style="@style/Widget.CampusConnect.Button.Outlined"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="12dp"
+                    android:minWidth="56dp"
+                    app:icon="@drawable/ic_favorite_border"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp" />
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+
+                    <Button
+                        android:id="@+id/buttonPrimary"
+                        style="@style/Widget.CampusConnect.Button.Large"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        tools:text="Message seller" />
+
+                    <com.google.android.material.progressindicator.CircularProgressIndicator
+                        android:id="@+id/progressAction"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical|end"
+                        android:layout_marginEnd="@dimen/space_md"
+                        android:contentDescription="@string/loading"
+                        android:indeterminate="true"
+                        android:visibility="gone"
+                        app:indicatorColor="?attr/colorOnPrimary"
+                        app:indicatorSize="24dp" />
+                </FrameLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <include
+        android:id="@+id/stateView"
+        layout="@layout/view_state" />
+</FrameLayout>

@@ -11,6 +11,7 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.campusconnect.app.R
+import com.campusconnect.app.data.model.LostFoundPost
 import com.campusconnect.app.data.model.User
 import com.campusconnect.app.databinding.FragmentHomeBinding
 import com.campusconnect.app.databinding.ItemQuickActionBinding
@@ -22,6 +23,8 @@ import com.campusconnect.app.ui.common.showError
 import com.campusconnect.app.ui.common.showLoading
 import com.campusconnect.app.ui.common.showSnackbar
 import com.campusconnect.app.ui.events.EventAdapter
+import com.campusconnect.app.ui.lostfound.LostFoundAdapter
+import com.campusconnect.app.ui.market.ListingAdapter
 import com.campusconnect.app.ui.notices.NoticeAdapter
 import com.campusconnect.app.util.DateFormats
 import com.campusconnect.app.util.Names
@@ -45,6 +48,12 @@ class HomeFragment : Fragment() {
     private val eventAdapter = EventAdapter(carousel = true) { event, card ->
         Router.openEvent(this, event.id, card)
     }
+    private val listingAdapter = ListingAdapter(carousel = true) { listing, card ->
+        Router.openListing(this, listing.id, card)
+    }
+    private val lostFoundAdapter = LostFoundAdapter(carousel = true) { post, card ->
+        Router.openLostFound(this, post.id, card)
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
@@ -59,10 +68,10 @@ class HomeFragment : Fragment() {
         binding.searchBar.setOnClickListener { Router.openCampus(this, Router.CAMPUS_TAB_NOTICES) }
 
         binding.quickPost.bind(R.drawable.ic_add, R.string.quick_post_item) {
-            Router.openTab(this, R.id.market_graph)
+            Router.openListingEditor(this, listingId = null)
         }
         binding.quickLostFound.bind(R.drawable.ic_lost_found, R.string.quick_report_lost_found) {
-            Router.openTab(this, R.id.lost_found_graph)
+            Router.openLostFoundEditor(this, postId = null, type = LostFoundPost.TYPE_LOST)
         }
         binding.quickEvents.bind(R.drawable.ic_event, R.string.quick_browse_events) {
             Router.openCampus(this, Router.CAMPUS_TAB_EVENTS)
@@ -80,8 +89,22 @@ class HomeFragment : Fragment() {
             buttonSeeAll.contentDescription = getString(R.string.cd_see_all_events)
             buttonSeeAll.setOnClickListener { Router.openCampus(this@HomeFragment, Router.CAMPUS_TAB_EVENTS) }
         }
+        with(binding.headerListings) {
+            textSectionTitle.setText(R.string.section_latest_listings)
+            ViewCompat.setAccessibilityHeading(textSectionTitle, true)
+            buttonSeeAll.contentDescription = getString(R.string.cd_see_all_listings)
+            buttonSeeAll.setOnClickListener { Router.openTab(this@HomeFragment, R.id.market_graph) }
+        }
+        with(binding.headerLostFound) {
+            textSectionTitle.setText(R.string.section_recent_lost_found)
+            ViewCompat.setAccessibilityHeading(textSectionTitle, true)
+            buttonSeeAll.contentDescription = getString(R.string.cd_see_all_lost_found)
+            buttonSeeAll.setOnClickListener { Router.openTab(this@HomeFragment, R.id.lost_found_graph) }
+        }
         binding.recyclerNotices.adapter = noticeAdapter
         binding.recyclerEvents.adapter = eventAdapter
+        binding.recyclerListings.adapter = listingAdapter
+        binding.recyclerLostFound.adapter = lostFoundAdapter
         binding.swipeRefresh.setupStyled(binding.scroll) { viewModel.refresh(userInitiated = true) }
 
         viewModel.user.observe(viewLifecycleOwner) { showGreeting(it) }
@@ -98,6 +121,12 @@ class HomeFragment : Fragment() {
                     binding.textNoNotices.isVisible = data.pinnedNotices.isEmpty()
                     binding.recyclerEvents.isVisible = data.upcomingEvents.isNotEmpty()
                     binding.textNoEvents.isVisible = data.upcomingEvents.isEmpty()
+                    listingAdapter.submitList(data.latestListings)
+                    lostFoundAdapter.submitList(data.recentLostFound)
+                    binding.recyclerListings.isVisible = data.latestListings.isNotEmpty()
+                    binding.textNoListings.isVisible = data.latestListings.isEmpty()
+                    binding.recyclerLostFound.isVisible = data.recentLostFound.isNotEmpty()
+                    binding.textNoLostFound.isVisible = data.recentLostFound.isEmpty()
                 }
                 is UiState.Error -> binding.stateView.showError(state.messageRes) { viewModel.refresh() }
                 is UiState.Empty, null -> Unit
@@ -141,6 +170,8 @@ class HomeFragment : Fragment() {
         super.onDestroyView()
         binding.recyclerNotices.adapter = null
         binding.recyclerEvents.adapter = null
+        binding.recyclerListings.adapter = null
+        binding.recyclerLostFound.adapter = null
         _binding = null
     }
 }

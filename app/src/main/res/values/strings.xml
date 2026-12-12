@@ -33,7 +33,6 @@
 
     <!-- Tabs whose features arrive in a later update -->
     <string name="coming_soon_title">Coming in the next update</string>
-    <string name="coming_soon_market">Buy and sell books, gadgets and more with other students.</string>
     <string name="coming_soon_inbox">Your conversations with buyers, sellers and finders will appear here.</string>
 
     <!-- Auth: login -->
@@ -328,4 +327,125 @@
     <string name="notif_claim_approved_body">The finder confirmed \"%1$s\" is yours.</string>
     <string name="notif_claim_rejected_title">Claim not approved</string>
     <string name="notif_claim_rejected_body">Your claim for \"%1$s\" was not approved.</string>
+
+    <!-- Home: Marketplace and Lost & Found sections, public profile listings -->
+    <string name="section_latest_listings">Latest listings</string>
+    <string name="section_recent_lost_found">Recent lost &amp; found</string>
+    <string name="cd_see_all_listings">See all listings</string>
+    <string name="cd_see_all_lost_found">See all lost and found posts</string>
+    <string name="home_no_listings">No items for sale right now.</string>
+    <string name="home_no_lost_found">No lost or found items reported.</string>
+    <string name="public_profile_listings">Selling now</string>
+    <string name="public_profile_no_listings">Nothing for sale right now.</string>
+
+    <!-- Marketplace -->
+    <string name="title_listing_detail">Listing</string>
+    <string name="title_listing_new">Sell an item</string>
+    <string name="title_listing_edit">Edit listing</string>
+    <string name="title_my_listings">My listings</string>
+    <string name="title_saved_listings">Saved</string>
+    <string name="action_sell">Sell an item</string>
+    <string name="action_preview">Preview</string>
+    <string name="action_keep_editing">Keep editing</string>
+    <string name="action_show_results">Show results</string>
+    <string name="action_rate_seller">Rate the seller</string>
+    <string name="action_send_rating">Send rating</string>
+    <string name="action_browse_market">Browse the market</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_my_listings">My listings</string>
+    <string name="action_saved_listings">Saved items</string>
+    <string name="filter_any">Any</string>
+    <string name="market_filters">Filters</string>
+    <!-- "Filters (2)" -->
+    <string name="market_filters_count">Filters (%1$d)</string>
+    <plurals name="cd_market_filters">
+        <item quantity="zero">Filters, none on</item>
+        <item quantity="one">Filters, %d on</item>
+        <item quantity="other">Filters, %d on</item>
+    </plurals>
+    <!-- TalkBack: "Sort: Newest" -->
+    <string name="cd_sort">Sort: %1$s</string>
+    <string name="market_filters_title">Filters</string>
+    <string name="market_filter_price">Price</string>
+    <string name="market_filter_price_hint">Slide the right end all the way to remove the upper limit.</string>
+    <string name="market_filter_unavailable">Show reserved and sold items</string>
+    <string name="market_sort_title">Sort by</string>
+    <string name="sort_newest">Newest</string>
+    <string name="sort_price_low_high">Price: low to high</string>
+    <string name="sort_price_high_low">Price: high to low</string>
+    <string name="price_any">Any price</string>
+    <!-- "From ৳500" -->
+    <string name="price_from">From %1$s</string>
+    <!-- "Up to ৳5,000" -->
+    <string name="price_up_to">Up to %1$s</string>
+    <string name="condition_new">New</string>
+    <string name="condition_like_new">Like new</string>
+    <string name="condition_good">Good</string>
+    <string name="condition_fair">Fair</string>
+    <string name="listing_status_available">Available</string>
+    <string name="listing_status_reserved">Reserved</string>
+    <string name="listing_status_sold">Sold</string>
+    <string name="listing_negotiable">Negotiable</string>
+    <string name="listing_negotiable_switch">Price is negotiable</string>
+    <!-- "Posted on Sat, 5 Dec" -->
+    <string name="listing_posted_on">Posted on %1$s</string>
+    <string name="listing_section_meetup">Meetup spots</string>
+    <string name="listing_section_seller">Seller</string>
+    <string name="safety_banner">Meet in public campus places. Never share passwords or OTPs.</string>
+    <string name="empty_market_title">No listings yet</string>
+    <string name="empty_market">Be the first to sell something: books, gadgets, furniture and more.</string>
+    <string name="empty_market_filtered">No listings match these filters. Try a wider price range or clear the filters.</string>
+    <string name="empty_saved_title">Nothing saved yet</string>
+    <string name="empty_saved">Tap the heart on a listing to keep it here.</string>
+    <string name="empty_my_listings_title">You are not selling anything</string>
+    <string name="empty_my_listings">Items you post for sale appear here, including sold ones.</string>
+    <!-- TalkBack for the heart button, e.g. "Save Calculus textbook" -->
+    <string name="cd_save_listing">Save %1$s</string>
+    <string name="cd_unsave_listing">Remove %1$s from saved</string>
+    <string name="listing_saved">Saved</string>
+    <string name="listing_unsaved">Removed from saved</string>
+    <string name="listing_action_reserve">Mark as reserved</string>
+    <string name="listing_action_unreserve">Mark as available</string>
+    <string name="listing_action_mark_sold">Mark as sold</string>
+    <string name="listing_marked_reserved">Marked as reserved</string>
+    <string name="listing_marked_available">Available again</string>
+    <string name="listing_marked_sold">Marked as sold</string>
+    <string name="listing_choose_buyer_title">Who bought it?</string>
+    <string name="listing_sold_elsewhere">Someone else (not in a chat)</string>
+    <string name="listing_confirm_delete_title">Delete this listing?</string>
+    <string name="listing_confirm_delete_message">The listing and its photos are removed for everyone. This cannot be undone.</string>
+    <string name="listing_you_bought">You bought this item. Rate the seller to help other students.</string>
+    <string name="listing_rating_offline">You bought this item. Connect to the internet to rate the seller.</string>
+    <plurals name="listing_you_rated">
+        <item quantity="one">You rated the seller %d star. Thank you!</item>
+        <item quantity="other">You rated the seller %d stars. Thank you!</item>
+    </plurals>
+    <string name="chat_unknown_user">Student</string>
+    <string name="hint_price">Price</string>
+    <string name="helper_price">Whole taka, ৳0 for free items.</string>
+    <string name="helper_listing_title">Say what it is, e.g. \"Calculus textbook, 8th edition\".</string>
+    <string name="helper_listing_description">Condition details, what is included, why you are selling.</string>
+    <string name="form_condition">Condition</string>
+    <string name="form_meetup_spots">Meetup spots</string>
+    <string name="form_meetup_hint">Public places on campus where you can meet buyers. Choose at least one.</string>
+    <string name="error_choose_condition">Choose a condition.</string>
+    <string name="error_choose_meetup">Choose at least one meetup spot.</string>
+    <string name="preview_title">Preview</string>
+    <string name="preview_subtitle">This is how buyers will see your listing.</string>
+    <!-- TalkBack: "Meetup spots: Library, Cafeteria" -->
+    <string name="cd_meetup_spots">Meetup spots: %1$s</string>
+    <string name="rate_title">Rate the seller</string>
+    <!-- "How was buying from Nadia Rahman?" -->
+    <string name="rate_subtitle">How was buying from %1$s? You can rate once.</string>
+    <string name="cd_rate_stars">Stars, from 1 to 5</string>
+    <string name="rate_choose_stars">Choose 1 to 5 stars.</string>
+    <string name="hint_rating_comment">Comment (optional)</string>
+    <string name="rating_sent">Thanks! Your rating was sent.</string>
+    <string name="notif_listing_sold_title">You bought an item</string>
+    <string name="notif_listing_sold_body">%1$s marked \"%2$s\" as sold to you. You can now rate the seller.</string>
+    <string name="notif_rating_received_title">New rating</string>
+    <plurals name="notif_rating_received_body">
+        <item quantity="one">%1$s rated you %2$d star for \"%3$s\".</item>
+        <item quantity="other">%1$s rated you %2$d stars for \"%3$s\".</item>
+    </plurals>
 </resources>

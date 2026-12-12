@@ -25,7 +25,9 @@ import org.json.JSONObject
  * (other apps cannot read it), plus the signed-in user id in SharedPreferences.
  *
  * Layout: { "users": {uid: {...}}, "notices": {id: {...}}, "events": {id: {...}},
- *           "registrations": {eventId: {uid: {...}}} }
+ *           "registrations": {eventId: {uid: {...}}}, "lostFound": {id: {...}},
+ *           "listings": {id: {...}}, "favorites": {uid: {...}}, "ratings": {sellerUid: {...}},
+ *           "chats": {chatId: {...}}, "notifications": {uid: {...}}, "reports": {id: {...}} }
  *
  * Every change runs inside one lock ([update]) on a copy of the data, which is written
  * with AtomicFile. So a change is all-or-nothing, like a Firestore transaction.
@@ -126,6 +128,15 @@ class LocalStore(context: Context) {
                 posts.put(post.id, LocalDemoData.toJson(post, names, now))
             }
         }
+        if (version < 4) {
+            // v4: demo Marketplace listings (one reserved, one sold to Nadia, ready to rate).
+            val names = LocalDemoData.accounts().associate { it.uid to it.name }
+            val listings = data.section(LISTINGS)
+            val now = System.currentTimeMillis()
+            LocalDemoData.listings().filter { !listings.has(it.id) }.forEach { listing ->
+                listings.put(listing.id, LocalDemoData.toJson(listing, names, now))
+            }
+        }
         data.put(SEED_VERSION, CURRENT_SEED_VERSION)
         return true
     }
@@ -142,10 +153,12 @@ class LocalStore(context: Context) {
         const val NOTIFICATIONS = "notifications"
         const val REPORTS = "reports"
         const val LOST_FOUND = "lostFound"
+        const val LISTINGS = "listings"
+        const val CHATS = "chats"
         const val PASSWORD_HASH = "passwordHash"
 
         private const val SEED_VERSION = "seedVersion"
-        private const val CURRENT_SEED_VERSION = 3
+        private const val CURRENT_SEED_VERSION = 4
 
         // Password of every demo account (documented in the README). The accounts exist only on this phone.
         private const val DEMO_PASSWORD = "campus123"

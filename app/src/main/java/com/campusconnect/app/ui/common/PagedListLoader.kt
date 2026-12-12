@@ -20,11 +20,13 @@ enum class FooterState { HIDDEN, LOADING, ERROR }
  * [fetch] gets one page (cursor null = first page). [emptyState] decides the empty message,
  * e.g. "no matches" when filters are on. A new [reload] cancels a running load, so a fast
  * filter change never shows the results of the previous filter.
+ * [messages] receives snackbar messages; a ViewModel can pass its own to share it with other actions.
  */
 class PagedListLoader<T>(
     private val scope: CoroutineScope,
     private val fetch: suspend (cursor: Any?) -> Page<T>,
-    private val emptyState: () -> UiState.Empty
+    private val emptyState: () -> UiState.Empty,
+    private val messages: MutableLiveData<OneShot<Int>> = MutableLiveData()
 ) {
     private val _state = MutableLiveData<UiState<List<T>>>()
     val state: LiveData<UiState<List<T>>> = _state
@@ -35,8 +37,7 @@ class PagedListLoader<T>(
     private val _refreshing = MutableLiveData(false)
     val refreshing: LiveData<Boolean> = _refreshing
 
-    private val _message = MutableLiveData<OneShot<Int>>()
-    val message: LiveData<OneShot<Int>> = _message
+    val message: LiveData<OneShot<Int>> = messages
 
     private var items: List<T>? = null
     private var cursor: Any? = null
@@ -68,7 +69,7 @@ class PagedListLoader<T>(
                 throw e
             } catch (e: Exception) {
                 if (items == null) _state.value = UiState.Error(ErrorMessages.forData(e))
-                else if (userInitiated) _message.value = OneShot(ErrorMessages.forData(e))
+                else if (userInitiated) messages.value = OneShot(ErrorMessages.forData(e))
             } finally {
                 if (userInitiated) _refreshing.value = false
             }
@@ -93,6 +94,12 @@ class PagedListLoader<T>(
                 _footer.value = FooterState.ERROR
             }
         }
+    }
+
+    /** Changes the loaded items in place (e.g. removes an un-saved listing) without reloading. */
+    fun edit(transform: (List<T>) -> List<T>) {
+        items = items?.let(transform) ?: return
+        publish()
     }
 
     private fun publish() {

@@ -62,3 +62,47 @@ export const LOST_FOUND_POSTS = [
     top: '#9E9E9E', bottom: '#616161',
   },
 ];
+
+/**
+ * Six Marketplace listings: one reserved, and one SOLD by student2 to student1 that student1
+ * can rate (the "ready to rate" demo). Sellers/buyers are account keys. Same content as
+ * LocalDemoData.listings() in the app's phone-only mode.
+ */
+export const LISTINGS = [
+  {
+    id: 'demo-listing-calculus', seller: 'student1', title: 'Calculus textbook, 8th edition',
+    description: 'Used for one semester. A few pencil notes in the first chapters, no torn pages.',
+    priceBdt: 650, negotiable: true, condition: 'good', category: 'Books', meetupSpots: ['Library', 'Study Area'],
+    hoursAgo: 3, top: '#5C6BC0', bottom: '#26418F',
+  },
+  {
+    id: 'demo-listing-lamp', seller: 'student2', title: 'LED desk lamp with USB port',
+    description: 'Three brightness levels and a USB port for charging your phone. Works perfectly.',
+    priceBdt: 900, negotiable: false, condition: 'like_new', category: 'Electronics', meetupSpots: ['Main Gate', 'Reception Lobby'],
+    hoursAgo: 8, top: '#FFB300', bottom: '#C68400',
+  },
+  {
+    id: 'demo-listing-chair', seller: 'student2', title: 'Study chair',
+    description: 'Comfortable chair with adjustable height. Moving out, so it has to go this week.',
+    priceBdt: 2500, negotiable: true, condition: 'good', category: 'Furniture', meetupSpots: ['Main Gate'],
+    hoursAgo: 26, top: '#8D6E63', bottom: '#5F4339',
+  },
+  {
+    id: 'demo-listing-hoodie', seller: 'student1', title: 'Campus hoodie, size L',
+    description: 'Never worn, still has the tag. Bought the wrong size at the club fair.',
+    priceBdt: 800, negotiable: false, condition: 'new', category: 'Clothing', meetupSpots: ['Cafeteria'],
+    hoursAgo: 30, status: 'reserved', top: '#26A69A', bottom: '#00766C',
+  },
+  {
+    id: 'demo-listing-calculator', seller: 'student1', title: 'Scientific calculator',
+    description: 'Allowed in exams. Comes with its hard cover and a new battery.',
+    priceBdt: 1800, negotiable: true, condition: 'like_new', category: 'Electronics', meetupSpots: ['Library'],
+    hoursAgo: 50, top: '#42A5F5', bottom: '#0077C2',
+  },
+  {
+    id: 'demo-listing-notes', seller: 'student2', title: 'Organic chemistry notes',
+    description: 'Complete handwritten notes for the whole course, with solved past papers.',
+    priceBdt: 300, negotiable: false, condition: 'fair', category: 'Stationery', meetupSpots: ['Library'],
+    hoursAgo: 72, status: 'sold', soldTo: 'student1', top: '#AB47BC', bottom: '#790E8B',
+  },
+];

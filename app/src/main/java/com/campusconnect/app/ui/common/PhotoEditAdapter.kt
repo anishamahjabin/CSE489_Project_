@@ -6,7 +6,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.campusconnect.app.R
 import com.campusconnect.app.databinding.ItemPhotoAddBinding
 import com.campusconnect.app.databinding.ItemPhotoEditBinding
-import com.campusconnect.app.ui.lostfound.LostFoundEditViewModel.PhotoItem
 
 /**
  * The photo strip on create/edit forms: up to 3 photos, each with a remove button,

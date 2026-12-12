@@ -10,4 +10,6 @@ interface NotificationTexts {
     fun claimReceived(itemTitle: String, claimantName: String): Text
     fun claimApproved(itemTitle: String): Text
     fun claimRejected(itemTitle: String): Text
+    fun listingSold(itemTitle: String, sellerName: String): Text
+    fun ratingReceived(itemTitle: String, raterName: String, stars: Int): Text
 }

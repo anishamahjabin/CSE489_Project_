@@ -10,15 +10,23 @@ import com.campusconnect.app.R
 import com.campusconnect.app.data.model.LostFoundPost
 import com.campusconnect.app.databinding.ItemLostFoundBinding
 import com.campusconnect.app.ui.common.ImageLoader
+import com.campusconnect.app.ui.common.useCarouselLayout
 import com.campusconnect.app.util.DateFormats
 
-/** Lost & Found cards: photo first, then status, category, title, place and date. */
+/**
+ * Lost & Found cards: photo first, then status, category, title, place and date.
+ * @param carousel true for the fixed-width cards of the Home screen's horizontal row.
+ */
 class LostFoundAdapter(
+    private val carousel: Boolean = false,
     private val onClick: (LostFoundPost, View) -> Unit
 ) : ListAdapter<LostFoundPost, LostFoundAdapter.ViewHolder>(Diff) {
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-        ViewHolder(ItemLostFoundBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val binding = ItemLostFoundBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        if (carousel) binding.root.useCarouselLayout()
+        return ViewHolder(binding)
+    }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) = holder.bind(getItem(position))
 

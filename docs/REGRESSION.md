@@ -58,6 +58,19 @@ Mark each line ✅ or ❌ in the commit message or AI_USAGE notes when something
 - [ ] Airplane mode: the list and a cached post open; claiming says to connect first; no crash
 - [ ] Rotation on the list, detail and form keeps filters, typed text, picked photos and the date
 
+## Feature 5: Marketplace (tab)
+- [ ] Grid of available items (2 columns; 3 in landscape), price in ৳ with grouping, condition tag; own items have no heart
+- [ ] Category chips; Filters sheet (opens fully, buttons above the gesture bar): price range, condition, "Show reserved and sold"; "Filters (n)" counts them; no match shows Clear filters
+- [ ] Sort: Newest, Price low→high, high→low (the order is right across pages)
+- [ ] Heart saves at once ("Saved"); Profile → Saved items lists it; removing there offers Undo
+- [ ] Sell: empty form shows an error on every field; "12.5" or "-5" price is refused; "1,200" is accepted
+- [ ] Preview shows the grid card, category, meetup spots and description; Post opens the new listing; Back returns to the Market
+- [ ] Seller menu: Edit (prefilled, photos kept), Mark as reserved / available, Mark as sold (buyer choice, "Someone else"), Delete (confirm)
+- [ ] Sold: status "Sold", no more actions; hidden from the Market unless "Show reserved and sold" is on
+- [ ] As Nadia on "Organic chemistry notes" (sold to her): "Rate the seller", stars required, comment ≤ 300; afterwards "You rated the seller 4 stars"; the seller card and Arif's public profile show the rating
+- [ ] Profile → My listings shows every status; Home shows "Latest listings"; a public profile shows "Selling now"
+- [ ] Rotation on the grid, filter sheet, form (text, chips, photos) and detail keeps everything
+
 ## Cross-cutting
 - [ ] Airplane mode: lists show the cached data or an error with Retry; no crash
 - [ ] Rotate on every screen: no crash, input kept

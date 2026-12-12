@@ -7,10 +7,14 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.campusconnect.app.data.model.CampusEvent
+import com.campusconnect.app.data.model.Listing
+import com.campusconnect.app.data.model.LostFoundPost
 import com.campusconnect.app.data.model.Notice
 import com.campusconnect.app.data.model.User
 import com.campusconnect.app.data.repository.AuthRepository
 import com.campusconnect.app.data.repository.EventRepository
+import com.campusconnect.app.data.repository.LostFoundRepository
+import com.campusconnect.app.data.repository.MarketplaceRepository
 import com.campusconnect.app.data.repository.NoticeRepository
 import com.campusconnect.app.data.repository.UserRepository
 import com.campusconnect.app.util.ErrorMessages
@@ -19,20 +23,30 @@ import com.campusconnect.app.util.UiState
 import com.campusconnect.app.util.appContainer
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.launch
 
 /**
  * Home dashboard logic: the signed-in user (for the greeting) and the carousels.
- * Both carousels are loaded in parallel and only a few documents each (limit queries).
+ * All carousels are loaded in parallel and only a few documents each (limit queries).
+ * Notices and events decide success or error; the Marketplace and Lost & Found rows are
+ * extras that are simply left empty if they cannot be loaded.
  */
 class HomeViewModel(
     private val authRepository: AuthRepository,
     private val userRepository: UserRepository,
     private val noticeRepository: NoticeRepository,
-    private val eventRepository: EventRepository
+    private val eventRepository: EventRepository,
+    private val marketplaceRepository: MarketplaceRepository,
+    private val lostFoundRepository: LostFoundRepository
 ) : ViewModel() {
 
-    data class HomeData(val pinnedNotices: List<Notice>, val upcomingEvents: List<CampusEvent>)
+    data class HomeData(
+        val pinnedNotices: List<Notice>,
+        val upcomingEvents: List<CampusEvent>,
+        val latestListings: List<Listing> = emptyList(),
+        val recentLostFound: List<LostFoundPost> = emptyList()
+    )
 
     private val _state = MutableLiveData<UiState<HomeData>>()
     val state: LiveData<UiState<HomeData>> = _state
@@ -59,7 +73,9 @@ class HomeViewModel(
                 val loaded = coroutineScope {
                     val notices = async { noticeRepository.getPinnedNotices(CAROUSEL_SIZE) }
                     val events = async { eventRepository.getNextEvents(CAROUSEL_SIZE) }
-                    HomeData(notices.await(), events.await())
+                    val listings = async { orEmpty { marketplaceRepository.getLatestListings(CAROUSEL_SIZE.toInt()) } }
+                    val lostFound = async { orEmpty { lostFoundRepository.getRecentPosts(CAROUSEL_SIZE.toInt()) } }
+                    HomeData(notices.await(), events.await(), listings.await(), lostFound.await())
                 }
                 data = loaded
                 _state.value = UiState.Success(loaded)
@@ -73,6 +89,15 @@ class HomeViewModel(
                 if (userInitiated) _refreshing.value = false
             }
         }
+    }
+
+    /** An optional row: empty instead of failing the whole screen. */
+    private suspend fun <T> orEmpty(block: suspend () -> List<T>): List<T> = try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        emptyList()
     }
 
     /** Reloaded each time, so a name changed on the Profile tab shows up here too. */
@@ -94,7 +119,10 @@ class HomeViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val c = appContainer()
-                HomeViewModel(c.authRepository, c.userRepository, c.noticeRepository, c.eventRepository)
+                HomeViewModel(
+                    c.authRepository, c.userRepository, c.noticeRepository, c.eventRepository,
+                    c.marketplaceRepository, c.lostFoundRepository
+                )
             }
         }
     }

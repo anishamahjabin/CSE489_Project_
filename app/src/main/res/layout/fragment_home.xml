@@ -186,6 +186,56 @@
                     android:layout_marginHorizontal="@dimen/screen_margin"
                     android:text="@string/home_no_events"
                     android:visibility="gone" />
+
+                <include
+                    android:id="@+id/headerListings"
+                    layout="@layout/view_home_section_header" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerListings"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipToPadding="false"
+                    android:nestedScrollingEnabled="false"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/screen_margin"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                    tools:listitem="@layout/item_listing" />
+
+                <TextView
+                    android:id="@+id/textNoListings"
+                    style="@style/Widget.CampusConnect.Meta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/screen_margin"
+                    android:text="@string/home_no_listings"
+                    android:visibility="gone" />
+
+                <include
+                    android:id="@+id/headerLostFound"
+                    layout="@layout/view_home_section_header" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerLostFound"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipToPadding="false"
+                    android:nestedScrollingEnabled="false"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/screen_margin"
+                    android:paddingBottom="@dimen/space_lg"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                    tools:listitem="@layout/item_lost_found" />
+
+                <TextView
+                    android:id="@+id/textNoLostFound"
+                    style="@style/Widget.CampusConnect.Meta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/screen_margin"
+                    android:layout_marginBottom="@dimen/space_lg"
+                    android:text="@string/home_no_lost_found"
+                    android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

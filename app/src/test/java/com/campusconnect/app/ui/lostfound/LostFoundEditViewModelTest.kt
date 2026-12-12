@@ -11,7 +11,7 @@ import com.campusconnect.app.testutil.MainDispatcherRule
 import com.campusconnect.app.ui.Router
 import com.campusconnect.app.ui.common.EmailVerification
 import com.campusconnect.app.ui.lostfound.LostFoundEditViewModel.Field
-import com.campusconnect.app.ui.lostfound.LostFoundEditViewModel.PhotoItem
+import com.campusconnect.app.ui.common.PhotoItem
 import com.campusconnect.app.util.DateFormats
 import com.campusconnect.app.util.FieldError
 import com.campusconnect.app.util.PostingPolicy

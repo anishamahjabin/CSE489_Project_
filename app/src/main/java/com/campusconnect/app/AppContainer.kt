@@ -5,6 +5,7 @@ import android.util.Log
 import com.campusconnect.app.data.repository.AuthRepository
 import com.campusconnect.app.data.repository.EventRepository
 import com.campusconnect.app.data.repository.LostFoundRepository
+import com.campusconnect.app.data.repository.MarketplaceRepository
 import com.campusconnect.app.data.repository.NoticeRepository
 import com.campusconnect.app.data.repository.NotificationRepository
 import com.campusconnect.app.data.repository.ReportRepository
@@ -13,6 +14,7 @@ import com.campusconnect.app.data.repository.UserRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseAuthRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseEventRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseLostFoundRepository
+import com.campusconnect.app.data.repository.firebase.FirebaseMarketplaceRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseNoticeRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseNotificationRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseReportRepository
@@ -21,6 +23,7 @@ import com.campusconnect.app.data.repository.firebase.FirebaseUserRepository
 import com.campusconnect.app.data.repository.local.LocalAuthRepository
 import com.campusconnect.app.data.repository.local.LocalEventRepository
 import com.campusconnect.app.data.repository.local.LocalLostFoundRepository
+import com.campusconnect.app.data.repository.local.LocalMarketplaceRepository
 import com.campusconnect.app.data.repository.local.LocalNoticeRepository
 import com.campusconnect.app.data.repository.local.LocalNotificationRepository
 import com.campusconnect.app.data.repository.local.LocalReportRepository
@@ -105,6 +108,10 @@ class AppContainer(context: Context, val backend: Backend) {
     val lostFoundRepository: LostFoundRepository by lazy {
         if (isLocal) LocalLostFoundRepository(localStore, notificationTexts)
         else FirebaseLostFoundRepository(firestore, authRepository, userRepository, notificationTexts)
+    }
+    val marketplaceRepository: MarketplaceRepository by lazy {
+        if (isLocal) LocalMarketplaceRepository(localStore, notificationTexts)
+        else FirebaseMarketplaceRepository(firestore, authRepository, userRepository, notificationTexts)
     }
     val imagePreparer: ImagePreparer by lazy { AndroidImagePreparer(appContext) }
 

@@ -53,6 +53,8 @@ class ProfileFragment : Fragment() {
         binding.buttonPublicProfile.setOnClickListener {
             viewModel.currentUserId?.let { Router.openPublicProfile(this, it) }
         }
+        binding.buttonMyListings.setOnClickListener { Router.openListingCollection(this, Router.COLLECTION_MINE) }
+        binding.buttonSavedListings.setOnClickListener { Router.openListingCollection(this, Router.COLLECTION_SAVED) }
         binding.buttonLogout.setOnClickListener {
             viewModel.logout()
             // Clear the back stack so "Back" cannot return to signed-in screens.

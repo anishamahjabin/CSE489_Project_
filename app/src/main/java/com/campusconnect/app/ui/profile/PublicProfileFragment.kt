@@ -17,15 +17,17 @@ import com.campusconnect.app.R
 import com.campusconnect.app.data.model.PublicProfile
 import com.campusconnect.app.data.model.ReportTarget
 import com.campusconnect.app.databinding.FragmentPublicProfileBinding
+import com.campusconnect.app.ui.Router
 import com.campusconnect.app.ui.common.hide
 import com.campusconnect.app.ui.common.showError
 import com.campusconnect.app.ui.common.showLoading
+import com.campusconnect.app.ui.market.ListingAdapter
 import com.campusconnect.app.ui.report.ReportBottomSheet
 import com.campusconnect.app.util.Names
 import com.campusconnect.app.util.Ratings
 import com.campusconnect.app.util.UiState
 
-/** Another student's public profile: name, department, verified badge and rating. */
+/** A student's public profile: name, department, verified badge, rating and what they are selling. */
 class PublicProfileFragment : Fragment() {
 
     private var _binding: FragmentPublicProfileBinding? = null
@@ -41,6 +43,16 @@ class PublicProfileFragment : Fragment() {
         ViewCompat.setAccessibilityHeading(binding.textName, true)
         ReportBottomSheet.listenForResult(this)
         if (!viewModel.isMe) addReportMenu()
+
+        val listingAdapter = ListingAdapter(carousel = true) { listing, card -> Router.openListing(this, listing.id, card) }
+        binding.recyclerListings.adapter = listingAdapter
+        ViewCompat.setAccessibilityHeading(binding.textListingsTitle, true)
+        viewModel.listings.observe(viewLifecycleOwner) { listings ->
+            binding.listingsSection.isVisible = listings != null
+            listingAdapter.submitList(listings.orEmpty())
+            binding.recyclerListings.isVisible = !listings.isNullOrEmpty()
+            binding.textNoListings.isVisible = listings?.isEmpty() == true
+        }
 
         viewModel.state.observe(viewLifecycleOwner) { state ->
             binding.content.isVisible = state is UiState.Success
@@ -95,6 +107,7 @@ class PublicProfileFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        binding.recyclerListings.adapter = null
         _binding = null
     }
 }

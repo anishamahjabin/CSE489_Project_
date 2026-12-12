@@ -1,6 +1,7 @@
 package com.campusconnect.app.data.repository.local
 
 import com.campusconnect.app.data.model.Claim
+import com.campusconnect.app.data.model.Listing
 import com.campusconnect.app.data.model.LostFoundPost
 import com.campusconnect.app.data.model.User
 import com.campusconnect.app.util.Constants
@@ -127,6 +128,78 @@ internal object LocalDemoData {
                 .put("createdAt", created + HOUR_MILLIS)))
         }
         return json
+    }
+
+    /** A demo listing; [soldTo] = the buyer of a sold one (who can rate the seller). */
+    class DemoListing(
+        val id: String, val sellerUid: String, val title: String, val description: String,
+        val priceBdt: Long, val negotiable: Boolean, val condition: String, val category: String,
+        val meetupSpots: List<String>, val hoursAgo: Long, val status: String = Listing.STATUS_AVAILABLE,
+        val soldTo: String = "", val top: Int, val bottom: Int
+    )
+
+    /**
+     * Six listings: one reserved, and one sold by Arif to Nadia that Nadia can rate.
+     * Same content as firebase/seed/data.mjs.
+     */
+    fun listings(): List<DemoListing> = listOf(
+        DemoListing(
+            id = "demo-listing-calculus", sellerUid = STUDENT_1, title = "Calculus textbook, 8th edition",
+            description = "Used for one semester. A few pencil notes in the first chapters, no torn pages.",
+            priceBdt = 650, negotiable = true, condition = Listing.CONDITION_GOOD, category = "Books",
+            meetupSpots = listOf("Library", "Study Area"), hoursAgo = 3,
+            top = 0xFF5C6BC0.toInt(), bottom = 0xFF26418F.toInt()
+        ),
+        DemoListing(
+            id = "demo-listing-lamp", sellerUid = STUDENT_2, title = "LED desk lamp with USB port",
+            description = "Three brightness levels and a USB port for charging your phone. Works perfectly.",
+            priceBdt = 900, negotiable = false, condition = Listing.CONDITION_LIKE_NEW, category = "Electronics",
+            meetupSpots = listOf("Main Gate", "Reception Lobby"), hoursAgo = 8,
+            top = 0xFFFFB300.toInt(), bottom = 0xFFC68400.toInt()
+        ),
+        DemoListing(
+            id = "demo-listing-chair", sellerUid = STUDENT_2, title = "Study chair",
+            description = "Comfortable chair with adjustable height. Moving out, so it has to go this week.",
+            priceBdt = 2500, negotiable = true, condition = Listing.CONDITION_GOOD, category = "Furniture",
+            meetupSpots = listOf("Main Gate"), hoursAgo = 26,
+            top = 0xFF8D6E63.toInt(), bottom = 0xFF5F4339.toInt()
+        ),
+        DemoListing(
+            id = "demo-listing-hoodie", sellerUid = STUDENT_1, title = "Campus hoodie, size L",
+            description = "Never worn, still has the tag. Bought the wrong size at the club fair.",
+            priceBdt = 800, negotiable = false, condition = Listing.CONDITION_NEW, category = "Clothing",
+            meetupSpots = listOf("Cafeteria"), hoursAgo = 30, status = Listing.STATUS_RESERVED,
+            top = 0xFF26A69A.toInt(), bottom = 0xFF00766C.toInt()
+        ),
+        DemoListing(
+            id = "demo-listing-calculator", sellerUid = STUDENT_1, title = "Scientific calculator",
+            description = "Allowed in exams. Comes with its hard cover and a new battery.",
+            priceBdt = 1800, negotiable = true, condition = Listing.CONDITION_LIKE_NEW, category = "Electronics",
+            meetupSpots = listOf("Library"), hoursAgo = 50,
+            top = 0xFF42A5F5.toInt(), bottom = 0xFF0077C2.toInt()
+        ),
+        DemoListing(
+            id = "demo-listing-notes", sellerUid = STUDENT_2, title = "Organic chemistry notes",
+            description = "Complete handwritten notes for the whole course, with solved past papers.",
+            priceBdt = 300, negotiable = false, condition = Listing.CONDITION_FAIR, category = "Stationery",
+            meetupSpots = listOf("Library"), hoursAgo = 72, status = Listing.STATUS_SOLD, soldTo = STUDENT_1,
+            top = 0xFFAB47BC.toInt(), bottom = 0xFF790E8B.toInt()
+        )
+    )
+
+    /** [listing] as a LocalMarketplaceRepository JSON object, with a generated photo. */
+    fun toJson(listing: DemoListing, names: Map<String, String>, nowMillis: Long): JSONObject {
+        val (thumb, photo) = DemoImages.encode(listing.top, listing.bottom, square = true)
+        val created = nowMillis - listing.hoursAgo * HOUR_MILLIS
+        return JSONObject()
+            .put("title", listing.title).put("description", listing.description)
+            .put("priceBdt", listing.priceBdt).put("negotiable", listing.negotiable)
+            .put("condition", listing.condition).put("category", listing.category)
+            .put("meetupSpots", JSONArray(listing.meetupSpots))
+            .put("thumbBase64", thumb).put("photoCount", 1).put("photos", JSONArray(listOf(photo)))
+            .put("sellerUid", listing.sellerUid).put("sellerName", names[listing.sellerUid].orEmpty())
+            .put("status", listing.status).put("soldToUid", listing.soldTo)
+            .put("createdAt", created).put("updatedAt", created)
     }
 
     private const val HOUR_MILLIS = 3_600_000L

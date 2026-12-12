@@ -3,14 +3,15 @@
 //   1. Start the emulators (start-emulators.bat in the project folder).
 //   2. In this folder: npm install (once), then: npm run seed
 //
-// Safe to run again: accounts are reused, existing documents are updated in place, and
-// nothing the app created is deleted. Refuses to run against anything but a "demo-"
+// Safe to run again: accounts are reused and the demo documents are reset in place. Content
+// the app created is kept, except claims on the demo posts and ratings of the demo accounts
+// (they would not match the reset data). Refuses to run against anything but a "demo-"
 // emulator project, so it can never touch a live Firebase project.
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
   collection, doc, getDoc, getDocs, serverTimestamp, setDoc, setLogLevel, Timestamp, writeBatch,
 } from 'firebase/firestore';
-import { ACCOUNTS, DEMO_PASSWORD, LOST_FOUND_POSTS } from './data.mjs';
+import { ACCOUNTS, DEMO_PASSWORD, LISTINGS, LOST_FOUND_POSTS } from './data.mjs';
 import { demoPhotoBase64 } from './demoImage.mjs';
 
 const PROJECT_ID = process.env.SEED_PROJECT_ID ?? 'demo-campusconnect';
@@ -116,6 +117,33 @@ async function seedLostFound(db, uids) {
   }
 }
 
+/** The demo listings with one generated photo each. Resets them and every demo account's ratings. */
+async function seedListings(db, uids) {
+  const names = Object.fromEntries(ACCOUNTS.map((a) => [a.key, a.name]));
+  const now = Date.now();
+  // Reset: ratings given while testing would not match the totals reset in seedAccounts().
+  for (const uid of Object.values(uids)) {
+    const batch = writeBatch(db);
+    (await getDocs(collection(db, 'users', uid, 'ratings'))).forEach((rating) => batch.delete(rating.ref));
+    await batch.commit();
+  }
+  for (const item of LISTINGS) {
+    const created = Timestamp.fromMillis(now - item.hoursAgo * HOUR);
+    const ref = doc(db, 'listings', item.id);
+    const batch = writeBatch(db);
+    batch.set(ref, {
+      title: item.title, description: item.description, priceBdt: item.priceBdt, negotiable: item.negotiable,
+      condition: item.condition, category: item.category, meetupSpots: item.meetupSpots,
+      thumbBase64: demoPhotoBase64(item.top, item.bottom, 320, 320), photoCount: 1,
+      sellerUid: uids[item.seller], sellerName: names[item.seller], status: item.status ?? 'available',
+      soldToUid: item.soldTo ? uids[item.soldTo] : '', createdAt: created, updatedAt: created,
+    });
+    batch.set(doc(ref, 'photos', '0'), { data: demoPhotoBase64(item.top, item.bottom, 1024, 1024), index: 0 });
+    await batch.commit();
+    console.log(`  ${(item.status ?? 'available').padEnd(10)} ৳${String(item.priceBdt).padEnd(6)} ${item.title}`);
+  }
+}
+
 async function main() {
   try {
     await fetch(AUTH_URL);
@@ -135,6 +163,8 @@ async function main() {
       const uids = await seedAccounts(db);
       console.log('Lost & Found posts');
       await seedLostFound(db, uids);
+      console.log('Marketplace listings');
+      await seedListings(db, uids);
     });
     console.log('Done. Data is saved to emulator-data when the emulators are stopped with Ctrl+C.');
   } finally {

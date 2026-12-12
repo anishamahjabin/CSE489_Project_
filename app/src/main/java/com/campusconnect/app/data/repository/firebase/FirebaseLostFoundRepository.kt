@@ -16,7 +16,6 @@ import com.campusconnect.app.data.repository.firebase.NotificationWrites.addNoti
 import com.campusconnect.app.util.Constants
 import com.campusconnect.app.util.image.ImageLimits
 import com.campusconnect.app.util.image.PreparedImages
-import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -60,8 +59,13 @@ class FirebaseLostFoundRepository(
     override suspend fun getPost(id: String): LostFoundPost? =
         posts.document(id).get().await().toObject(LostFoundPost::class.java)
 
+    override suspend fun getRecentPosts(limit: Int): List<LostFoundPost> =
+        posts.orderBy(Constants.FIELD_CREATED_AT, Query.Direction.DESCENDING).limit(limit.toLong())
+            .get().await().documents.mapNotNull { it.toObject(LostFoundPost::class.java) }
+
     override suspend fun getPhotos(postId: String): List<String> =
-        photos(postId).orderBy(FIELD_INDEX).get().await().documents.mapNotNull { it.getString(FIELD_DATA) }
+        photos(postId).orderBy(PhotoWrites.FIELD_INDEX).get().await()
+            .documents.mapNotNull { it.getString(PhotoWrites.FIELD_DATA) }
 
     override suspend fun getMatchCandidates(post: LostFoundPost, limit: Int): List<LostFoundPost> {
         val otherType = if (post.isFound) LostFoundPost.TYPE_LOST else LostFoundPost.TYPE_FOUND
@@ -88,7 +92,7 @@ class FirebaseLostFoundRepository(
             Constants.FIELD_CREATED_AT to FieldValue.serverTimestamp(),
             FIELD_UPDATED_AT to FieldValue.serverTimestamp()
         ))
-        writePhotos(batch, ref, images, previousCount = 0)
+        PhotoWrites.write(batch, ref, images, previousCount = 0)
         return SaveResult(ref.id, batch.commit().awaitOrQueuedOffline())
     }
 
@@ -101,7 +105,7 @@ class FirebaseLostFoundRepository(
         if (images != null) {
             fields["thumbBase64"] = images.thumbBase64
             fields["photoCount"] = images.photoCount
-            writePhotos(batch, ref, images, previousCount)
+            PhotoWrites.write(batch, ref, images, previousCount)
         }
         batch.update(ref, fields)
         return SaveResult(id, batch.commit().awaitOrQueuedOffline())
@@ -193,24 +197,11 @@ class FirebaseLostFoundRepository(
         "proofQuestion" to if (draft.type == LostFoundPost.TYPE_FOUND) draft.proofQuestion.trim() else ""
     )
 
-    /** Photo n goes to photos/{n}; photos that are no longer used are deleted. */
-    private fun writePhotos(batch: WriteBatch, post: DocumentReference, images: PreparedImages, previousCount: Int) {
-        images.photosBase64.forEachIndexed { index, data ->
-            batch.set(post.collection(Constants.COLLECTION_PHOTOS).document(index.toString()),
-                mapOf(FIELD_DATA to data, FIELD_INDEX to index))
-        }
-        for (index in images.photoCount until maxOf(previousCount, images.photoCount)) {
-            batch.delete(post.collection(Constants.COLLECTION_PHOTOS).document(index.toString()))
-        }
-    }
-
     private companion object {
         const val FIELD_TYPE = "type"
         const val FIELD_STATUS = "status"
         const val FIELD_CATEGORY = "category"
         const val FIELD_LOCATION = "locationName"
         const val FIELD_UPDATED_AT = "updatedAt"
-        const val FIELD_DATA = "data"
-        const val FIELD_INDEX = "index"
     }
 }

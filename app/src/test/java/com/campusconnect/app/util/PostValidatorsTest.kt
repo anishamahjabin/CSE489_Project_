@@ -48,4 +48,31 @@ class PostValidatorsTest {
         assertNull(PostValidators.pastDate(100, 100))
         assertNull(PostValidators.pastDate(90, 100))
     }
+
+    @Test fun price_acceptsWholeTakaWithGrouping() {
+        assertEquals(1_200L to null, PostValidators.price("1,200"))
+        assertEquals(0L to null, PostValidators.price(" 0 "))
+        assertEquals(1_000_000L to null, PostValidators.price("10 00 000"))
+    }
+
+    @Test fun price_rejectsEmptyDecimalsNegativeAndTooHigh() {
+        assertEquals(null to FieldError.Required, PostValidators.price("  "))
+        assertEquals(null to FieldError.InvalidPrice, PostValidators.price("12.50"))
+        assertEquals(null to FieldError.InvalidPrice, PostValidators.price("-5"))
+        assertEquals(null to FieldError.InvalidPrice, PostValidators.price("1000001"))
+        assertEquals(null to FieldError.InvalidPrice, PostValidators.price("9".repeat(30)))
+    }
+
+    @Test fun meetupSpots_needAtLeastOneKnownPlace() {
+        val allowed = Constants.CAMPUS_LOCATIONS
+        assertEquals(FieldError.Required, PostValidators.meetupSpots(emptyList(), allowed))
+        assertEquals(FieldError.Required, PostValidators.meetupSpots(listOf("My dorm room"), allowed))
+        assertNull(PostValidators.meetupSpots(listOf("Library", "Cafeteria"), allowed))
+    }
+
+    @Test fun ratingComment_isOptionalButLimited() {
+        assertNull(PostValidators.ratingComment(""))
+        assertNull(PostValidators.ratingComment("x".repeat(300)))
+        assertEquals(FieldError.TooLong(300), PostValidators.ratingComment("x".repeat(301)))
+    }
 }

@@ -11,6 +11,7 @@ import com.campusconnect.app.databinding.SheetClaimBinding
 import com.campusconnect.app.ui.common.toMessage
 import com.campusconnect.app.util.PostValidators
 import com.campusconnect.app.util.clearErrorOnEdit
+import com.campusconnect.app.ui.common.expandOnOpen
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
 /**
@@ -28,6 +29,7 @@ class ClaimBottomSheet : BottomSheetDialogFragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        expandOnOpen()
         binding.textQuestion.text = requireArguments().getString(ARG_QUESTION).orEmpty()
         binding.layoutAnswer.clearErrorOnEdit()
         binding.buttonSend.setOnClickListener {

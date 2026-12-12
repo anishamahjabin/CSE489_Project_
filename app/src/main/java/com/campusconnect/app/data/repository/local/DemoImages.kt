@@ -17,9 +17,9 @@ import com.campusconnect.app.util.image.ImageLimits
  */
 internal object DemoImages {
 
-    /** The thumbnail and one full photo, as the app would store them. */
-    fun encode(top: Int, bottom: Int): Pair<String, String> {
-        val photo = draw(top, bottom, PHOTO_WIDTH, PHOTO_HEIGHT)
+    /** The thumbnail and one full photo, as the app would store them. [square] for listings (1:1 cards). */
+    fun encode(top: Int, bottom: Int, square: Boolean = false): Pair<String, String> {
+        val photo = draw(top, bottom, PHOTO_WIDTH, if (square) PHOTO_WIDTH else PHOTO_HEIGHT)
         return try {
             val thumb = ImageCodec.encodeJpeg(photo, ImageLimits.THUMB_MAX_PX, ImageLimits.THUMB_QUALITY,
                 ImageLimits.THUMB_MAX_BASE64_CHARS).base64

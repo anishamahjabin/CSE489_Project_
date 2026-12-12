@@ -33,14 +33,16 @@ class LocalLostFoundRepository(
                 .filter { filter.category == null || it.category == filter.category }
                 .filter { filter.locationName == null || it.locationName == filter.locationName }
                 .sortedByDescending { it.createdAt }
-            val start = cursor as? Int ?: 0
-            val pageItems = all.drop(start).take(pageSize)
-            val next = start + pageItems.size
-            Page(pageItems, if (next < all.size) next else null)
+            pageOf(all, cursor, pageSize)
         }
 
     override suspend fun getPost(id: String): LostFoundPost? = store.read { data ->
         data.optJSONObject(LocalStore.LOST_FOUND)?.optJSONObject(id)?.toLostFoundPost(id)
+    }
+
+    override suspend fun getRecentPosts(limit: Int): List<LostFoundPost> = store.read { data ->
+        data.entries(LocalStore.LOST_FOUND).map { (id, json) -> json.toLostFoundPost(id) }
+            .sortedByDescending { it.createdAt }.take(limit)
     }
 
     override suspend fun getPhotos(postId: String): List<String> = store.read { data ->

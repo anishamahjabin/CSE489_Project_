@@ -125,6 +125,42 @@
                 android:text="@string/public_profile_privacy"
                 app:drawableStartCompat="@drawable/ic_shield"
                 app:drawableTint="?attr/colorOnSurfaceVariant" />
+
+            <!-- What they are selling (hidden if it cannot be loaded). -->
+            <LinearLayout
+                android:id="@+id/listingsSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/textListingsTitle"
+                    style="@style/Widget.CampusConnect.SectionTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_lg"
+                    android:text="@string/public_profile_listings" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerListings"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:nestedScrollingEnabled="false"
+                    android:orientation="horizontal"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                    tools:listitem="@layout/item_listing" />
+
+                <TextView
+                    android:id="@+id/textNoListings"
+                    style="@style/Widget.CampusConnect.Meta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:text="@string/public_profile_no_listings"
+                    android:visibility="gone" />
+            </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

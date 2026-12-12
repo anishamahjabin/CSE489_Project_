@@ -2,7 +2,8 @@
 
 An Android app for university students: sign in with a student account, read the
 notice board, browse upcoming events and register for them, search and filter both lists, and
-report lost or found items, with match suggestions and owner-approved claims.
+report lost or found items, with match suggestions and owner-approved claims, and buy and sell
+second-hand items in a campus marketplace with saved items and seller ratings.
 
 - **Language / UI:** Kotlin, XML layouts + ViewBinding, Material 3 (light and dark)
 - **Backend:** Firebase Authentication (email/password) + Cloud Firestore, Spark (free) plan features only.
@@ -20,6 +21,7 @@ report lost or found items, with match suggestions and owner-approved claims.
 | **Notice Board** | Notices newest first, **pinned notices on top**, category chip, date, preview; tap for the full notice. |
 | **Events** | Upcoming events soonest first with "seats left". Event detail with **Register / Registered (tap to cancel) / Event full**. Registration runs in a **Firestore transaction** so an event can never be over-booked. |
 | **Lost & Found** | Lost \| Found lists, newest first, 20 per page, with category chips and a location filter. Post with type, title, description, category, campus location, date and up to 3 photos (compressed on the phone); found posts need a **proof question**. Detail: photo carousel, poster's card, status badge, and the **top 3 matches** of the opposite type (category, place, date and shared words). "This is mine" sends the answer to the proof question; the finder **approves or rejects**. Approving marks the item returned, turns down the other claims and notifies everyone involved. Owners can edit, mark returned and delete; others can report the post. |
+| **Marketplace** | Grid of listings (2 columns, 3 on wide screens), 20 per page, with category chips, a filter sheet (price range, condition, "show reserved and sold") and sort (newest, price low→high, high→low); all filtering and sorting run on the server. Sell with title, description, price in ৳, negotiable, condition, category, meetup spots and up to 3 photos, with a **preview** before posting. Detail: photos, price, tags, safety tip, meetup spots, seller card. Hearts save items ("Saved items" on the profile, with Undo). The seller reserves, marks sold (choosing the buyer) or deletes; the buyer then **rates the seller once** (1–5 stars + comment), and the rating shows on the seller's public profile. Home shows the latest listings; profiles show "Selling now". |
 | **Search & Filters** | Search box + category chips on both lists (notices: title/body; events: title/venue). The search and chip survive rotation. |
 | **Quality** | Loading / empty / error-with-Retry states on every data screen, no crash offline (Firestore offline cache), all text in `strings.xml`, 48dp touch targets, content descriptions on icons, rotation-safe. |
 
@@ -92,11 +94,12 @@ The app finds the emulator at `10.0.2.2`, which is how the Android emulator reac
 
 ### Tests
 
-- `.\gradlew.bat testDebugUnitTest`: 138 JUnit tests (validation, search, password hashing, date
-  formats, image size maths, ratings, routes, report ids, posting policy, match scoring, post
-  validation, paging, and the three Lost & Found ViewModels with fake repositories and MockK).
+- `.\gradlew.bat testDebugUnitTest`: 182 JUnit tests (validation, search, password hashing, date
+  formats, image size maths, ratings, routes, report ids, posting policy, match scoring, post and price
+  validation, price formatting, paging, and the Lost & Found and Marketplace ViewModels with fake
+  repositories and MockK).
 - Firestore rules: `cd firebase`, `npm install` once, then `npm run test:rules`. It starts its own
-  Firestore emulator on port 8180 (so it can run next to the app's emulators) and runs 52 cases
+  Firestore emulator on port 8180 (so it can run next to the app's emulators) and runs 67 cases
   with `@firebase/rules-unit-testing`.
 
 ---
@@ -132,7 +135,8 @@ The app finds the emulator at `10.0.2.2`, which is how the Android emulator reac
 app/src/main/java/com/campusconnect/app/
 ├── CampusConnectApp.kt, AppContainer.kt, FirebaseSetup.kt
 ├── data/model/        User, PublicProfile, Notice, CampusEvent, Registration, Report, AppNotification,
-│                      LostFoundPost (+ Claim, draft, filter), Page, Routes
+│                      LostFoundPost (+ Claim, draft, filter), Listing (+ draft, filter, sort, Rating),
+│                      Page, Routes
 ├── data/repository/   repository interfaces + SampleContent
 │   ├── firebase/      Firebase Auth / Firestore implementations
 │   └── local/         phone-only implementations (LocalStore = JSON file on the device)
@@ -143,6 +147,8 @@ app/src/main/java/com/campusconnect/app/
 ├── ui/notices/        list + detail
 ├── ui/events/         list + detail (register / cancel)
 ├── ui/lostfound/      list (Lost | Found, filters, paging), detail (photos, claims, matches), create/edit form
+├── ui/market/         Market grid (filter sheet, sort), listing detail (sold flow, rating sheet),
+│                      sell/edit form with preview, My listings / Saved items, Favorites (hearts)
 ├── ui/profile/        profile, edit, logout; public profile (what other students see)
 ├── ui/report/         Report bottom sheet (reason chips + details)
 ├── ui/RouteResolver.kt  stored routes ("notice" + {id}) → screens; used by notifications
@@ -167,6 +173,10 @@ firebase/              Node tooling: rules tests (test/) and the emulator seed s
 | `lostFound/{id}` | type (`lost`/`found`), title, description, category, locationName, eventDate, proofQuestion (found only), ownerUid, ownerName, status (`open`/`claim_pending`/`returned`), thumbBase64, photoCount, createdAt, updatedAt |
 | `lostFound/{id}/photos/{0..2}` | data (Base64 JPEG), index |
 | `lostFound/{id}/claims/{claimantUid}` | claimantUid, claimantName, answer, status (`pending`/`approved`/`rejected`), createdAt, decidedAt |
+| `listings/{id}` | title, description, priceBdt (whole ৳), negotiable, condition (`new`/`like_new`/`good`/`fair`), category, meetupSpots, sellerUid, sellerName, status (`available`/`reserved`/`sold`), soldToUid, thumbBase64, photoCount, createdAt, updatedAt |
+| `listings/{id}/photos/{0..2}` | data (Base64 JPEG), index |
+| `users/{uid}/favorites/{listingId}` | listingId, createdAt |
+| `users/{sellerUid}/ratings/{raterUid}_{listingId}` | stars (1–5), comment, listingId, raterUid, createdAt |
 | `reports/{reporterUid}_{targetType}_{targetId}` | targetType, targetId, targetOwnerUid, reason, details, reporterUid, status, createdAt |
 
 Security rules are in [`firestore.rules`](firestore.rules). Students can only read and write their own
@@ -177,6 +187,11 @@ Lost & Found posts are checked field by field (allowed keys, lengths, category a
 limits, server timestamps, poster's real name). Only the owner edits or closes a post. Another student can
 change a found post only to `claim_pending`, and only in the same batch that creates their own first claim.
 Claim answers are visible to the claimant, the post's owner and admins, and only the owner decides a claim, once.
+Listings are checked the same way (price an integer from 0 to 1,000,000, known condition, category and meetup
+spots). Only the seller edits a listing, and a sold listing cannot change again. Saved items are private to
+their owner. A rating can be created only by the buyer the seller chose, on a sold listing, once (the id is
+`{buyer}_{listing}`), and only in the same transaction that adds exactly its stars to the seller's
+`ratingSum`/`ratingCount` on the public profile.
 
 ---
 
@@ -282,6 +297,27 @@ Claim answers are visible to the claimant, the post's owner and admins, and only
 - **Deferred to Phase 6 (Messaging):** the "Message" button on a post and the automatic chat message
   when a claim is approved, because chats do not exist yet. The approval already notifies the claimant.
 
+### Phase 5 (Marketplace) decisions
+
+- **Filters and sorting run on the server**, so paging stays correct: `status in [...]` plus optional
+  category and condition equality, an optional price range, ordered by date or price. Every combination
+  has a composite index (18 for `listings`, plus 2 for a seller's listings). Firestore SDK 27 allows the
+  price range together with the newest-first order.
+- **Price slider 0 to ৳50,000 in steps of ৳500**; the right end means "no upper limit", so expensive items
+  are never hidden by accident. Prices are whole taka, stored as an integer.
+- **Reserved and sold items are hidden by default** and can be shown with one switch in the filter sheet.
+- **Sold is final.** When marking sold, the seller chooses the buyer from the people who chatted about the
+  listing, or "Someone else" (then nobody can rate). Until Messaging exists (Phase 6) the list only has
+  "Someone else"; the demo data has a sold listing with a buyer so rating can be tried.
+- **One rating per sale, in one transaction**: the rating document plus `ratingSum`/`ratingCount` on the
+  seller's public profile, which the rules check (`getAfter`, exact +1 and +stars). The seller is notified.
+  Profiles show the average, so no list of ratings has to be read.
+- **Saved items** are ids under the user's own document (`users/{uid}/favorites`), read once per screen
+  (at most 500), so hearts need no query per card. A heart flips at once and flips back if the save fails.
+- **Preview before posting** reuses the grid card, so the seller sees exactly what buyers will see.
+- **Edit keeps photos** unless the seller changes them (no re-upload). A sold listing cannot be edited.
+- **Deferred to Phase 6 (Messaging):** "Message seller" on the detail screen.
+
 ## Known limitations
 
 - Without `google-services.json`, the app only works while the PC emulators are running. A phone also has to be on the same Wi-Fi.
@@ -290,5 +326,7 @@ Claim answers are visible to the claimant, the post's owner and admins, and only
 - No admin screens yet: notices and events are created via the seed button or the Emulator UI.
 - Landscape uses the same bottom bar as portrait (no navigation rail), so lists show less content in landscape.
 - Lost & Found: no "Message the poster" yet (Phase 6), and match suggestions only look at the 50 newest posts of the other type.
+- Marketplace: no "Message seller" yet (Phase 6), no text search inside the Market tab (Global Search comes in Phase 7),
+  a rating cannot be edited or removed, and ratings have no written list on the profile (only the average and count).
 - No push notifications. The Notices and Events lists still load the whole (small) collection so that
   search and chips can filter on the device; pagination is used for the new, larger lists.

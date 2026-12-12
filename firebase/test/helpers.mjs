@@ -91,3 +91,18 @@ export function storedLostFoundPost(ownerUid, ownerName, extra = {}) {
 export function claim(claimantUid, claimantName, extra = {}) {
   return { claimantUid, claimantName, answer: 'It has my library card inside', status: 'pending', createdAt: serverTimestamp(), ...extra };
 }
+
+/** A valid listing as the app writes it (server timestamps). */
+export function listing(sellerUid, sellerName, extra = {}) {
+  return {
+    title: 'Calculus textbook', description: 'Eighth edition, a few pencil notes, no torn pages.',
+    priceBdt: 650, negotiable: true, condition: 'good', category: 'Books', meetupSpots: ['Library', 'Cafeteria'],
+    thumbBase64: 'aGVsbG8=', photoCount: 0, sellerUid, sellerName, status: 'available', soldToUid: '',
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...extra,
+  };
+}
+
+/** The same listing as stored data (fixed timestamps), for writing with rules disabled. */
+export function storedListing(sellerUid, sellerName, extra = {}) {
+  return listing(sellerUid, sellerName, { createdAt: Timestamp.now(), updatedAt: Timestamp.now(), ...extra });
+}

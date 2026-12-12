@@ -1,5 +1,7 @@
 package com.campusconnect.app.util
 
+import com.campusconnect.app.data.model.Listing
+
 /**
  * Why a field of a post form (Lost & Found, Marketplace) is invalid.
  * Carries the limit so the message can say "at least 3 characters".
@@ -21,6 +23,7 @@ object PostValidators {
     const val PROOF_QUESTION_MIN = 5
     const val PROOF_QUESTION_MAX = 150
     const val CLAIM_ANSWER_MAX = 300
+    const val RATING_COMMENT_MAX = 300
 
     fun text(value: String, min: Int, max: Int): FieldError? {
         val trimmed = value.trim()
@@ -54,4 +57,26 @@ object PostValidators {
         date > today -> FieldError.DateInFuture
         else -> null
     }
+
+    /**
+     * A price typed by the seller: whole taka, 0..[Listing.MAX_PRICE_BDT]. Digits only
+     * (grouping commas and spaces are ignored). Returns the price, or the error.
+     */
+    fun price(text: String): Pair<Long?, FieldError?> {
+        val digits = text.filterNot { it == ',' || it.isWhitespace() }
+        if (digits.isEmpty()) return null to FieldError.Required
+        if (!digits.all { it in '0'..'9' } || digits.length > MAX_PRICE_DIGITS) return null to FieldError.InvalidPrice
+        val value = digits.toLong()
+        return if (value > Listing.MAX_PRICE_BDT) null to FieldError.InvalidPrice else value to null
+    }
+
+    /** At least one meetup spot, all from [allowed]. */
+    fun meetupSpots(values: List<String>, allowed: List<String>): FieldError? =
+        if (values.isEmpty() || values.any { it !in allowed }) FieldError.Required else null
+
+    /** Optional comment on a rating. */
+    fun ratingComment(value: String): FieldError? =
+        if (value.trim().length > RATING_COMMENT_MAX) FieldError.TooLong(RATING_COMMENT_MAX) else null
+
+    private const val MAX_PRICE_DIGITS = 9
 }

@@ -26,6 +26,12 @@ object Router {
     const val ARG_USER_ID = "uid"
     const val ARG_POST_ID = "postId"
     const val ARG_LOST_FOUND_TYPE = "lostFoundType"
+    const val ARG_LISTING_ID = "listingId"
+    const val ARG_COLLECTION = "collection"
+
+    /** Values of [ARG_COLLECTION]. */
+    const val COLLECTION_MINE = "mine"
+    const val COLLECTION_SAVED = "saved"
 
     const val CAMPUS_TAB_NOTICES = 0
     const val CAMPUS_TAB_EVENTS = 1
@@ -54,6 +60,18 @@ object Router {
     fun openLostFoundEditor(from: Fragment, postId: String?, type: String) =
         navigate(from, R.id.lostFoundEditFragment, bundleOf(ARG_POST_ID to postId, ARG_LOST_FOUND_TYPE to type), null)
 
+    /** Opens a Marketplace listing. [card] (optional) is the grid card that grows into the detail. */
+    fun openListing(from: Fragment, listingId: String, card: View? = null) =
+        navigate(from, R.id.listingDetailFragment, bundleOf(ARG_LISTING_ID to listingId), card)
+
+    /** Opens the listing form: [listingId] null = new listing; otherwise edit that listing. */
+    fun openListingEditor(from: Fragment, listingId: String?) =
+        navigate(from, R.id.listingEditFragment, bundleOf(ARG_LISTING_ID to listingId), null)
+
+    /** "My listings" ([COLLECTION_MINE]) or "Saved" ([COLLECTION_SAVED]). */
+    fun openListingCollection(from: Fragment, collection: String) =
+        navigate(from, R.id.listingCollectionFragment, bundleOf(ARG_COLLECTION to collection), null)
+
     /**
      * Opens the screen named by a stored route (see [RouteResolver]), e.g. from a notification.
      * @return false if the route is unknown or incomplete (nothing happens).
@@ -64,6 +82,7 @@ object Router {
             is Destination.Event -> openEvent(from, destination.id)
             is Destination.PublicProfile -> openPublicProfile(from, destination.uid)
             is Destination.LostFound -> openLostFound(from, destination.id)
+            is Destination.Listing -> openListing(from, destination.id)
             null -> return false
         }
         return true
