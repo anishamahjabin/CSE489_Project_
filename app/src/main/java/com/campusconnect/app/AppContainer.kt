@@ -3,6 +3,7 @@ package com.campusconnect.app
 import android.content.Context
 import android.util.Log
 import com.campusconnect.app.data.model.NotificationPrefs
+import com.campusconnect.app.data.repository.AdminRepository
 import com.campusconnect.app.data.repository.AuthRepository
 import com.campusconnect.app.data.repository.ChatRepository
 import com.campusconnect.app.data.repository.EventRepository
@@ -15,6 +16,7 @@ import com.campusconnect.app.data.repository.ReportRepository
 import com.campusconnect.app.data.repository.SampleDataRepository
 import com.campusconnect.app.data.repository.UserRepository
 import com.campusconnect.app.data.repository.device.PrefsRecentSearchRepository
+import com.campusconnect.app.data.repository.firebase.FirebaseAdminRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseAuthRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseChatRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseEventRepository
@@ -25,6 +27,7 @@ import com.campusconnect.app.data.repository.firebase.FirebaseNotificationReposi
 import com.campusconnect.app.data.repository.firebase.FirebaseReportRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseSampleDataRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseUserRepository
+import com.campusconnect.app.data.repository.local.LocalAdminRepository
 import com.campusconnect.app.data.repository.local.LocalAuthRepository
 import com.campusconnect.app.data.repository.local.LocalChatRepository
 import com.campusconnect.app.data.repository.local.LocalEventRepository
@@ -127,6 +130,11 @@ class AppContainer(context: Context, val backend: Backend) {
     val marketplaceRepository: MarketplaceRepository by lazy {
         if (isLocal) LocalMarketplaceRepository(localStore, notificationTexts)
         else FirebaseMarketplaceRepository(firestore, authRepository, userRepository, notificationTexts)
+    }
+    /** Admin dashboard reads and writes (Feature 9); the security rules allow them only for admins. */
+    val adminRepository: AdminRepository by lazy {
+        if (isLocal) LocalAdminRepository(localStore, notificationTexts)
+        else FirebaseAdminRepository(firestore, authRepository, userRepository, notificationTexts)
     }
     val imagePreparer: ImagePreparer by lazy { AndroidImagePreparer(appContext) }
 

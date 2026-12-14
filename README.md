@@ -26,9 +26,17 @@ students about a post or listing, with meetup proposals, and search everything f
 | **Messaging** | One conversation per item and person, started from a Lost & Found post ("Message") or a listing ("Message seller"). **Inbox** tab with the newest conversations first, unread counts in bold and a badge on the tab (99+). Chat: item header (tap to open the item), messages grouped by day, sending shows a clock until the server has the message, Retry when sending fails, older messages load when scrolling up. **Meetup proposals** (campus place + date and time in the future): the other person accepts or declines, and an accepted meetup can be added to the calendar. Approving a Lost & Found claim posts a system message in the claimant's chat. Chats can be reported. Works offline (messages wait and send later). |
 | **Search & Filters** | **Global search** from the Home search bar (and the search icon on the Market and Lost & Found tabs): scope chips All \| Notices \| Events \| Lost & Found \| Market, results ranked by relevance with the matched words in bold, sections of 3 with "See all" for All, 20 at a time for one scope. Lost & Found and Market scopes have the same **filter sheets** as their tabs (type, category, place; price, condition, availability) and a sort for the Market (best match, newest, price). **Recent searches** stay on the phone, with Clear. The Notices and Events lists also keep their own search box and category chips. Query, scope and filters survive rotation. |
 | **Notifications** | **Bell with an unread badge** on Home (unread items + new notices, from count queries). **Notification center**: new announcements, then my notifications (messages, claims, ratings, event changes, admin warnings, report results), unread in bold with a dot, tap to open the right screen, **swipe to dismiss**, **Mark all as read**, 20 per page. While the app is open a new notification shows as an **in-app banner** (nothing for the chat on screen); in the background it becomes a **system notification** in one of four channels (Messages, Events, Announcements, Lost & Found) that opens the right screen with a sensible Back. **Event reminders** 1 hour before every event you registered for (WorkManager). **Notification settings** (Profile) with one switch per channel and a shortcut to Android's settings. Android 13+ asks for permission once, after an explanation sheet. |
+| **Admin** | **Admin dashboard** (Profile → Admin dashboard, admins only, checked live): five counts (open reports, users, listings for sale, open lost & found, upcoming events) and the latest admin actions. **Notices**: create, edit, pin / unpin, delete. **Events**: create and edit with date and time pickers (moving the time or venue notifies the registered students), capacity never below the registrations, delete (registrations removed, students told), **attendee list** with search and **Share as CSV**. **Moderation**: report queue filtered by status and type; report detail with the reporter, the owner, a preview of the item (or the last chat lines the reporter's app copied) and **Dismiss / Remove content / Warn owner / Suspend owner**, each confirmed with a note; the owner and the reporter are notified. **Users**: search by name, student ID or email; account detail with counts and **Suspend / Restore** (never yourself or another admin); a suspended student sees a blocking screen at once. Every admin write adds an entry to the **admin activity log**, which cannot be changed. |
 | **Quality** | Loading / empty / error-with-Retry states on every data screen, no crash offline (Firestore offline cache), all text in `strings.xml`, 48dp touch targets, content descriptions on icons, rotation-safe. |
 
 ---
+
+## Documentation
+
+- [docs/CODE_GUIDE.md](docs/CODE_GUIDE.md): how each feature works in the code, with a demo order and likely questions (for presenting).
+- [docs/REGRESSION.md](docs/REGRESSION.md): the manual test checklist, feature by feature.
+- [docs/screenshots/](docs/screenshots/): screenshots of every feature, including notifications (35–36) and admin (40–44).
+- [AI_USAGE.md](AI_USAGE.md): what was built with AI help in each phase and how it was checked.
 
 ## Phone-only mode (no PC, no internet)
 
@@ -100,7 +108,7 @@ The app finds the emulator at `10.0.2.2`, which is how the Android emulator reac
 
 ### Tests
 
-- `.\gradlew.bat testDebugUnitTest`: 272 JUnit tests (validation, search engine and recent searches,
+- `.\gradlew.bat testDebugUnitTest`: 304 JUnit tests (validation, search engine and recent searches,
   notification formatting, routing and preferences, reminder timing and reconciling,
   password hashing, date formats, image size maths, ratings, routes, report ids, posting policy, match
   scoring, post and price validation, price formatting, paging, the chat timeline, and the Lost & Found,
@@ -423,12 +431,40 @@ System messages are allowed only from a post's owner, on a Lost & Found chat, af
 - **Demo without a second phone**: `npm run notify` (in `firebase/`) drops a test message notification into
   Nadia's inbox (`npm run notify -- student2` for Arif).
 
+### Phase 9 (Admin) decisions
+
+- **The admin is a separate demo account**, `admin@campus.edu` (Campus Admin). The brief suggested making
+  student1 the admin; a separate account keeps the student demos (Nadia, Arif) realistic and lets an admin
+  moderate reports about them. `student3@campus.edu` (Tanvir) is the account to suspend in demos.
+- **Who is an admin is decided by the rules**, not the app: `users/{uid}.role == "admin"` and not suspended.
+  The app only hides the entry (Profile) and leaves the admin screens as soon as the live profile says the
+  user is no longer an active admin (`requireAdmin()`, from the activity-scoped `SessionViewModel`).
+- **Every admin write is one batch with its log entry** (`adminLogs`, create-only in the rules, never updated
+  or deleted), so an action and its record cannot drift apart.
+- **Moderation is a pure plan** (`admin/ModerationPlan`): Dismiss → dismissed; Remove → resolved, delete the
+  item, warn the owner; Warn → resolved, warn; Suspend → resolved, warn and suspend. Users and chats have
+  nothing to remove. The report screen also hides Remove when the item is already gone and Suspend when the
+  owner is an admin or yourself. The reporter is always told the outcome.
+- **Admins cannot read chats** (privacy, unchanged rules). A chat report therefore carries **evidence**: the
+  reporter's app copies the last 20 text messages ("Name: text", 300 characters each) into the report.
+- **Removing content deletes its subcollections first** (photos, claims) in batches of 450 (Firestore's
+  limit is 500 writes per batch); the same for an event's registrations. A chat about a removed item keeps
+  its stored title; opening the item says "This item no longer exists".
+- **Event changes**: only a new date/time or venue notifies (typo fixes in the text do not); at most 400
+  registrants per change so one batch stays under the limit. The capacity can never go below the number
+  already registered (form check, and the repository re-checks before writing).
+- **Dashboard counts** use `count()` aggregate queries (nothing downloaded) and refresh each time the
+  dashboard comes back into view.
+- **Users screen** loads the newest 200 accounts once and searches and pages them (20 at a time) on the
+  phone; Firestore cannot search "name contains". Emails are shown only on the admin's account screen.
+- **CSV export** is written to the app's cache and shared through a `FileProvider` (read-only link, only
+  that folder). Values that start with `= + - @` get a leading `'` so spreadsheets do not run them as formulas.
+
 ## Known limitations
 
 - Without `google-services.json`, the app only works while the PC emulators are running. A phone also has to be on the same Wi-Fi.
 - Phone-only mode: data stays on that phone (not shared), there is no password reset, and the sample events are dated relative to the first start, so after about 10 days they move into the past.
 - Reset emails are not really sent by the emulator. The links appear in the emulator terminal / Emulator UI.
-- No admin screens yet: notices and events are created via the seed button or the Emulator UI.
 - Landscape uses the same bottom bar as portrait (no navigation rail), so lists show less content in landscape.
 - Lost & Found: match suggestions only look at the 50 newest posts of the other type.
 - Marketplace: a rating cannot be edited or removed, and ratings have no written list on the profile (only the average and count).
@@ -442,5 +478,8 @@ System messages are allowed only from a post's owner, on a Lost & Found chat, af
   sent by hand from the Firebase console; automatic push to a closed app needs Cloud Functions (paid).
   "New since this session" uses the phone's clock, so a phone with a wrong clock may miss or repeat a banner
   (the center is always right). Reminders are scheduled only for the next 50 upcoming events.
+- Admin: the Users screen searches only the newest 200 accounts; an event change notifies at most 400
+  registrants; the attendee list shows at most 1,000. A suspended student's session is blocked on the phone
+  at once, but posts they made earlier stay until an admin removes them.
 - The Notices and Events lists still load the whole (small) collection so that
   search and chips can filter on the device; pagination is used for the new, larger lists.

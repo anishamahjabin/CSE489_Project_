@@ -1,5 +1,6 @@
 package com.campusconnect.app.data.repository
 
+import com.campusconnect.app.data.model.ModerationAction
 import com.google.firebase.Timestamp
 
 /**
@@ -26,4 +27,24 @@ interface NotificationTexts {
 
     /** The system message posted in the chat when a claim is approved. */
     fun claimApprovedChatMessage(itemTitle: String): String
+
+    // ---------- From admins (Feature 9) ----------
+
+    /** An event I registered for moved (date/time or venue). */
+    fun eventChanged(eventTitle: String): Text
+
+    /** An event I registered for was cancelled. */
+    fun eventCancelled(eventTitle: String): Text
+
+    /** An admin removed my listing / post after a report. [note] may be empty. */
+    fun contentRemoved(itemTitle: String, note: String): Text
+
+    /** An admin warned me about something I posted or said. [note] may be empty. */
+    fun warned(subject: String, note: String): Text
+
+    /** An admin suspended my account. */
+    fun suspended(note: String): Text
+
+    /** Sent to the reporter: what the admin decided. */
+    fun reportHandled(action: ModerationAction, subject: String): Text
 }

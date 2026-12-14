@@ -198,4 +198,84 @@
         android:id="@+id/notificationSettingsFragment"
         android:name="com.campusconnect.app.ui.notifications.NotificationSettingsFragment"
         android:label="@string/title_notification_settings" />
+
+    <!-- Admin (Feature 9): reached from Profile; each screen checks the role live. -->
+    <fragment
+        android:id="@+id/adminDashboardFragment"
+        android:name="com.campusconnect.app.ui.admin.AdminDashboardFragment"
+        android:label="@string/title_admin_dashboard" />
+
+    <fragment
+        android:id="@+id/adminNoticesFragment"
+        android:name="com.campusconnect.app.ui.admin.AdminNoticesFragment"
+        android:label="@string/title_admin_notices" />
+
+    <fragment
+        android:id="@+id/adminNoticeEditFragment"
+        android:name="com.campusconnect.app.ui.admin.AdminNoticeEditFragment"
+        android:label="@string/title_admin_notice_new">
+        <argument
+            android:name="noticeId"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/adminEventsFragment"
+        android:name="com.campusconnect.app.ui.admin.AdminEventsFragment"
+        android:label="@string/title_admin_events" />
+
+    <fragment
+        android:id="@+id/adminEventEditFragment"
+        android:name="com.campusconnect.app.ui.admin.AdminEventEditFragment"
+        android:label="@string/title_admin_event_new">
+        <argument
+            android:name="eventId"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/adminAttendeesFragment"
+        android:name="com.campusconnect.app.ui.admin.AdminAttendeesFragment"
+        android:label="@string/title_admin_attendees">
+        <argument
+            android:name="eventId"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/moderationFragment"
+        android:name="com.campusconnect.app.ui.admin.ModerationFragment"
+        android:label="@string/title_moderation" />
+
+    <fragment
+        android:id="@+id/reportDetailFragment"
+        android:name="com.campusconnect.app.ui.admin.ReportDetailFragment"
+        android:label="@string/title_report_detail">
+        <argument
+            android:name="reportId"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/adminUsersFragment"
+        android:name="com.campusconnect.app.ui.admin.AdminUsersFragment"
+        android:label="@string/title_admin_users" />
+
+    <fragment
+        android:id="@+id/adminUserDetailFragment"
+        android:name="com.campusconnect.app.ui.admin.AdminUserDetailFragment"
+        android:label="@string/title_admin_user">
+        <argument
+            android:name="uid"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/adminActivityFragment"
+        android:name="com.campusconnect.app.ui.admin.AdminActivityFragment"
+        android:label="@string/title_admin_activity" />
 </navigation>

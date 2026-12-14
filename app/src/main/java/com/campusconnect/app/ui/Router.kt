@@ -34,6 +34,7 @@ object Router {
     const val ARG_CONTEXT_TYPE = "contextType"
     const val ARG_CONTEXT_ID = "contextId"
     const val ARG_SEARCH_SCOPE = "scope"
+    const val ARG_REPORT_ID = "reportId"
 
     /** Values of [ARG_COLLECTION]. */
     const val COLLECTION_MINE = "mine"
@@ -115,6 +116,37 @@ object Router {
 
     /** Notification switches (Profile, and the notification center's menu). */
     fun openNotificationSettings(from: Fragment) = navigate(from, R.id.notificationSettingsFragment, Bundle(), null)
+
+    // ---------- Admin (Feature 9); every admin screen also checks the role itself ----------
+
+    fun openAdminDashboard(from: Fragment) = navigate(from, R.id.adminDashboardFragment, Bundle(), null)
+
+    fun openAdminNotices(from: Fragment) = navigate(from, R.id.adminNoticesFragment, Bundle(), null)
+
+    /** [noticeId] null = write a new notice. */
+    fun openAdminNoticeEditor(from: Fragment, noticeId: String?) =
+        navigate(from, R.id.adminNoticeEditFragment, bundleOf(ARG_NOTICE_ID to noticeId), null)
+
+    fun openAdminEvents(from: Fragment) = navigate(from, R.id.adminEventsFragment, Bundle(), null)
+
+    /** [eventId] null = create a new event. */
+    fun openAdminEventEditor(from: Fragment, eventId: String?) =
+        navigate(from, R.id.adminEventEditFragment, bundleOf(ARG_EVENT_ID to eventId), null)
+
+    fun openAdminAttendees(from: Fragment, eventId: String) =
+        navigate(from, R.id.adminAttendeesFragment, bundleOf(ARG_EVENT_ID to eventId), null)
+
+    fun openModeration(from: Fragment) = navigate(from, R.id.moderationFragment, Bundle(), null)
+
+    fun openReport(from: Fragment, reportId: String) =
+        navigate(from, R.id.reportDetailFragment, bundleOf(ARG_REPORT_ID to reportId), null)
+
+    fun openAdminUsers(from: Fragment) = navigate(from, R.id.adminUsersFragment, Bundle(), null)
+
+    fun openAdminUser(from: Fragment, uid: String) =
+        navigate(from, R.id.adminUserDetailFragment, bundleOf(ARG_USER_ID to uid), null)
+
+    fun openAdminActivity(from: Fragment) = navigate(from, R.id.adminActivityFragment, Bundle(), null)
 
     private fun target(destination: Destination): Pair<Int, Bundle> = when (destination) {
         is Destination.Notice -> R.id.noticeDetailFragment to bundleOf(ARG_NOTICE_ID to destination.id)

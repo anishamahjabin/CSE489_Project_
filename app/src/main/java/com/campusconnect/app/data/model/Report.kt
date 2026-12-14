@@ -18,10 +18,20 @@ data class Report(
     val details: String = "",
     val reporterUid: String = "",
     val status: String = STATUS_OPEN,
-    @ServerTimestamp val createdAt: Timestamp? = null
+    @ServerTimestamp val createdAt: Timestamp? = null,
+    /** Chat reports only: the last text messages, copied by the reporter's app (admins cannot read chats). */
+    val evidence: List<String> = emptyList(),
+    /** Set by the admin who handled it: [ModerationAction.code], who, when and an optional note. */
+    val action: String = "",
+    val handledBy: String = "",
+    val handledAt: Timestamp? = null,
+    val note: String = ""
 ) {
     companion object {
         const val STATUS_OPEN = "open"
+        const val STATUS_DISMISSED = "dismissed"
+        const val STATUS_RESOLVED = "resolved"
+        const val MAX_EVIDENCE = 20
         const val MAX_DETAILS_LENGTH = 500
 
         /** Deterministic document id: one report per reporter and target. */

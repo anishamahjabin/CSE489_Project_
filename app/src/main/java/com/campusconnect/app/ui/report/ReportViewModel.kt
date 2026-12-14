@@ -10,18 +10,23 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.campusconnect.app.R
+import com.campusconnect.app.data.model.Report
 import com.campusconnect.app.data.model.ReportReason
 import com.campusconnect.app.data.model.ReportTarget
+import com.campusconnect.app.data.repository.ChatRepository
 import com.campusconnect.app.data.repository.ReportRepository
+import com.campusconnect.app.util.ChatEvidence
 import com.campusconnect.app.util.ErrorMessages
 import com.campusconnect.app.util.OneShot
 import com.campusconnect.app.util.appContainer
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** Sends one report. Lives as long as the sheet, so a rotation does not cancel the request. */
 class ReportViewModel(
     savedStateHandle: SavedStateHandle,
-    private val repository: ReportRepository
+    private val repository: ReportRepository,
+    private val chats: ChatRepository
 ) : ViewModel() {
 
     val target: ReportTarget? = ReportTarget.fromCode(savedStateHandle[ReportBottomSheet.ARG_TARGET_TYPE])
@@ -46,7 +51,8 @@ class ReportViewModel(
         _sending.value = true
         viewModelScope.launch {
             val outcome = try {
-                val created = repository.submit(target, targetId, targetOwnerUid, reason, details)
+                val evidence = if (target == ReportTarget.CHAT) chatEvidence() else emptyList()
+                val created = repository.submit(target, targetId, targetOwnerUid, reason, details, evidence)
                 Outcome.Done(if (created) R.string.report_sent else R.string.report_already)
             } catch (e: Exception) {
                 Outcome.Failed(ErrorMessages.forData(e))
@@ -56,9 +62,19 @@ class ReportViewModel(
         }
     }
 
+    /** The last text messages of the reported chat, read from what this user can already see. */
+    private suspend fun chatEvidence(): List<String> {
+        val chat = chats.chat(targetId).first().value ?: return emptyList()
+        val messages = chats.messages(targetId, Report.MAX_EVIDENCE).first()
+        return ChatEvidence.lines(messages, chat.participantNames)
+    }
+
     companion object {
         val Factory = viewModelFactory {
-            initializer { ReportViewModel(createSavedStateHandle(), appContainer().reportRepository) }
+            initializer {
+                val c = appContainer()
+                ReportViewModel(createSavedStateHandle(), c.reportRepository, c.chatRepository)
+            }
         }
     }
 }

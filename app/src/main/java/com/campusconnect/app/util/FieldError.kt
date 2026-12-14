@@ -12,6 +12,9 @@ sealed interface FieldError {
     data class TooLong(val max: Int) : FieldError
     data object DateInFuture : FieldError
     data object InvalidPrice : FieldError
+    data object TimeInPast : FieldError
+    data class CapacityRange(val max: Int) : FieldError
+    data class BelowRegistered(val registered: Int) : FieldError
 }
 
 /** Validation for post forms. Pure Kotlin; returns null when the value is valid. */

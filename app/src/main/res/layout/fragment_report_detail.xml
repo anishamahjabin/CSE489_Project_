@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One report: who, why, a preview of the target (or the chat evidence) and the actions. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ScrollView
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_margin">
+
+            <TextView
+                android:id="@+id/textStatus"
+                style="@style/Widget.CampusConnect.Tag.Primary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:text="Open" />
+
+            <TextView
+                android:id="@+id/textReason"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:textAppearance="?attr/textAppearanceTitleLarge"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="Scam · Listing" />
+
+            <TextView
+                android:id="@+id/textDetails"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="The photo looks like a different chair." />
+
+            <TextView
+                android:id="@+id/textPeople"
+                style="@style/Widget.CampusConnect.Meta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                tools:text="Reported by Nadia Rahman · 2 hours ago\nOwner: Arif Hossain" />
+
+            <TextView
+                android:id="@+id/textTargetTitle"
+                style="@style/Widget.CampusConnect.SectionTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/report_target" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardTarget"
+                style="@style/Widget.CampusConnect.Card.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:clickable="true"
+                android:focusable="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="64dp"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/space_md">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/textPreviewTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="?attr/textAppearanceTitleMedium"
+                            android:textColor="?attr/colorOnSurface"
+                            tools:text="Study chair" />
+
+                        <TextView
+                            android:id="@+id/textPreviewSubtitle"
+                            style="@style/Widget.CampusConnect.Meta"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            tools:text="Arif Hossain" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/imagePreviewChevron"
+                        android:layout_width="@dimen/icon_medium"
+                        android:layout_height="@dimen/icon_medium"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:id="@+id/textEvidenceTitle"
+                style="@style/Widget.CampusConnect.SectionTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/report_evidence"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/textEvidence"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:background="@drawable/bg_system_message"
+                android:lineSpacingExtra="4dp"
+                android:padding="@dimen/space_md"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurface"
+                android:textIsSelectable="true"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/textHandled"
+                style="@style/Widget.CampusConnect.Meta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:visibility="gone"
+                tools:text="Dismissed by Campus Admin · 1 hour ago\nNote: Not a violation" />
+
+            <LinearLayout
+                android:id="@+id/actions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Widget.CampusConnect.SectionTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/report_actions" />
+
+                <Button
+                    android:id="@+id/buttonDismiss"
+                    style="@style/Widget.CampusConnect.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:text="@string/moderation_dismiss" />
+
+                <Button
+                    android:id="@+id/buttonRemove"
+                    style="@style/Widget.CampusConnect.Button.Tonal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/moderation_remove"
+                    app:icon="@drawable/ic_delete" />
+
+                <Button
+                    android:id="@+id/buttonWarn"
+                    style="@style/Widget.CampusConnect.Button.Tonal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/moderation_warn"
+                    app:icon="@drawable/ic_flag" />
+
+                <Button
+                    android:id="@+id/buttonSuspend"
+                    style="@style/Widget.CampusConnect.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/moderation_suspend"
+                    app:icon="@drawable/ic_shield" />
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/progressWorking"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:indeterminate="true"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <include
+        android:id="@+id/stateView"
+        layout="@layout/view_state" />
+</FrameLayout>

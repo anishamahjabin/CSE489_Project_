@@ -7,7 +7,8 @@ import com.campusconnect.app.data.model.ReportTarget
 interface ReportRepository {
 
     /**
-     * Reports [targetId] (owned by [targetOwnerUid]) for [reason], with optional [details].
+     * Reports [targetId] (owned by [targetOwnerUid]) for [reason], with optional [details] and, for a
+     * chat, the last messages as [evidence] (see util/ChatEvidence).
      * @return true if the report was created; false if the signed-in user had already
      *         reported this target (each user can report a target once).
      */
@@ -16,6 +17,7 @@ interface ReportRepository {
         targetId: String,
         targetOwnerUid: String,
         reason: ReportReason,
-        details: String
+        details: String,
+        evidence: List<String> = emptyList()
     ): Boolean
 }

@@ -13,6 +13,7 @@ import com.campusconnect.app.R
 import com.campusconnect.app.data.model.User
 import com.campusconnect.app.databinding.FragmentProfileBinding
 import com.campusconnect.app.ui.Router
+import com.campusconnect.app.ui.SessionViewModel
 import com.campusconnect.app.ui.auth.AuthActivity
 import com.campusconnect.app.ui.auth.toMessage
 import com.campusconnect.app.ui.common.hide
@@ -56,6 +57,7 @@ class ProfileFragment : Fragment() {
         binding.buttonMyListings.setOnClickListener { Router.openListingCollection(this, Router.COLLECTION_MINE) }
         binding.buttonSavedListings.setOnClickListener { Router.openListingCollection(this, Router.COLLECTION_SAVED) }
         binding.buttonNotificationSettings.setOnClickListener { Router.openNotificationSettings(this) }
+        binding.buttonAdmin.setOnClickListener { Router.openAdminDashboard(this) }
         binding.buttonLogout.setOnClickListener {
             viewModel.logout()
             // Clear the back stack so "Back" cannot return to signed-in screens.
@@ -102,6 +104,7 @@ class ProfileFragment : Fragment() {
         binding.textHeaderDepartment.text = user.department
         val admin = user.role == Constants.ROLE_ADMIN
         binding.textRole.setText(if (admin) R.string.role_admin else R.string.role_student)
+        binding.buttonAdmin.isVisible = SessionViewModel.isAdmin(user)
         binding.inputStudentId.setText(user.studentId)
         binding.inputEmail.setText(user.email)
         // Demo helper: only in debug builds AND only for admins.

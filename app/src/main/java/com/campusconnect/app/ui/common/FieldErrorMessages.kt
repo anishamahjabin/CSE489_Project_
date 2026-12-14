@@ -12,4 +12,7 @@ fun FieldError?.toMessage(context: Context): String? = when (this) {
     is FieldError.TooLong -> context.resources.getQuantityString(R.plurals.error_too_long, max, max)
     FieldError.DateInFuture -> context.getString(R.string.error_date_future)
     FieldError.InvalidPrice -> context.getString(R.string.error_invalid_price)
+    FieldError.TimeInPast -> context.getString(R.string.error_event_in_past)
+    is FieldError.CapacityRange -> context.getString(R.string.error_capacity_range, max)
+    is FieldError.BelowRegistered -> context.resources.getQuantityString(R.plurals.error_capacity_below_registered, registered, registered)
 }

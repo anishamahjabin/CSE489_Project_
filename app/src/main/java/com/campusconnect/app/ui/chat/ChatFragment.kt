@@ -20,14 +20,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.campusconnect.app.R
-import com.campusconnect.app.notifications.ChatPresence
-import com.campusconnect.app.util.appContainer
 import com.campusconnect.app.data.model.Chat
 import com.campusconnect.app.data.model.ChatMessage
 import com.campusconnect.app.data.model.Meetup
 import com.campusconnect.app.data.model.OutgoingMessage
 import com.campusconnect.app.data.model.ReportTarget
 import com.campusconnect.app.databinding.FragmentChatBinding
+import com.campusconnect.app.notifications.ChatPresence
 import com.campusconnect.app.ui.Router
 import com.campusconnect.app.ui.common.ImageLoader
 import com.campusconnect.app.ui.common.hide
@@ -37,6 +36,7 @@ import com.campusconnect.app.ui.common.showSnackbar
 import com.campusconnect.app.ui.report.ReportBottomSheet
 import com.campusconnect.app.util.ChatRow
 import com.campusconnect.app.util.UiState
+import com.campusconnect.app.util.appContainer
 
 /**
  * One conversation: the item it is about (tap to open), a safety tip, the messages (live) and

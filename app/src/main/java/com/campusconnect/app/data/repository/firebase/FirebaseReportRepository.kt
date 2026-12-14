@@ -6,6 +6,7 @@ import com.campusconnect.app.data.model.ReportTarget
 import com.campusconnect.app.data.repository.AuthRepository
 import com.campusconnect.app.data.repository.ReportRepository
 import com.campusconnect.app.util.Constants
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 
@@ -24,19 +25,25 @@ class FirebaseReportRepository(
         targetId: String,
         targetOwnerUid: String,
         reason: ReportReason,
-        details: String
+        details: String,
+        evidence: List<String>
     ): Boolean {
         val reporterUid = authRepository.currentUserId ?: throw IllegalStateException("Not signed in")
         val ref = firestore.collection(Constants.COLLECTION_REPORTS)
             .document(Report.idFor(reporterUid, target, targetId))
-        val report = Report(
-            targetType = target.code,
-            targetId = targetId,
-            targetOwnerUid = targetOwnerUid,
-            reason = reason.code,
-            details = details.trim().take(Report.MAX_DETAILS_LENGTH),
-            reporterUid = reporterUid
-        )
+        // A map, not the Report class: the rules accept exactly these fields on create
+        // (the admin-only fields such as handledBy are added later by an admin).
+        val report = buildMap<String, Any> {
+            put("targetType", target.code)
+            put("targetId", targetId)
+            put("targetOwnerUid", targetOwnerUid)
+            put("reason", reason.code)
+            put("details", details.trim().take(Report.MAX_DETAILS_LENGTH))
+            put("reporterUid", reporterUid)
+            put("status", Report.STATUS_OPEN)
+            put("createdAt", FieldValue.serverTimestamp())
+            if (evidence.isNotEmpty()) put("evidence", evidence.take(Report.MAX_EVIDENCE))
+        }
         return firestore.runTransaction { tx ->
             if (tx.get(ref).exists()) {
                 false

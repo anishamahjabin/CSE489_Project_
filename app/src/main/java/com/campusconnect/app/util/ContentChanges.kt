@@ -8,7 +8,7 @@ import java.util.concurrent.atomic.AtomicIntegerArray
  * so going back to a long list does not throw away the pages already loaded.
  */
 object ContentChanges {
-    enum class Topic { LOST_FOUND, LISTINGS, FAVORITES }
+    enum class Topic { LOST_FOUND, LISTINGS, FAVORITES, NOTICES, EVENTS, REPORTS, USERS }
 
     private val versions = AtomicIntegerArray(Topic.entries.size)
 

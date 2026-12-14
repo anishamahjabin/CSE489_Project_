@@ -114,6 +114,21 @@ Mark each line ✅ or ❌ in the commit message or AI_USAGE notes when something
 - [ ] Log out: the status bar notifications disappear and no banner appears for the old account
 - [ ] Rotation on the center and the settings keeps the list and the switches
 
+## Feature 9: Admin (log in as admin@campus.edu / campus123 after `npm run seed`)
+- [ ] Students (Nadia) have no "Admin dashboard" button on Profile; the admin has it
+- [ ] Dashboard: five counts (3 open reports after the seed) and Recent activity; See all opens the activity log
+- [ ] Moderation: Open is selected; the status and type chips filter; "Clear filters" on an empty filtered list
+- [ ] Chat report: the evidence lines are shown; buttons Dismiss / Warn / Suspend (no Remove)
+- [ ] Warn owner with a note: status becomes Resolved, "Owner warned by Campus Admin" and the note; the dashboard shows 2 open reports
+- [ ] Listing report → Remove content: the listing disappears from the Market; the seller gets "Your post was removed"; the reporter gets "Your report was reviewed"
+- [ ] Users: search "tanv" finds Tanvir; his account shows counts; your own account and other admins show "cannot be suspended" instead of the button
+- [ ] Suspend Tanvir with a reason, log in as student3: the "Account suspended" screen with Log out; Restore him again as admin
+- [ ] Events: edit the workshop's venue and Save: "Event saved. 1 registered student was notified."; Arif gets "Event updated"
+- [ ] Event editor: capacity below the registered count shows an error; a new event in the past shows "Choose a start time in the future"
+- [ ] Attendees (event editor toolbar): search, "x of y seats taken", Share as CSV opens the share sheet with attendees-….csv
+- [ ] Notices: New notice (title, category, text, pin) appears on Home and in Notices; edit and Delete (with confirmation) work
+- [ ] Rotation on every admin screen keeps the form and the list; no crash
+
 ## Cross-cutting
 - [ ] Airplane mode: lists show the cached data or an error with Retry; no crash
 - [ ] Rotate on every screen: no crash, input kept
