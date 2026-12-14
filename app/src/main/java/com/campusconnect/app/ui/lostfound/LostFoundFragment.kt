@@ -12,6 +12,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.campusconnect.app.R
 import com.campusconnect.app.data.model.LostFoundPost
+import com.campusconnect.app.data.model.LostFoundSearchFilter
+import com.campusconnect.app.data.model.SearchScope
 import com.campusconnect.app.databinding.FragmentLostFoundBinding
 import com.campusconnect.app.ui.Router
 import com.campusconnect.app.ui.common.LoadMoreFooterAdapter
@@ -22,9 +24,9 @@ import com.campusconnect.app.ui.common.showEmpty
 import com.campusconnect.app.ui.common.showError
 import com.campusconnect.app.ui.common.showLoading
 import com.campusconnect.app.ui.common.showSnackbar
+import com.campusconnect.app.ui.search.addSearchAction
 import com.campusconnect.app.util.Constants
 import com.campusconnect.app.util.UiState
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /** The Lost & Found tab: Lost | Found, filters, image-first cards and a "Post" button. */
 class LostFoundFragment : Fragment() {
@@ -39,6 +41,7 @@ class LostFoundFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        addSearchAction(SearchScope.LOST_FOUND)
         val adapter = LostFoundAdapter { post, card -> Router.openLostFound(this, post.id, card) }
         val footer = LoadMoreFooterAdapter { viewModel.loadMore() }
         binding.recycler.layoutManager = LinearLayoutManager(requireContext())
@@ -54,6 +57,11 @@ class LostFoundFragment : Fragment() {
         binding.fabPost.setOnClickListener { Router.openLostFoundEditor(this, postId = null, type = viewModel.type) }
 
         setUpFilters()
+        // The shared filter sheet (place and category); the type stays on the Lost | Found switch.
+        LostFoundFilterSheet.listen(this) { filter ->
+            viewModel.setFilters(filter.category, filter.locationName)
+            setUpFilters()
+        }
 
         viewModel.state.observe(viewLifecycleOwner) { state ->
             binding.recycler.isVisible = state is UiState.Success
@@ -96,7 +104,11 @@ class LostFoundFragment : Fragment() {
         updateLocationChip()
         binding.chipLocation.setOnClickListener {
             updateLocationChip() // a Chip toggles itself on click; keep it showing the real filter
-            chooseLocation()
+            LostFoundFilterSheet.show(
+                this,
+                LostFoundSearchFilter(viewModel.type, viewModel.category, viewModel.location),
+                showType = false
+            )
         }
     }
 
@@ -104,20 +116,6 @@ class LostFoundFragment : Fragment() {
         val location = viewModel.location
         binding.chipLocation.text = location ?: getString(R.string.lf_any_location)
         binding.chipLocation.isChecked = location != null
-    }
-
-    private fun chooseLocation() {
-        val options = listOf(getString(R.string.lf_any_location)) + Constants.CAMPUS_LOCATIONS
-        val current = viewModel.location?.let { Constants.CAMPUS_LOCATIONS.indexOf(it) + 1 } ?: 0
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.lf_filter_location)
-            .setSingleChoiceItems(options.toTypedArray(), current) { dialog, which ->
-                viewModel.setLocation(if (which == 0) null else Constants.CAMPUS_LOCATIONS[which - 1])
-                updateLocationChip()
-                dialog.dismiss()
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
     }
 
     override fun onResume() {

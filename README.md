@@ -4,7 +4,7 @@ An Android app for university students: sign in with a student account, read the
 notice board, browse upcoming events and register for them, search and filter both lists, and
 report lost or found items, with match suggestions and owner-approved claims, buy and sell
 second-hand items in a campus marketplace with saved items and seller ratings, and message other
-students about a post or listing, with meetup proposals.
+students about a post or listing, with meetup proposals, and search everything from one search screen.
 
 - **Language / UI:** Kotlin, XML layouts + ViewBinding, Material 3 (light and dark)
 - **Backend:** Firebase Authentication (email/password) + Cloud Firestore, Spark (free) plan features only.
@@ -24,7 +24,7 @@ students about a post or listing, with meetup proposals.
 | **Lost & Found** | Lost \| Found lists, newest first, 20 per page, with category chips and a location filter. Post with type, title, description, category, campus location, date and up to 3 photos (compressed on the phone); found posts need a **proof question**. Detail: photo carousel, poster's card, status badge, and the **top 3 matches** of the opposite type (category, place, date and shared words). "This is mine" sends the answer to the proof question; the finder **approves or rejects**. Approving marks the item returned, turns down the other claims and notifies everyone involved. Owners can edit, mark returned and delete; others can **message the poster** or report the post. |
 | **Marketplace** | Grid of listings (2 columns, 3 on wide screens), 20 per page, with category chips, a filter sheet (price range, condition, "show reserved and sold") and sort (newest, price low→high, high→low); all filtering and sorting run on the server. Sell with title, description, price in ৳, negotiable, condition, category, meetup spots and up to 3 photos, with a **preview** before posting. Detail: photos, price, tags, safety tip, meetup spots, seller card and **Message seller**. Hearts save items ("Saved items" on the profile, with Undo). The seller reserves, marks sold (choosing the buyer) or deletes; the buyer then **rates the seller once** (1–5 stars + comment), and the rating shows on the seller's public profile. Home shows the latest listings; profiles show "Selling now". |
 | **Messaging** | One conversation per item and person, started from a Lost & Found post ("Message") or a listing ("Message seller"). **Inbox** tab with the newest conversations first, unread counts in bold and a badge on the tab (99+). Chat: item header (tap to open the item), messages grouped by day, sending shows a clock until the server has the message, Retry when sending fails, older messages load when scrolling up. **Meetup proposals** (campus place + date and time in the future): the other person accepts or declines, and an accepted meetup can be added to the calendar. Approving a Lost & Found claim posts a system message in the claimant's chat. Chats can be reported. Works offline (messages wait and send later). |
-| **Search & Filters** | Search box + category chips on both lists (notices: title/body; events: title/venue). The search and chip survive rotation. |
+| **Search & Filters** | **Global search** from the Home search bar (and the search icon on the Market and Lost & Found tabs): scope chips All \| Notices \| Events \| Lost & Found \| Market, results ranked by relevance with the matched words in bold, sections of 3 with "See all" for All, 20 at a time for one scope. Lost & Found and Market scopes have the same **filter sheets** as their tabs (type, category, place; price, condition, availability) and a sort for the Market (best match, newest, price). **Recent searches** stay on the phone, with Clear. The Notices and Events lists also keep their own search box and category chips. Query, scope and filters survive rotation. |
 | **Quality** | Loading / empty / error-with-Retry states on every data screen, no crash offline (Firestore offline cache), all text in `strings.xml`, 48dp touch targets, content descriptions on icons, rotation-safe. |
 
 ---
@@ -99,10 +99,10 @@ The app finds the emulator at `10.0.2.2`, which is how the Android emulator reac
 
 ### Tests
 
-- `.\gradlew.bat testDebugUnitTest`: 210 JUnit tests (validation, search, password hashing, date
-  formats, image size maths, ratings, routes, report ids, posting policy, match scoring, post and price
-  validation, price formatting, paging, the chat timeline, and the Lost & Found, Marketplace, Inbox and
-  Chat ViewModels with fake repositories and MockK).
+- `.\gradlew.bat testDebugUnitTest`: 242 JUnit tests (validation, search engine and recent searches,
+  password hashing, date formats, image size maths, ratings, routes, report ids, posting policy, match
+  scoring, post and price validation, price formatting, paging, the chat timeline, and the Lost & Found,
+  Marketplace, Inbox, Chat and Search ViewModels with fake repositories and MockK).
 - Firestore rules: `cd firebase`, `npm install` once, then `npm run test:rules`. It starts its own
   Firestore emulator on port 8180 (so it can run next to the app's emulators) and runs 85 cases
   with `@firebase/rules-unit-testing`.
@@ -142,10 +142,11 @@ app/src/main/java/com/campusconnect/app/
 ├── CampusConnectApp.kt, AppContainer.kt, FirebaseSetup.kt
 ├── data/model/        User, PublicProfile, Notice, CampusEvent, Registration, Report, AppNotification,
 │                      LostFoundPost (+ Claim, draft, filter), Listing (+ draft, filter, sort, Rating),
-│                      Chat (+ ChatMessage, ChatStart, Meetup), Live, Page, Routes
+│                      Chat (+ ChatMessage, ChatStart, Meetup), Live, Search (scope, results), Page, Routes
 ├── data/repository/   repository interfaces + SampleContent
 │   ├── firebase/      Firebase Auth / Firestore implementations
-│   └── local/         phone-only implementations (LocalStore = JSON file on the device)
+│   ├── local/         phone-only implementations (LocalStore = JSON file on the device)
+│   └── device/        recent searches (SharedPreferences, both backends)
 ├── ui/auth/           Login, Register, ForgotPassword (+ ViewModels)
 ├── ui/home/           Home dashboard (greeting, quick actions, carousels)
 ├── ui/campus/         Campus screen: Notices | Events pages (ViewPager2)
@@ -156,13 +157,15 @@ app/src/main/java/com/campusconnect/app/
 ├── ui/market/         Market grid (filter sheet, sort), listing detail (sold flow, rating sheet),
 │                      sell/edit form with preview, My listings / Saved items, Favorites (hearts)
 ├── ui/chat/           Inbox (unread badge), Chat (bubbles, day headers, paging up), meetup sheet
+├── ui/search/         global search (scope chips, filter sheets, recent searches, ranked sections)
 ├── ui/profile/        profile, edit, logout; public profile (what other students see)
 ├── ui/report/         Report bottom sheet (reason chips + details)
 ├── ui/RouteResolver.kt  stored routes ("notice" + {id}) → screens; used by notifications
 ├── ui/common/         shared loading/empty/error view, filter bar, transitions, snackbar, user card,
 │                      image loading, paging (PagedListLoader + footer), photo pager/editor, verify-email banner
 ├── util/image/        ImageMath (size budget, pure) + ImageCodec (Photo Picker images → Base64 JPEG)
-└── util/              UiState, Validators, PostValidators, MatchScorer, ContentChanges, SearchFilter,
+└── util/              UiState, Validators, PostValidators, MatchScorer, SearchEngine, RecentSearches,
+                       ContentChanges, SearchFilter,
                        ChatTimeline, PasswordHasher, ErrorMessages, Ratings, PostingPolicy, Constants…
 firebase/              Node tooling: rules tests (test/) and the emulator seed script (seed/)
 ```
@@ -360,6 +363,29 @@ System messages are allowed only from a post's owner, on a Lost & Found chat, af
   `-P` options are now inputs of the Kotlin compile tasks.
 - **The keyboard pushes the chat input up**: when the bottom bar is hidden, the activity pads for the keyboard.
 
+### Phase 7 (Global search) decisions
+
+- **Firestore has no full-text search, so the phone ranks a bounded window.** For each kind of content
+  Search reads at most the **200** most recent documents (newest notices, next upcoming events, newest
+  Lost & Found posts, newest listings), with every filter Firestore can apply on the server (type,
+  category, place, condition, price range, availability, sort). `util/SearchEngine` (pure Kotlin,
+  unit-tested) then keeps the items that contain every query word and ranks them. Older documents are not
+  searched. **In production** the app would use a search service such as **Algolia** or **Typesense**
+  (kept in sync with Firestore), which also gives typo tolerance and searches every document.
+- **Ranking:** a whole word in the title scores 10, the start of a title word 6, inside a title word 3
+  (only for 3+ letters), and 4 / 3 / 1 for the body (description, place, category, venue…). The whole
+  query in the title as written adds 8. Equal scores keep the window's order (newest or soonest first).
+  Every query word must match (AND), so adding words narrows the results.
+- **Windows are read once per screen** and kept while it is open, so typing only re-ranks; the search
+  waits for a 300 ms pause in typing. Retry reads them again.
+- **A chosen Market sort wins over relevance** (price low→high keeps that order); "Best match" is the default.
+- **Lost & Found with "Any" type and filters** reads both types with the existing indexes and merges them,
+  instead of adding new composite indexes.
+- **The filter sheets are shared:** `MarketFilterSheet` (Market tab and Search) and `LostFoundFilterSheet`
+  (Lost & Found tab, where it replaced the place dialog, and Search, where it also has Lost / Found / Any).
+- **Recent searches** (8, newest first, case-insensitive duplicates removed) are stored on the phone only,
+  separately for each account, and are saved when the user presses Search or opens a result.
+
 ## Known limitations
 
 - Without `google-services.json`, the app only works while the PC emulators are running. A phone also has to be on the same Wi-Fi.
@@ -368,10 +394,12 @@ System messages are allowed only from a post's owner, on a Lost & Found chat, af
 - No admin screens yet: notices and events are created via the seed button or the Emulator UI.
 - Landscape uses the same bottom bar as portrait (no navigation rail), so lists show less content in landscape.
 - Lost & Found: match suggestions only look at the 50 newest posts of the other type.
-- Marketplace: no text search inside the Market tab (Global Search comes in Phase 7),
-  a rating cannot be edited or removed, and ratings have no written list on the profile (only the average and count).
+- Marketplace: a rating cannot be edited or removed, and ratings have no written list on the profile (only the average and count).
 - Messaging: no blocking, typing indicators, read ticks or message deletion; only text and meetups (no photos).
   A chat started offline shows its messages from the phone's cache until it reaches the server. If the claim
   approval's chat message cannot be sent (for example offline for a long time), only the notification remains.
+- Search: only the 200 newest documents of each kind (and only upcoming events) are searched, matching is
+  by words and word starts (no typo tolerance or synonyms), and opening Search with "All" reads up to
+  800 documents including thumbnails. See the Phase 7 decisions for what production would use.
 - No push notifications. The Notices and Events lists still load the whole (small) collection so that
   search and chips can filter on the device; pagination is used for the new, larger lists.

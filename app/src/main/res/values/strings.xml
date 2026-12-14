@@ -499,4 +499,38 @@
     <string name="error_no_calendar">No calendar app found on this device.</string>
     <string name="notif_meetup_accepted_body">Accepted your meetup at %1$s.</string>
     <string name="notif_meetup_declined_body">Declined your meetup at %1$s.</string>
+
+    <!-- Global search (Phase 7) -->
+    <string name="title_search">Search</string>
+    <string name="search_hint">Search notices, events, items…</string>
+    <string name="search_scope_all">All</string>
+    <string name="search_scope_notices">Notices</string>
+    <string name="search_scope_events">Events</string>
+    <string name="search_scope_lost_found">Lost &amp; Found</string>
+    <string name="search_scope_market">Market</string>
+    <!-- Section header: "Events · 4" -->
+    <string name="search_section">%1$s · %2$d</string>
+    <string name="search_details">%1$s · %2$s</string>
+    <string name="search_details_three">%1$s · %2$s · %3$s</string>
+    <string name="search_recent">Recent searches</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_search_everything">Search everything</string>
+    <string name="search_start_title">Search CampusConnect</string>
+    <string name="search_start_message">Find notices, upcoming events, lost and found items and listings by any word in them.</string>
+    <string name="search_empty_title">No results</string>
+    <string name="search_empty_message">Check the spelling or try fewer or shorter words.</string>
+    <string name="search_empty_message_scope">Check the spelling, try fewer words, or search everything.</string>
+    <string name="sort_best_match">Best match</string>
+    <string name="lf_filter_type">Lost or found</string>
+    <string name="search_kind_notice">Notice</string>
+    <string name="search_kind_event">Event</string>
+    <string name="search_kind_lost_found">Lost and found post</string>
+    <string name="search_kind_listing">Listing</string>
+    <string name="cd_search_result">%1$s: %2$s, %3$s</string>
+    <plurals name="cd_search_see_all">
+        <item quantity="one">See %1$d result in %2$s</item>
+        <item quantity="other">See all %1$d results in %2$s</item>
+    </plurals>
+    <string name="cd_recent_search">Search again for %1$s</string>
+    <string name="cd_clear_recent_searches">Clear recent searches</string>
 </resources>

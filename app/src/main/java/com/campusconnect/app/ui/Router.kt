@@ -8,6 +8,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.FragmentNavigatorExtras
 import androidx.navigation.fragment.findNavController
 import com.campusconnect.app.R
+import com.campusconnect.app.data.model.SearchScope
 import com.campusconnect.app.ui.common.prepareListExit
 import com.campusconnect.app.util.animationsEnabled
 
@@ -16,7 +17,7 @@ import com.campusconnect.app.util.animationsEnabled
  * navigation bundles by hand (and argument names cannot drift apart).
  *
  * Detail screens live at the root of main_nav_graph and are opened by destination id,
- * so any tab (Home, Campus, later Search and Inbox) can open them.
+ * so any tab (Home, Campus, Search, Inbox) can open them.
  */
 object Router {
 
@@ -31,6 +32,7 @@ object Router {
     const val ARG_CHAT_ID = "chatId"
     const val ARG_CONTEXT_TYPE = "contextType"
     const val ARG_CONTEXT_ID = "contextId"
+    const val ARG_SEARCH_SCOPE = "scope"
 
     /** Values of [ARG_COLLECTION]. */
     const val COLLECTION_MINE = "mine"
@@ -50,6 +52,10 @@ object Router {
     /** Opens the Campus screen (Notices | Events tabs) on the given tab. */
     fun openCampus(from: Fragment, tab: Int) =
         navigate(from, R.id.campusFragment, bundleOf(ARG_CAMPUS_TAB to tab), null)
+
+    /** Opens global search, on [scope] (Home: everything; the Market and Lost & Found tabs: their own content). */
+    fun openSearch(from: Fragment, scope: SearchScope = SearchScope.ALL) =
+        navigate(from, R.id.searchFragment, bundleOf(ARG_SEARCH_SCOPE to scope.name), null)
 
     /** Opens what other students see about a user: name, department, verified badge, rating. */
     fun openPublicProfile(from: Fragment, uid: String) =

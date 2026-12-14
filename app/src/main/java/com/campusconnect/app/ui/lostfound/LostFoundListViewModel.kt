@@ -63,9 +63,13 @@ class LostFoundListViewModel(
         loader.reload(reset = true)
     }
 
-    fun setLocation(value: String?) {
-        if (value == location) return
-        savedState[KEY_LOCATION] = value
+    fun setLocation(value: String?) = setFilters(category, value)
+
+    /** Category and place at once (from the filter sheet): one reload. */
+    fun setFilters(category: String?, location: String?) {
+        if (category == this.category && location == this.location) return
+        savedState[KEY_CATEGORY] = category
+        savedState[KEY_LOCATION] = location
         loader.reload(reset = true)
     }
 

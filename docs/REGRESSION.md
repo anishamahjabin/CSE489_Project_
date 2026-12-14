@@ -87,6 +87,18 @@ Mark each line ✅ or ❌ in the commit message or AI_USAGE notes when something
 - [ ] Scrolling up in a long chat loads older messages; rotation keeps the typed text and the place in the list
 - [ ] Empty Inbox (a new account): "No messages yet" with "Browse the market"
 
+## Feature 7: Global search (Home search bar)
+- [ ] Home search bar opens Search with the keyboard up; empty box shows "Search CampusConnect" or the recent searches
+- [ ] Type "lamp": after a short pause, sections (Notices, Events, Lost & Found, Market) with the matched word in bold; "See all" switches the scope chip
+- [ ] Scope chips: each scope shows only its kind; more than 20 results load 20 more on scrolling
+- [ ] Lost & Found scope: Filters sheet with Lost / Found / Any, category and place; "Filters (n)"; results follow it
+- [ ] Market scope: Filters sheet (same as the Market tab) and Sort (Best match, Newest, Price); price order is kept
+- [ ] No results: "No results" with Search everything (one scope) or Clear filters (filters set)
+- [ ] Press Search on the keyboard, or open a result: the query appears under Recent searches; tapping it searches again; Clear empties the list
+- [ ] The search icon on the Market and Lost & Found tabs opens Search on that scope
+- [ ] Lost & Found tab: the place chip opens the shared filter sheet (category and place)
+- [ ] Rotation keeps the query, scope, filters and results; airplane mode shows cached results or an error with Retry
+
 ## Cross-cutting
 - [ ] Airplane mode: lists show the cached data or an error with Retry; no crash
 - [ ] Rotate on every screen: no crash, input kept

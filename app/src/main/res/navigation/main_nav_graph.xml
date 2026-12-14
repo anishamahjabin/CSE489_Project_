@@ -155,6 +155,17 @@
             app:argType="string" />
     </fragment>
 
+    <!-- Global search; scope = a SearchScope name (ALL from Home, MARKET / LOST_FOUND from those tabs). -->
+    <fragment
+        android:id="@+id/searchFragment"
+        android:name="com.campusconnect.app.ui.search.SearchFragment"
+        android:label="@string/title_search">
+        <argument
+            android:name="scope"
+            android:defaultValue="ALL"
+            app:argType="string" />
+    </fragment>
+
     <!-- A conversation: chatId (Inbox, notifications), or the item it is about ("Message seller"). -->
     <fragment
         android:id="@+id/chatFragment"

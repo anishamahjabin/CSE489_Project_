@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.campusconnect.app.R
 import com.campusconnect.app.data.model.ListingSort
+import com.campusconnect.app.data.model.SearchScope
 import com.campusconnect.app.databinding.FragmentMarketBinding
 import com.campusconnect.app.ui.Router
 import com.campusconnect.app.ui.common.LoadMoreFooterAdapter
@@ -22,6 +23,7 @@ import com.campusconnect.app.ui.common.showEmpty
 import com.campusconnect.app.ui.common.showError
 import com.campusconnect.app.ui.common.showLoading
 import com.campusconnect.app.ui.common.showSnackbar
+import com.campusconnect.app.ui.search.addSearchAction
 import com.campusconnect.app.util.Constants
 import com.campusconnect.app.util.UiState
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -39,6 +41,7 @@ class MarketFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        addSearchAction(SearchScope.MARKET)
         val adapter = ListingAdapter(onFavorite = { viewModel.toggleFavorite(it) }) { listing, card ->
             Router.openListing(this, listing.id, card)
         }

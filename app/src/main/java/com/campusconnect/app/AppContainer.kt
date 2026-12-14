@@ -9,9 +9,11 @@ import com.campusconnect.app.data.repository.LostFoundRepository
 import com.campusconnect.app.data.repository.MarketplaceRepository
 import com.campusconnect.app.data.repository.NoticeRepository
 import com.campusconnect.app.data.repository.NotificationRepository
+import com.campusconnect.app.data.repository.RecentSearchRepository
 import com.campusconnect.app.data.repository.ReportRepository
 import com.campusconnect.app.data.repository.SampleDataRepository
 import com.campusconnect.app.data.repository.UserRepository
+import com.campusconnect.app.data.repository.device.PrefsRecentSearchRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseAuthRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseChatRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseEventRepository
@@ -122,6 +124,9 @@ class AppContainer(context: Context, val backend: Backend) {
         if (isLocal) LocalChatRepository(localStore, notificationTexts, imagePreparer)
         else FirebaseChatRepository(firestore, authRepository, notificationTexts, imagePreparer)
     }
+
+    /** Recent searches stay on the phone in both backends. */
+    val recentSearchRepository: RecentSearchRepository by lazy { PrefsRecentSearchRepository(appContext, authRepository) }
 
     val postingPolicy: PostingPolicy by lazy {
         PostingPolicy(authRepository, Constants.REQUIRE_VERIFIED_EMAIL_TO_POST)

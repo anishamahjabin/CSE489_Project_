@@ -64,8 +64,7 @@ class HomeFragment : Fragment() {
         binding.textDate.text = DateFormats.longDate(LocalDate.now())
         showGreeting(null)
         binding.buttonAvatar.setOnClickListener { Router.openTab(this, R.id.profile_graph) }
-        // Phase 7 replaces this with the global search screen.
-        binding.searchBar.setOnClickListener { Router.openCampus(this, Router.CAMPUS_TAB_NOTICES) }
+        binding.searchBar.setOnClickListener { Router.openSearch(this) }
 
         binding.quickPost.bind(R.drawable.ic_add, R.string.quick_post_item) {
             Router.openListingEditor(this, listingId = null)

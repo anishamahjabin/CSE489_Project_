@@ -11,6 +11,10 @@ class LocalNoticeRepository(private val store: LocalStore) : NoticeRepository {
         data.entries(LocalStore.NOTICES).map { (id, n) -> n.toNotice(id) }
     }.sortedByDescending { it.createdAt }.pinnedFirst()
 
+    override suspend fun getLatestNotices(limit: Long): List<Notice> = store.read { data ->
+        data.entries(LocalStore.NOTICES).map { (id, n) -> n.toNotice(id) }
+    }.sortedByDescending { it.createdAt }.take(limit.toInt())
+
     override suspend fun getPinnedNotices(limit: Long): List<Notice> =
         getNotices().filter { it.pinned }.take(limit.toInt())
 

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A section of search results ("Events · 4") with "See all" when only the top results show;
+     also used for the "Recent searches" title with "Clear". -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/touch_target"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/screen_margin"
+    android:paddingTop="@dimen/space_sm"
+    android:paddingEnd="@dimen/space_xs">
+
+    <TextView
+        android:id="@+id/textTitle"
+        style="@style/Widget.CampusConnect.SectionTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        tools:text="Events · 4" />
+
+    <Button
+        android:id="@+id/buttonAction"
+        style="@style/Widget.CampusConnect.Button.Text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:text="See all" />
+</LinearLayout>
