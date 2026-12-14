@@ -145,12 +145,14 @@ object AdminLabels {
     }
 
     /**
-     * "5 minutes ago", in the device's language and time zone. A server time a little ahead
+     * "Just now" / "5 minutes ago", in the device's language and time zone. A server time a little ahead
      * of the phone's clock counts as "now" (never "in 0 minutes").
      */
-    fun ago(timestamp: Timestamp?): String = timestamp?.let {
+    fun ago(context: Context, timestamp: Timestamp?): String = timestamp?.let {
         val now = System.currentTimeMillis()
-        DateUtils.getRelativeTimeSpanString(minOf(it.toDate().time, now), now, DateUtils.MINUTE_IN_MILLIS).toString()
+        val time = minOf(it.toDate().time, now)
+        if (now - time < DateUtils.MINUTE_IN_MILLIS) context.getString(R.string.time_just_now)
+        else DateUtils.getRelativeTimeSpanString(time, now, DateUtils.MINUTE_IN_MILLIS).toString()
     }.orEmpty()
 
     /** An admin log entry as a list row (dashboard and Activity screen). */
@@ -158,7 +160,7 @@ object AdminLabels {
         key = log.id,
         title = context.getString(logAction(log.action)),
         subtitle = log.note.ifBlank { null },
-        meta = listOf(log.adminName, ago(log.createdAt)).filter { it.isNotBlank() }.joinToString(" · "),
+        meta = listOf(log.adminName, ago(context, log.createdAt)).filter { it.isNotBlank() }.joinToString(" · "),
         clickable = false,
         item = log
     )

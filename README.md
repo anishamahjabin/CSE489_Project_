@@ -47,10 +47,19 @@ Build the app so that it saves everything on the phone itself:
 ```
 
 Install `app/build/outputs/apk/debug/app-debug.apk` on any Android phone (8.0+), with no
-server, PC or internet needed.
+server, PC or internet needed. To hand the APK out, copy it to `dist/` (for example
+`dist/CampusConnect-phone.apk`). That folder is git-ignored, so APKs never go into the repository.
+
+This is the build to put on a real phone. The normal build looks for the emulators on the PC
+(`10.0.2.2`, which only the Android emulator can reach), so on a phone its login says
+"Can't reach the CampusConnect server on the PC".
 - Sign up with any email + password, or use a demo account created on first start (password **campus123**):
-  **student1@campus.edu** (Nadia Rahman), **student2@campus.edu** (Arif Hossain), **admin@campus.edu** (admin).
-  Log out and in again to switch between two people on one phone.
+  **student1@campus.edu** (Nadia Rahman), **student2@campus.edu** (Arif Hossain),
+  **student3@campus.edu** (Tanvir Ahmed, the one to suspend in the admin demo), **admin@campus.edu** (admin).
+  Log out and in again to switch between people on one phone.
+- The admin finds three open reports in Moderation: a listing (scam), a chat with evidence lines (offensive)
+  and Tanvir's account (spam). Phones that already had an older version of the app get Tanvir and these
+  reports on the next start; nothing they made is touched.
 - Log in checks the email and password against the account saved on the phone. The password
   is never stored. Only a salted PBKDF2-SHA256 hash is kept (`util/PasswordHasher.kt`).
 - The sample notices and events are added on first start. Event registration is atomic (one lock + all-or-nothing save).

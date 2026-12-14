@@ -52,7 +52,7 @@ class ModerationFragment : AdminListFragment<Report>() {
         key = item.id,
         title = getString(R.string.moderation_row_title, getString(AdminLabels.reason(item.reason)), getString(AdminLabels.target(item.targetType))),
         subtitle = item.details.ifBlank { getString(R.string.moderation_no_details) },
-        meta = AdminLabels.ago(item.createdAt),
+        meta = AdminLabels.ago(requireContext(), item.createdAt),
         tag = getString(AdminLabels.status(item.status)),
         item = item
     )

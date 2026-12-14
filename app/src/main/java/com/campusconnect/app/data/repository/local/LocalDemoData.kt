@@ -6,6 +6,9 @@ import com.campusconnect.app.data.model.Claim
 import com.campusconnect.app.data.model.Listing
 import com.campusconnect.app.data.model.LostFoundPost
 import com.campusconnect.app.data.model.Meetup
+import com.campusconnect.app.data.model.Report
+import com.campusconnect.app.data.model.ReportReason
+import com.campusconnect.app.data.model.ReportTarget
 import com.campusconnect.app.data.model.User
 import com.campusconnect.app.util.Constants
 import com.google.firebase.Timestamp
@@ -293,4 +296,35 @@ internal object LocalDemoData {
     private const val HOUR_MILLIS = 3_600_000L
     private const val MINUTE_MILLIS = 60_000L
     private const val MEETUP_HOUR = 15
+
+    /**
+     * Three open reports for the admin's Moderation demo, the same as the PC seed: a listing
+     * (Arif's chair), a conversation with its evidence lines (the lamp chat) and a user (Tanvir).
+     * @return report id to its LocalReportRepository JSON.
+     */
+    fun reports(nowMillis: Long): List<Pair<String, JSONObject>> {
+        fun report(reporter: String, target: ReportTarget, targetId: String, owner: String, reason: ReportReason,
+                   details: String, hoursAgo: Long, evidence: List<String> = emptyList()) =
+            Report.idFor(reporter, target, targetId) to JSONObject()
+                .put("targetType", target.code).put("targetId", targetId).put("targetOwnerUid", owner)
+                .put("reason", reason.code).put("details", details).put("reporterUid", reporter)
+                .put("status", Report.STATUS_OPEN).put("createdAt", nowMillis - hoursAgo * HOUR_MS)
+                .put("evidence", JSONArray(evidence))
+        val lampChat = Chat.idFor(Chat.CONTEXT_LISTING, "demo-listing-lamp", STUDENT_1)
+        return listOf(
+            report(STUDENT_1, ReportTarget.LISTING, "demo-listing-chair", STUDENT_2, ReportReason.SCAM,
+                "The photo looks like a different chair from a shop website.", hoursAgo = 3),
+            report(STUDENT_2, ReportTarget.CHAT, lampChat, STUDENT_1, ReportReason.OFFENSIVE,
+                "Rude replies about the price.", hoursAgo = 6,
+                evidence = listOf(
+                    "Nadia Rahman: Hi! Does the lamp come with its charging cable?",
+                    "Arif Hossain: Yes, the cable is included and it works perfectly.",
+                    "Arif Hossain: Accepted. See you at the Main Gate!"
+                )),
+            report(STUDENT_1, ReportTarget.USER, STUDENT_3, STUDENT_3, ReportReason.SPAM,
+                "Sends the same advert to everyone.", hoursAgo = 26)
+        )
+    }
+
+    private const val HOUR_MS = 60L * 60 * 1000
 }

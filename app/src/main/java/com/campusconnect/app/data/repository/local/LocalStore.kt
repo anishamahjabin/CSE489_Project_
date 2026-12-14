@@ -150,6 +150,18 @@ class LocalStore(context: Context) {
                 }
             }
         }
+        if (version < 6) {
+            // v6: Tanvir (student3, the account to suspend in demos) on phones set up before he existed,
+            // and three open reports for the admin's Moderation screen.
+            val users = data.section(USERS)
+            LocalDemoData.accounts().filter { !users.has(it.uid) }.forEach { user ->
+                users.put(user.uid, user.toJson(PasswordHasher.hash(DEMO_PASSWORD), verified = true))
+            }
+            val reports = data.section(REPORTS)
+            LocalDemoData.reports(System.currentTimeMillis()).filter { !reports.has(it.first) }.forEach { (id, report) ->
+                reports.put(id, report)
+            }
+        }
         data.put(SEED_VERSION, CURRENT_SEED_VERSION)
         return true
     }
@@ -172,7 +184,7 @@ class LocalStore(context: Context) {
         const val PASSWORD_HASH = "passwordHash"
 
         private const val SEED_VERSION = "seedVersion"
-        private const val CURRENT_SEED_VERSION = 5
+        private const val CURRENT_SEED_VERSION = 6
 
         // Password of every demo account (documented in the README). The accounts exist only on this phone.
         private const val DEMO_PASSWORD = "campus123"

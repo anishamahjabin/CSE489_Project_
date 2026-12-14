@@ -81,6 +81,7 @@
 
     <!-- Auth / data errors -->
     <string name="error_network">No internet connection. Check your connection and try again.</string>
+    <string name="error_emulator_unreachable">Can\'t reach the CampusConnect server on the PC. Start the Firebase emulators and use the same Wi-Fi, or install the phone-only version (see README).</string>
     <string name="error_too_many_attempts">Too many attempts. Please wait a few minutes and try again.</string>
     <string name="error_email_in_use">An account with this email already exists. Try logging in.</string>
     <string name="error_weak_password">That password is too weak. Choose a stronger one.</string>
@@ -732,6 +733,7 @@
     <string name="admin_log_suspend_user">Suspended an account</string>
     <string name="admin_log_unsuspend_user">Restored an account</string>
     <string name="admin_log_other">Admin action</string>
+    <string name="time_just_now">Just now</string>
 
     <!-- Notifications sent by admin actions (Feature 9) -->
     <string name="notif_event_changed_title">Event updated</string>

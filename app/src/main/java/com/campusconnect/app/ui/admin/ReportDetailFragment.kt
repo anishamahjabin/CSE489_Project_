@@ -92,7 +92,7 @@ class ReportDetailFragment : Fragment() {
         )
         binding.textDetails.text = report.details.ifBlank { getString(R.string.moderation_no_details) }
         binding.textPeople.text = listOfNotNull(
-            getString(R.string.report_reported_by, detail.reporterName ?: getString(R.string.report_unknown_user), AdminLabels.ago(report.createdAt)),
+            getString(R.string.report_reported_by, detail.reporterName ?: getString(R.string.report_unknown_user), AdminLabels.ago(requireContext(), report.createdAt)),
             detail.owner?.let { getString(R.string.report_owner, it.name) }
         ).joinToString("\n")
 
@@ -122,7 +122,7 @@ class ReportDetailFragment : Fragment() {
                     R.string.report_handled_by,
                     action?.let { getString(ReportDetailViewModel.doneMessage(it)) } ?: getString(AdminLabels.status(report.status)),
                     detail.handlerName ?: getString(R.string.report_unknown_user),
-                    AdminLabels.ago(report.handledAt)
+                    AdminLabels.ago(requireContext(), report.handledAt)
                 ),
                 report.note.takeIf { it.isNotBlank() }?.let { getString(R.string.report_note, it) }
             ).joinToString("\n")

@@ -136,3 +136,6 @@ Mark each line ✅ or ❌ in the commit message or AI_USAGE notes when something
 - [ ] Settings → Accessibility → Remove animations: no shimmer, no card-to-detail animation, everything still works
 - [ ] Font size at 200% (Settings → Display → Font size): text wraps, nothing is cut off
 - [ ] Phone-only build (`-Pbackend=local`): login with the demo account, notices, events, register work offline; the demo chats are in the Inbox
+- [ ] Phone-only build as admin (airplane mode): the dashboard shows 3 open reports and 4 users; Remove content on the chair listing; suspend Tanvir, then student3 sees the "Account suspended" screen
+- [ ] Emulator build on a real phone with the PC emulators off: login shows "Can't reach the CampusConnect server on the PC…" (not a plain "no internet")
+- [ ] TalkBack on the "Account suspended" screen: swiping only reaches the overlay (title, text, Log out), never the screens underneath

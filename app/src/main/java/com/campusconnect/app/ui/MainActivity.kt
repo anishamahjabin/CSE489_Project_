@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -130,7 +131,11 @@ class MainActivity : AppCompatActivity() {
             startFresh(AuthActivity::class.java)
         }
         sessionViewModel.user.observe(this) { user ->
-            binding.suspendedView.root.isVisible = user?.suspended == true
+            val suspended = user?.suspended == true
+            binding.suspendedView.root.isVisible = suspended
+            // TalkBack must not reach the screens underneath the overlay either.
+            binding.mainContent.importantForAccessibility =
+                if (suspended) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         }
 
         // In-app banners for new notifications while this screen is visible.
