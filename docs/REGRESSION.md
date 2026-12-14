@@ -15,7 +15,7 @@ Mark each line ✅ or ❌ in the commit message or AI_USAGE notes when something
 - [ ] Switching tabs keeps each tab's place (e.g. open Campus from Home, switch to Profile, back to Home: still on Campus)
 - [ ] Home: greeting with first name, today's date, search bar, 3 quick actions, pinned notices and upcoming events with "See all"
 - [ ] "See all" / "Browse events" open Campus on the right tab (Notices | Events, swipeable)
-- [ ] Tabs not built yet (Market, Inbox) show a "Coming in the next update" message
+- [ ] The Inbox tab shows a badge with the number of unread messages (99+ above 99)
 
 ## Feature 1: Authentication & Profile
 - [ ] Cold start shows the splash screen (brand icon), then Login (signed out) or Home (signed in)
@@ -71,10 +71,26 @@ Mark each line ✅ or ❌ in the commit message or AI_USAGE notes when something
 - [ ] Profile → My listings shows every status; Home shows "Latest listings"; a public profile shows "Selling now"
 - [ ] Rotation on the grid, filter sheet, form (text, chips, photos) and detail keeps everything
 
+## Feature 6: Messaging (Inbox tab)
+- [ ] Inbox as Nadia: the seeded conversations, newest first, item thumbnail and title, "You: …" for my last message, unread in bold with a count; badge on the tab
+- [ ] Opening a chat clears its unread count and the tab badge goes down
+- [ ] Chat: the item header opens the post or listing; messages grouped by day; mine on the right, theirs on the left; the keyboard pushes the input up
+- [ ] Send a text: it shows at once with a clock, then without; the input clears; Send is disabled while empty
+- [ ] Airplane mode: a sent message keeps its clock and is sent when back online; no crash
+- [ ] Meetup: pick a place, a date and a time (12/24 h as on the phone); a past time is refused; the card shows "Waiting for …"
+- [ ] As the other person: Accept / Decline on the card; an accepted card shows "Add to calendar", which opens the calendar app with the place filled in
+- [ ] Lost & Found: "Message" on someone else's open post starts a chat; the first message appears at once; opening "Message" again returns to the same chat
+- [ ] Marketplace: "Message seller" on someone else's listing (not sold) starts a chat; the seller does not see the button on their own listing
+- [ ] Approving a claim posts "Claim approved for …" in the claimant's chat about that post
+- [ ] Mark as sold: the buyer list shows the people who chatted about the listing
+- [ ] Chat menu → Report opens the report sheet; a second report says "already reported"
+- [ ] Scrolling up in a long chat loads older messages; rotation keeps the typed text and the place in the list
+- [ ] Empty Inbox (a new account): "No messages yet" with "Browse the market"
+
 ## Cross-cutting
 - [ ] Airplane mode: lists show the cached data or an error with Retry; no crash
 - [ ] Rotate on every screen: no crash, input kept
 - [ ] Dark mode: every screen readable
 - [ ] Settings → Accessibility → Remove animations: no shimmer, no card-to-detail animation, everything still works
 - [ ] Font size at 200% (Settings → Display → Font size): text wraps, nothing is cut off
-- [ ] Phone-only build (`-Pbackend=local`): login with the demo account, notices, events, register work offline
+- [ ] Phone-only build (`-Pbackend=local`): login with the demo account, notices, events, register work offline; the demo chats are in the Inbox

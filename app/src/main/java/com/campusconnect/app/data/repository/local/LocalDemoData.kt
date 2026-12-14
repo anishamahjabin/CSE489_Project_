@@ -1,8 +1,11 @@
 package com.campusconnect.app.data.repository.local
 
+import com.campusconnect.app.data.model.Chat
+import com.campusconnect.app.data.model.ChatMessage
 import com.campusconnect.app.data.model.Claim
 import com.campusconnect.app.data.model.Listing
 import com.campusconnect.app.data.model.LostFoundPost
+import com.campusconnect.app.data.model.Meetup
 import com.campusconnect.app.data.model.User
 import com.campusconnect.app.util.Constants
 import com.google.firebase.Timestamp
@@ -202,5 +205,86 @@ internal object LocalDemoData {
             .put("createdAt", created).put("updatedAt", created)
     }
 
+    /** A demo conversation: [requesterUid] asked about the item; [messages] oldest first. */
+    class DemoChat(
+        val contextType: String, val contextId: String, val requesterUid: String,
+        val unread: Map<String, Long>, val messages: List<DemoMessage>
+    )
+
+    /** A text, or (with [meetupLocation]) an accepted meetup tomorrow at 15:00. */
+    class DemoMessage(val fromUid: String, val minutesAgo: Long, val text: String = "", val meetupLocation: String? = null)
+
+    /**
+     * Three conversations between Nadia and Arif: the sold notes, the lamp (an ACCEPTED meetup;
+     * one unread for Nadia) and the keys Nadia found and Arif claimed (one unread for Nadia).
+     * Same content as CHATS in firebase/seed/data.mjs.
+     */
+    fun chats(): List<DemoChat> = listOf(
+        DemoChat(
+            Chat.CONTEXT_LISTING, "demo-listing-notes", STUDENT_1, mapOf(STUDENT_1 to 0L, STUDENT_2 to 0L),
+            listOf(
+                DemoMessage(STUDENT_1, 74 * 60, "Hi Arif! Are the organic chemistry notes still available?"),
+                DemoMessage(STUDENT_2, 73 * 60 + 30, "Yes, they are. They include all the solved past papers."),
+                DemoMessage(STUDENT_1, 73 * 60, "Great, I will take them. Can we meet at the Library tomorrow?"),
+                DemoMessage(STUDENT_2, 72 * 60 + 30, "Sure, see you there.")
+            )
+        ),
+        DemoChat(
+            Chat.CONTEXT_LISTING, "demo-listing-lamp", STUDENT_1, mapOf(STUDENT_1 to 1L, STUDENT_2 to 0L),
+            listOf(
+                DemoMessage(STUDENT_1, 5 * 60, "Hi! Does the lamp come with its charging cable?"),
+                DemoMessage(STUDENT_2, 4 * 60 + 30, "Yes, the cable is included and it works perfectly."),
+                DemoMessage(STUDENT_1, 4 * 60, meetupLocation = "Main Gate"),
+                DemoMessage(STUDENT_2, 3 * 60 + 30, "Accepted. See you at the Main Gate!")
+            )
+        ),
+        DemoChat(
+            Chat.CONTEXT_LOST_FOUND, "demo-lf-keys-found", STUDENT_2, mapOf(STUDENT_1 to 1L, STUDENT_2 to 0L),
+            listOf(DemoMessage(STUDENT_2, 60, "Hi Nadia, I think these are my keys. The keychain is a small red heart."))
+        )
+    )
+
+    /** [chat] as LocalChatRepository JSON: its id, the conversation, and its messages by id. */
+    fun toJson(chat: DemoChat, names: Map<String, String>, nowMillis: Long): Triple<String, JSONObject, JSONObject> {
+        val listing = listings().firstOrNull { it.id == chat.contextId }
+        val post = lostFoundPosts().firstOrNull { it.id == chat.contextId }
+        val title = listing?.title ?: post?.title.orEmpty()
+        val ownerUid = listing?.sellerUid ?: post?.ownerUid.orEmpty()
+        val thumb = if (listing != null) DemoImages.chatThumb(listing.top, listing.bottom, square = true)
+        else post?.let { DemoImages.chatThumb(it.top, it.bottom, square = false) }.orEmpty()
+        val zone = ZoneId.systemDefault()
+        val meetupStart = LocalDate.now(zone).plusDays(1).atTime(MEETUP_HOUR, 0).atZone(zone).toInstant().toEpochMilli()
+
+        val messages = JSONObject()
+        chat.messages.forEachIndexed { index, m ->
+            val json = JSONObject().put("senderUid", m.fromUid).put("createdAt", nowMillis - m.minutesAgo * MINUTE_MILLIS)
+            if (m.meetupLocation != null) {
+                json.put("type", ChatMessage.TYPE_MEETUP).put("text", "").put("meetup", JSONObject()
+                    .put("location", m.meetupLocation).put("startTime", meetupStart).put("status", Meetup.STATUS_ACCEPTED))
+            } else {
+                json.put("type", ChatMessage.TYPE_TEXT).put("text", m.text)
+            }
+            messages.put("demo-m${index + 1}", json)
+        }
+        val last = chat.messages.last()
+        val conversation = JSONObject()
+            .put("contextType", chat.contextType).put("contextId", chat.contextId)
+            .put("contextTitle", title).put("contextThumb", thumb)
+            .put("participantIds", JSONArray(listOf(chat.requesterUid, ownerUid)))
+            .put("participantNames", JSONObject()
+                .put(chat.requesterUid, names[chat.requesterUid].orEmpty())
+                .put(ownerUid, names[ownerUid].orEmpty()))
+            .put("lastMessage", last.meetupLocation ?: last.text)
+            .put("lastMessageAt", nowMillis - last.minutesAgo * MINUTE_MILLIS)
+            .put("lastSenderUid", last.fromUid)
+            .put("lastMessageId", "demo-m${chat.messages.size}")
+            .put("unread", JSONObject(chat.unread))
+            .put("viewing", JSONObject())
+            .put("createdAt", nowMillis - chat.messages.first().minutesAgo * MINUTE_MILLIS)
+        return Triple(Chat.idFor(chat.contextType, chat.contextId, chat.requesterUid), conversation, messages)
+    }
+
     private const val HOUR_MILLIS = 3_600_000L
+    private const val MINUTE_MILLIS = 60_000L
+    private const val MEETUP_HOUR = 15
 }

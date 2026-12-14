@@ -94,6 +94,22 @@ object ImageCodec {
             }
         }
 
+    /**
+     * A smaller copy of a Base64 thumbnail for chats ([ImageLimits.CHAT_THUMB_MAX_PX]).
+     * Returns "" when there is no picture or it cannot be read (the chat then shows an icon).
+     */
+    suspend fun chatThumb(base64: String): String = withContext(Dispatchers.Default) {
+        val bitmap = decodeBase64(base64) ?: return@withContext ""
+        try {
+            encodeJpeg(bitmap, ImageLimits.CHAT_THUMB_MAX_PX, ImageLimits.THUMB_QUALITY,
+                ImageLimits.CHAT_THUMB_MAX_BASE64_CHARS).base64
+        } catch (_: ImageTooLargeException) {
+            ""
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
     /** Decodes Base64 JPEG text into a bitmap, or null if it is empty or broken. */
     fun decodeBase64(base64: String): Bitmap? {
         if (base64.isEmpty()) return null

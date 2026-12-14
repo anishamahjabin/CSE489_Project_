@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A message from the other person: bubble on the start side, time below. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="start"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/space_xs"
+    android:paddingEnd="48dp"
+    tools:ignore="RtlSymmetry">
+
+    <TextView
+        android:id="@+id/textBody"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_bubble_theirs"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp"
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        android:textColor="?attr/colorOnSurface"
+        android:textIsSelectable="true"
+        tools:text="Yes, it is. When can you meet?" />
+
+    <TextView
+        android:id="@+id/textTime"
+        style="@style/Widget.CampusConnect.Meta"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        tools:text="3:31 PM" />
+</LinearLayout>

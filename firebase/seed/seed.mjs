@@ -4,14 +4,14 @@
 //   2. In this folder: npm install (once), then: npm run seed
 //
 // Safe to run again: accounts are reused and the demo documents are reset in place. Content
-// the app created is kept, except claims on the demo posts and ratings of the demo accounts
-// (they would not match the reset data). Refuses to run against anything but a "demo-"
+// the app created is kept, except claims on the demo posts, ratings of the demo accounts and
+// messages in the demo conversations (they would not match the reset data). Refuses to run against anything but a "demo-"
 // emulator project, so it can never touch a live Firebase project.
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
   collection, doc, getDoc, getDocs, serverTimestamp, setDoc, setLogLevel, Timestamp, writeBatch,
 } from 'firebase/firestore';
-import { ACCOUNTS, DEMO_PASSWORD, LISTINGS, LOST_FOUND_POSTS } from './data.mjs';
+import { ACCOUNTS, CHATS, DEMO_PASSWORD, LISTINGS, LOST_FOUND_POSTS } from './data.mjs';
 import { demoPhotoBase64 } from './demoImage.mjs';
 
 const PROJECT_ID = process.env.SEED_PROJECT_ID ?? 'demo-campusconnect';
@@ -144,6 +144,57 @@ async function seedListings(db, uids) {
   }
 }
 
+/** Tomorrow at [hour]:00 in this computer's time zone. */
+function tomorrowAt(hour) {
+  const date = new Date();
+  date.setDate(date.getDate() + 1);
+  date.setHours(hour, 0, 0, 0);
+  return Timestamp.fromDate(date);
+}
+
+/** The demo conversations and their messages. Resets them (messages sent while testing go). */
+async function seedChats(db, uids) {
+  const names = Object.fromEntries(ACCOUNTS.map((a) => [a.key, a.name]));
+  const items = Object.fromEntries([
+    ...LISTINGS.map((l) => [l.id, { title: l.title, owner: l.seller, top: l.top, bottom: l.bottom, w: 96, h: 96 }]),
+    ...LOST_FOUND_POSTS.map((p) => [p.id, { title: p.title, owner: p.owner, top: p.top, bottom: p.bottom, w: 96, h: 72 }]),
+  ]);
+  const now = Date.now();
+  for (const chat of CHATS) {
+    const item = items[chat.contextId];
+    const requester = uids[chat.requester];
+    const owner = uids[item.owner];
+    const chatId = `${chat.contextType}_${chat.contextId}_${requester}`;
+    const ref = doc(db, 'chats', chatId);
+    const batch = writeBatch(db);
+    (await getDocs(collection(ref, 'messages'))).forEach((message) => batch.delete(message.ref));
+    let last;
+    chat.messages.forEach((m, index) => {
+      const id = `demo-m${index + 1}`;
+      const createdAt = Timestamp.fromMillis(now - m.hoursAgo * HOUR);
+      const data = m.meetup
+        ? {
+          senderUid: uids[m.from], type: 'meetup', text: '', createdAt,
+          meetup: { location: m.meetup.location, startTime: tomorrowAt(m.meetup.tomorrowAtHour), status: m.meetup.status },
+        }
+        : { senderUid: uids[m.from], type: 'text', text: m.text, createdAt };
+      batch.set(doc(ref, 'messages', id), data);
+      last = { id, from: uids[m.from], text: m.text ?? `Meetup proposed: ${m.meetup?.location}`, createdAt };
+    });
+    batch.set(ref, {
+      contextType: chat.contextType, contextId: chat.contextId, contextTitle: item.title,
+      contextThumb: demoPhotoBase64(item.top, item.bottom, item.w, item.h),
+      participantIds: [requester, owner],
+      participantNames: { [requester]: names[chat.requester], [owner]: names[item.owner] },
+      lastMessage: last.text, lastMessageAt: last.createdAt, lastSenderUid: last.from, lastMessageId: last.id,
+      unread: Object.fromEntries(Object.entries(chat.unread).map(([key, count]) => [uids[key], count])),
+      viewing: {}, createdAt: Timestamp.fromMillis(now - chat.messages[0].hoursAgo * HOUR),
+    });
+    await batch.commit();
+    console.log(`  ${chat.messages.length} message(s)  ${names[chat.requester]} -> ${names[item.owner]}: ${item.title}`);
+  }
+}
+
 async function main() {
   try {
     await fetch(AUTH_URL);
@@ -165,6 +216,8 @@ async function main() {
       await seedLostFound(db, uids);
       console.log('Marketplace listings');
       await seedListings(db, uids);
+      console.log('Conversations');
+      await seedChats(db, uids);
     });
     console.log('Done. Data is saved to emulator-data when the emulators are stopped with Ctrl+C.');
   } finally {

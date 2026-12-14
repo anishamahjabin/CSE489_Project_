@@ -31,6 +31,17 @@ internal object DemoImages {
         }
     }
 
+    /** The small picture a demo conversation shows of its item (as a new chat would store it). */
+    fun chatThumb(top: Int, bottom: Int, square: Boolean): String {
+        val size = ImageLimits.CHAT_THUMB_MAX_PX
+        val picture = draw(top, bottom, size, if (square) size else size * 3 / 4)
+        return try {
+            ImageCodec.encodeJpeg(picture, size, ImageLimits.THUMB_QUALITY, ImageLimits.CHAT_THUMB_MAX_BASE64_CHARS).base64
+        } finally {
+            picture.recycle()
+        }
+    }
+
     private fun draw(top: Int, bottom: Int, width: Int, height: Int): Bitmap {
         val bitmap = createBitmap(width, height)
         val canvas = Canvas(bitmap)

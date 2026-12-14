@@ -3,6 +3,7 @@ package com.campusconnect.app
 import android.content.Context
 import android.util.Log
 import com.campusconnect.app.data.repository.AuthRepository
+import com.campusconnect.app.data.repository.ChatRepository
 import com.campusconnect.app.data.repository.EventRepository
 import com.campusconnect.app.data.repository.LostFoundRepository
 import com.campusconnect.app.data.repository.MarketplaceRepository
@@ -12,6 +13,7 @@ import com.campusconnect.app.data.repository.ReportRepository
 import com.campusconnect.app.data.repository.SampleDataRepository
 import com.campusconnect.app.data.repository.UserRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseAuthRepository
+import com.campusconnect.app.data.repository.firebase.FirebaseChatRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseEventRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseLostFoundRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseMarketplaceRepository
@@ -21,6 +23,7 @@ import com.campusconnect.app.data.repository.firebase.FirebaseReportRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseSampleDataRepository
 import com.campusconnect.app.data.repository.firebase.FirebaseUserRepository
 import com.campusconnect.app.data.repository.local.LocalAuthRepository
+import com.campusconnect.app.data.repository.local.LocalChatRepository
 import com.campusconnect.app.data.repository.local.LocalEventRepository
 import com.campusconnect.app.data.repository.local.LocalLostFoundRepository
 import com.campusconnect.app.data.repository.local.LocalMarketplaceRepository
@@ -114,6 +117,11 @@ class AppContainer(context: Context, val backend: Backend) {
         else FirebaseMarketplaceRepository(firestore, authRepository, userRepository, notificationTexts)
     }
     val imagePreparer: ImagePreparer by lazy { AndroidImagePreparer(appContext) }
+
+    val chatRepository: ChatRepository by lazy {
+        if (isLocal) LocalChatRepository(localStore, notificationTexts, imagePreparer)
+        else FirebaseChatRepository(firestore, authRepository, notificationTexts, imagePreparer)
+    }
 
     val postingPolicy: PostingPolicy by lazy {
         PostingPolicy(authRepository, Constants.REQUIRE_VERIFIED_EMAIL_TO_POST)

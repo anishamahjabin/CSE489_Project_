@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A meetup proposal: place, time and status. The receiver can Accept or Decline while it is
+     pending; once accepted both can add it to their calendar. Aligned like a message (in code). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingVertical="@dimen/space_xs">
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card"
+        style="@style/Widget.CampusConnect.Card.Outlined"
+        android:layout_width="280dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/space_md">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/textTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:drawablePadding="@dimen/space_sm"
+                    android:gravity="center_vertical"
+                    android:text="@string/meetup_card_title"
+                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                    android:textColor="?attr/colorOnSurface"
+                    app:drawableStartCompat="@drawable/ic_meetup"
+                    app:drawableTint="?attr/colorPrimary" />
+
+                <TextView
+                    android:id="@+id/textStatus"
+                    style="@style/Widget.CampusConnect.Tag"
+                    tools:text="Pending" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/textPlace"
+                style="@style/Widget.CampusConnect.InfoRow"
+                app:drawableStartCompat="@drawable/ic_place_small"
+                tools:text="Library" />
+
+            <TextView
+                android:id="@+id/textWhen"
+                style="@style/Widget.CampusConnect.InfoRow"
+                android:layout_marginTop="@dimen/space_xs"
+                app:drawableStartCompat="@drawable/ic_schedule_small"
+                tools:text="Mon, 14 Dec 2026 • 3:00 PM" />
+
+            <TextView
+                android:id="@+id/textHint"
+                style="@style/Widget.CampusConnect.Meta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                tools:text="Waiting for Arif to answer." />
+
+            <LinearLayout
+                android:id="@+id/answerButtons"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:gravity="end"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/buttonDecline"
+                    style="@style/Widget.CampusConnect.Button.Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/meetup_decline" />
+
+                <Button
+                    android:id="@+id/buttonAccept"
+                    style="@style/Widget.CampusConnect.Button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_sm"
+                    android:text="@string/meetup_accept" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/buttonCalendar"
+                style="@style/Widget.CampusConnect.Button.Tonal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:text="@string/meetup_add_to_calendar"
+                app:icon="@drawable/ic_event" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+</FrameLayout>

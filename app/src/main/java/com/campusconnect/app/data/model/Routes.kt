@@ -11,6 +11,7 @@ object Routes {
     const val PROFILE = "profile"
     const val LOST_FOUND = "lostFound"
     const val LISTING = "listing"
+    const val CHAT = "chat"
 
     /** The id of the thing to open (notice id, event id, user id, ...). */
     const val ARG_ID = "id"

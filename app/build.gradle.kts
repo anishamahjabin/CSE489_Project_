@@ -10,6 +10,15 @@ if (file("google-services.json").exists()) {
     logger.warn("app/google-services.json not found: Firebase will not be configured in this build.")
 }
 
+// The -P build options become BuildConfig constants, which Kotlin copies into the classes that
+// use them. Recompile all Kotlin when one changes (e.g. switching to -Pbackend=local), so an
+// incremental build cannot keep the old value.
+val buildConfigOptions = listOf("backend", "emulatorHost", "requireVerifiedEmail")
+    .associateWith { (project.findProperty(it) as String?).orEmpty() }
+tasks.matching { it.name.startsWith("compile") && it.name.endsWith("Kotlin") }.configureEach {
+    inputs.property("campusconnect.buildConfigOptions", buildConfigOptions)
+}
+
 android {
     namespace = "com.campusconnect.app"
     compileSdk = 37

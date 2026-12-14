@@ -28,39 +28,7 @@
                 android:defaultValue="0"
                 app:argType="integer" />
         </fragment>
-    
-    <fragment
-        android:id="@+id/listingDetailFragment"
-        android:name="com.campusconnect.app.ui.market.ListingDetailFragment"
-        android:label="@string/title_listing_detail">
-        <argument
-            android:name="listingId"
-            app:argType="string" />
-    </fragment>
-
-    <!-- Create (listingId = null) or edit a listing. -->
-    <fragment
-        android:id="@+id/listingEditFragment"
-        android:name="com.campusconnect.app.ui.market.ListingEditFragment"
-        android:label="@string/title_listing_new">
-        <argument
-            android:name="listingId"
-            android:defaultValue="@null"
-            app:argType="string"
-            app:nullable="true" />
-    </fragment>
-
-    <!-- "My listings" (collection = mine) or "Saved" (collection = saved), from Profile. -->
-    <fragment
-        android:id="@+id/listingCollectionFragment"
-        android:name="com.campusconnect.app.ui.market.ListingCollectionFragment"
-        android:label="@string/title_my_listings">
-        <argument
-            android:name="collection"
-            android:defaultValue="mine"
-            app:argType="string" />
-    </fragment>
-</navigation>
+    </navigation>
 
     <navigation
         android:id="@+id/market_graph"
@@ -70,39 +38,7 @@
             android:id="@+id/marketFragment"
             android:name="com.campusconnect.app.ui.market.MarketFragment"
             android:label="@string/title_market" />
-    
-    <fragment
-        android:id="@+id/listingDetailFragment"
-        android:name="com.campusconnect.app.ui.market.ListingDetailFragment"
-        android:label="@string/title_listing_detail">
-        <argument
-            android:name="listingId"
-            app:argType="string" />
-    </fragment>
-
-    <!-- Create (listingId = null) or edit a listing. -->
-    <fragment
-        android:id="@+id/listingEditFragment"
-        android:name="com.campusconnect.app.ui.market.ListingEditFragment"
-        android:label="@string/title_listing_new">
-        <argument
-            android:name="listingId"
-            android:defaultValue="@null"
-            app:argType="string"
-            app:nullable="true" />
-    </fragment>
-
-    <!-- "My listings" (collection = mine) or "Saved" (collection = saved), from Profile. -->
-    <fragment
-        android:id="@+id/listingCollectionFragment"
-        android:name="com.campusconnect.app.ui.market.ListingCollectionFragment"
-        android:label="@string/title_my_listings">
-        <argument
-            android:name="collection"
-            android:defaultValue="mine"
-            app:argType="string" />
-    </fragment>
-</navigation>
+    </navigation>
 
     <navigation
         android:id="@+id/lost_found_graph"
@@ -112,39 +48,7 @@
             android:id="@+id/lostFoundFragment"
             android:name="com.campusconnect.app.ui.lostfound.LostFoundFragment"
             android:label="@string/title_lost_found" />
-    
-    <fragment
-        android:id="@+id/listingDetailFragment"
-        android:name="com.campusconnect.app.ui.market.ListingDetailFragment"
-        android:label="@string/title_listing_detail">
-        <argument
-            android:name="listingId"
-            app:argType="string" />
-    </fragment>
-
-    <!-- Create (listingId = null) or edit a listing. -->
-    <fragment
-        android:id="@+id/listingEditFragment"
-        android:name="com.campusconnect.app.ui.market.ListingEditFragment"
-        android:label="@string/title_listing_new">
-        <argument
-            android:name="listingId"
-            android:defaultValue="@null"
-            app:argType="string"
-            app:nullable="true" />
-    </fragment>
-
-    <!-- "My listings" (collection = mine) or "Saved" (collection = saved), from Profile. -->
-    <fragment
-        android:id="@+id/listingCollectionFragment"
-        android:name="com.campusconnect.app.ui.market.ListingCollectionFragment"
-        android:label="@string/title_my_listings">
-        <argument
-            android:name="collection"
-            android:defaultValue="mine"
-            app:argType="string" />
-    </fragment>
-</navigation>
+    </navigation>
 
     <navigation
         android:id="@+id/inbox_graph"
@@ -152,50 +56,9 @@
 
         <fragment
             android:id="@+id/inboxFragment"
-            android:name="com.campusconnect.app.ui.common.PlaceholderFragment"
-            android:label="@string/title_inbox">
-            <argument
-                android:name="icon"
-                android:defaultValue="@drawable/ic_inbox"
-                app:argType="reference" />
-            <argument
-                android:name="message"
-                android:defaultValue="@string/coming_soon_inbox"
-                app:argType="reference" />
-        </fragment>
-    
-    <fragment
-        android:id="@+id/listingDetailFragment"
-        android:name="com.campusconnect.app.ui.market.ListingDetailFragment"
-        android:label="@string/title_listing_detail">
-        <argument
-            android:name="listingId"
-            app:argType="string" />
-    </fragment>
-
-    <!-- Create (listingId = null) or edit a listing. -->
-    <fragment
-        android:id="@+id/listingEditFragment"
-        android:name="com.campusconnect.app.ui.market.ListingEditFragment"
-        android:label="@string/title_listing_new">
-        <argument
-            android:name="listingId"
-            android:defaultValue="@null"
-            app:argType="string"
-            app:nullable="true" />
-    </fragment>
-
-    <!-- "My listings" (collection = mine) or "Saved" (collection = saved), from Profile. -->
-    <fragment
-        android:id="@+id/listingCollectionFragment"
-        android:name="com.campusconnect.app.ui.market.ListingCollectionFragment"
-        android:label="@string/title_my_listings">
-        <argument
-            android:name="collection"
-            android:defaultValue="mine"
-            app:argType="string" />
-    </fragment>
-</navigation>
+            android:name="com.campusconnect.app.ui.chat.InboxFragment"
+            android:label="@string/title_inbox" />
+    </navigation>
 
     <navigation
         android:id="@+id/profile_graph"
@@ -205,39 +68,7 @@
             android:id="@+id/profileFragment"
             android:name="com.campusconnect.app.ui.profile.ProfileFragment"
             android:label="@string/title_profile" />
-    
-    <fragment
-        android:id="@+id/listingDetailFragment"
-        android:name="com.campusconnect.app.ui.market.ListingDetailFragment"
-        android:label="@string/title_listing_detail">
-        <argument
-            android:name="listingId"
-            app:argType="string" />
-    </fragment>
-
-    <!-- Create (listingId = null) or edit a listing. -->
-    <fragment
-        android:id="@+id/listingEditFragment"
-        android:name="com.campusconnect.app.ui.market.ListingEditFragment"
-        android:label="@string/title_listing_new">
-        <argument
-            android:name="listingId"
-            android:defaultValue="@null"
-            app:argType="string"
-            app:nullable="true" />
-    </fragment>
-
-    <!-- "My listings" (collection = mine) or "Saved" (collection = saved), from Profile. -->
-    <fragment
-        android:id="@+id/listingCollectionFragment"
-        android:name="com.campusconnect.app.ui.market.ListingCollectionFragment"
-        android:label="@string/title_my_listings">
-        <argument
-            android:name="collection"
-            android:defaultValue="mine"
-            app:argType="string" />
-    </fragment>
-</navigation>
+    </navigation>
 
     <!-- Shared detail screens -->
     <fragment
@@ -322,5 +153,27 @@
             android:name="collection"
             android:defaultValue="mine"
             app:argType="string" />
+    </fragment>
+
+    <!-- A conversation: chatId (Inbox, notifications), or the item it is about ("Message seller"). -->
+    <fragment
+        android:id="@+id/chatFragment"
+        android:name="com.campusconnect.app.ui.chat.ChatFragment"
+        android:label="@string/title_chat">
+        <argument
+            android:name="chatId"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+        <argument
+            android:name="contextType"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+        <argument
+            android:name="contextId"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
     </fragment>
 </navigation>

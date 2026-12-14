@@ -137,6 +137,19 @@ class LocalStore(context: Context) {
                 listings.put(listing.id, LocalDemoData.toJson(listing, names, now))
             }
         }
+        if (version < 5) {
+            // v5: demo conversations (one with an accepted meetup; unread messages for Nadia).
+            val names = LocalDemoData.accounts().associate { it.uid to it.name }
+            val chats = data.section(CHATS)
+            val now = System.currentTimeMillis()
+            LocalDemoData.chats().forEach { chat ->
+                val (id, conversation, messages) = LocalDemoData.toJson(chat, names, now)
+                if (!chats.has(id)) {
+                    chats.put(id, conversation)
+                    data.section(CHAT_MESSAGES).put(id, messages)
+                }
+            }
+        }
         data.put(SEED_VERSION, CURRENT_SEED_VERSION)
         return true
     }
@@ -155,10 +168,11 @@ class LocalStore(context: Context) {
         const val LOST_FOUND = "lostFound"
         const val LISTINGS = "listings"
         const val CHATS = "chats"
+        const val CHAT_MESSAGES = "chatMessages"
         const val PASSWORD_HASH = "passwordHash"
 
         private const val SEED_VERSION = "seedVersion"
-        private const val CURRENT_SEED_VERSION = 4
+        private const val CURRENT_SEED_VERSION = 5
 
         // Password of every demo account (documented in the README). The accounts exist only on this phone.
         private const val DEMO_PASSWORD = "campus123"

@@ -28,6 +28,9 @@ object Router {
     const val ARG_LOST_FOUND_TYPE = "lostFoundType"
     const val ARG_LISTING_ID = "listingId"
     const val ARG_COLLECTION = "collection"
+    const val ARG_CHAT_ID = "chatId"
+    const val ARG_CONTEXT_TYPE = "contextType"
+    const val ARG_CONTEXT_ID = "contextId"
 
     /** Values of [ARG_COLLECTION]. */
     const val COLLECTION_MINE = "mine"
@@ -72,6 +75,17 @@ object Router {
     fun openListingCollection(from: Fragment, collection: String) =
         navigate(from, R.id.listingCollectionFragment, bundleOf(ARG_COLLECTION to collection), null)
 
+    /** Opens an existing conversation (Inbox, notifications). */
+    fun openChat(from: Fragment, chatId: String) =
+        navigate(from, R.id.chatFragment, bundleOf(ARG_CHAT_ID to chatId), null)
+
+    /**
+     * "Message seller" / "Message": opens the signed-in student's conversation about an item
+     * (contextType "listing" or "lostFound"); it is created with the first message.
+     */
+    fun openChatAbout(from: Fragment, contextType: String, contextId: String) =
+        navigate(from, R.id.chatFragment, bundleOf(ARG_CONTEXT_TYPE to contextType, ARG_CONTEXT_ID to contextId), null)
+
     /**
      * Opens the screen named by a stored route (see [RouteResolver]), e.g. from a notification.
      * @return false if the route is unknown or incomplete (nothing happens).
@@ -83,6 +97,7 @@ object Router {
             is Destination.PublicProfile -> openPublicProfile(from, destination.uid)
             is Destination.LostFound -> openLostFound(from, destination.id)
             is Destination.Listing -> openListing(from, destination.id)
+            is Destination.Chat -> openChat(from, destination.id)
             null -> return false
         }
         return true

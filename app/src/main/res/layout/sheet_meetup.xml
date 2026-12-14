@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Propose a meetup": a public campus place, a date and a time. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/space_lg"
+    android:paddingBottom="@dimen/space_lg">
+
+    <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/textSheetTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/chat_propose_meetup"
+        android:textAppearance="?attr/textAppearanceHeadlineSmall"
+        android:textColor="?attr/colorOnSurface" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:text="@string/meetup_sheet_hint"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+
+    <TextView
+        style="@style/Widget.CampusConnect.FormLabel"
+        android:text="@string/meetup_place" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/chipsPlace"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        app:singleSelection="true" />
+
+    <TextView
+        android:id="@+id/textPlaceError"
+        style="@style/Widget.CampusConnect.FormError"
+        android:text="@string/meetup_error_location" />
+
+    <TextView
+        style="@style/Widget.CampusConnect.FormLabel"
+        android:text="@string/meetup_when" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/buttonDate"
+            style="@style/Widget.CampusConnect.Button.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            app:icon="@drawable/ic_event" />
+
+        <Button
+            android:id="@+id/buttonTime"
+            style="@style/Widget.CampusConnect.Button.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_sm"
+            android:layout_weight="1"
+            app:icon="@drawable/ic_schedule_small" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/textTimeError"
+        style="@style/Widget.CampusConnect.FormError"
+        android:text="@string/meetup_error_past" />
+
+    <Button
+        android:id="@+id/buttonPropose"
+        style="@style/Widget.CampusConnect.Button.Large"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_lg"
+        android:text="@string/meetup_propose" />
+</LinearLayout>

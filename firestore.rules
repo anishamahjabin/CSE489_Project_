@@ -92,6 +92,24 @@ service cloud.firestore {
       return /databases/$(database)/documents/lostFound/$(postId)/claims/$(uid);
     }
 
+    function chatPath(chatId) {
+      return /databases/$(database)/documents/chats/$(chatId);
+    }
+
+    function messagePath(chatId, messageId) {
+      return /databases/$(database)/documents/chats/$(chatId)/messages/$(messageId);
+    }
+
+    // True when {uid} posted the item a conversation is about ("listing" or "lostFound"), under
+    // the name {name}. (No ternary operators in the chat rules: the emulator stops on a ternary
+    // whose condition is an error, e.g. a missing field.)
+    function postedItem(type, id, uid, name) {
+      return (type == 'listing'
+          && get(listingPath(id)).data.sellerUid == uid && get(listingPath(id)).data.sellerName == name)
+        || (type == 'lostFound'
+          && get(lostFoundPath(id)).data.ownerUid == uid && get(lostFoundPath(id)).data.ownerName == name);
+    }
+
     // Path of the caller's registration document for an event.
     function myRegistration(eventId) {
       return /databases/$(database)/documents/events/$(eventId)/registrations/$(request.auth.uid);
@@ -279,7 +297,8 @@ service cloud.firestore {
           // The date picker allows today or earlier; one day of slack covers time zones.
           && d.eventDate is timestamp && d.eventDate < request.time + duration.value(1, 'd')
           // Found posts need a proof question; lost posts have none.
-          && (d.type == 'found' ? isTextBetween(d.proofQuestion, 5, 150) : d.proofQuestion == '')
+          && ((d.type == 'found' && isTextBetween(d.proofQuestion, 5, 150))
+              || (d.type == 'lost' && d.proofQuestion == ''))
           && isText(d.ownerName, 80)
           && d.status in ['open', 'claim_pending', 'returned']
           && isText(d.thumbBase64, 60000)
@@ -424,9 +443,8 @@ service cloud.firestore {
         && changedKeys().hasOnly(['title', 'description', 'priceBdt', 'negotiable', 'condition', 'category',
             'meetupSpots', 'thumbBase64', 'photoCount', 'status', 'soldToUid', 'updatedAt'])
         && validListing(request.resource.data)
-        && (request.resource.data.status == 'sold'
-            ? request.resource.data.soldToUid != request.auth.uid
-            : request.resource.data.soldToUid == '');
+        && ((request.resource.data.status == 'sold' && request.resource.data.soldToUid != request.auth.uid)
+            || (request.resource.data.status != 'sold' && request.resource.data.soldToUid == ''));
 
       // The seller or an admin (moderation) can delete a listing.
       allow delete: if (isActive() && resource.data.sellerUid == request.auth.uid) || isAdmin();
@@ -445,6 +463,163 @@ service cloud.firestore {
           && request.resource.data.index == int(photoId);
 
         allow delete: if (isActive() && get(listingPath(listingId)).data.sellerUid == request.auth.uid) || isAdmin();
+      }
+    }
+
+    // ---------- chats/{chatId} (Messaging) ----------
+    // chatId = "{contextType}_{contextId}_{requesterUid}": one conversation per item and
+    // student who asks about it. participantIds = [requester, item owner]. Only the two
+    // participants can read or write it; admins cannot read chats (reports carry evidence).
+    match /chats/{chatId} {
+
+      // A conversation is created together with its first message (one batch).
+      function validNewChat(d) {
+        let parts = chatId.split('_');
+        let requester = parts[2];
+        let owner = d.participantIds[1];
+        // The other participant (the list without me has exactly one entry if I am a member).
+        let others = d.participantIds.removeAll([request.auth.uid]);
+        return parts.size() == 3
+          && d.keys().hasOnly(['contextType', 'contextId', 'contextTitle', 'contextThumb', 'participantIds',
+              'participantNames', 'lastMessage', 'lastMessageAt', 'lastSenderUid', 'lastMessageId', 'unread',
+              'viewing', 'createdAt'])
+          && d.keys().hasAll(['contextType', 'contextId', 'contextTitle', 'contextThumb', 'participantIds',
+              'participantNames', 'lastMessage', 'lastMessageAt', 'lastSenderUid', 'lastMessageId', 'unread',
+              'viewing', 'createdAt'])
+          // The id names the item and the requester; members = [requester, the item's owner],
+          // under the owner's name as on the item. Nobody starts a conversation with themself.
+          && d.contextType in ['listing', 'lostFound']
+          && d.contextType == parts[0] && d.contextId == parts[1]
+          && d.participantIds.size() == 2
+          && d.participantIds[0] == requester
+          && requester != owner
+          && postedItem(d.contextType, d.contextId, owner, d.participantNames[owner])
+          && d.participantNames.keys().hasOnly([requester, owner])
+          && others.size() == 1
+          // The requester starts it under their profile name. The owner only for Lost & Found,
+          // after approving the requester's claim (the "claim approved" system message).
+          && ((request.auth.uid == requester && d.participantNames[requester] == me().data.name)
+              || (request.auth.uid == owner && d.contextType == 'lostFound'
+                  && get(claimPath(d.contextId, requester)).data.status == 'approved'
+                  && d.participantNames[requester] == get(claimPath(d.contextId, requester)).data.claimantName))
+          && isTextBetween(d.contextTitle, 1, 80)
+          && isText(d.contextThumb, 12000)
+          && isText(d.lastMessage, 200)
+          && d.lastMessageAt == request.time
+          && d.createdAt == request.time
+          && d.lastSenderUid == request.auth.uid
+          // The receiver has 1 unread (the first message), the sender 0; nobody is "viewing".
+          && d.unread.keys().hasOnly([requester, owner])
+          && d.unread[request.auth.uid] == 0
+          && d.unread[others[0]] == 1
+          && d.viewing is map && d.viewing.size() == 0
+          // The first message is written in the same batch.
+          && existsAfter(messagePath(chatId, d.lastMessageId));
+      }
+
+      // Opening the chat: my unread back to 0 and/or "I am viewing" (server time) or not.
+      function isReadReceipt() {
+        let uid = request.auth.uid;
+        let before = resource.data;
+        let after = request.resource.data;
+        return changedKeys().hasOnly(['unread', 'viewing'])
+          && after.unread.diff(before.unread).affectedKeys().hasOnly([uid])
+          && (!('unread' in changedKeys()) || after.unread[uid] == 0)
+          && after.get('viewing', {}).diff(before.get('viewing', {})).affectedKeys().hasOnly([uid])
+          && (!(uid in after.get('viewing', {})) || after.viewing[uid] == request.time);
+      }
+
+      // A new message: the summary points at a message created in the SAME batch by me, my
+      // unread is 0 and the other participant's goes up by exactly one.
+      function isNewMessageSummary() {
+        let uid = request.auth.uid;
+        let before = resource.data;
+        let after = request.resource.data;
+        let others = before.participantIds.removeAll([uid]);
+        return others.size() == 1
+          && changedKeys().hasOnly(['lastMessage', 'lastMessageAt', 'lastSenderUid', 'lastMessageId', 'unread'])
+          && isText(after.lastMessage, 200)
+          && after.lastMessageAt == request.time
+          && after.lastSenderUid == uid
+          && after.lastMessageId is string
+          && !exists(messagePath(chatId, after.lastMessageId))
+          && getAfter(messagePath(chatId, after.lastMessageId)).data.senderUid == uid
+          && after.unread.keys().hasOnly(before.participantIds)
+          && after.unread[uid] == 0
+          && after.unread[others[0]] == before.unread.get(others[0], 0) + 1;
+      }
+
+      // A participant reads it. Before it exists, the requester named in the id (and the
+      // owner of a Lost & Found post) may look it up, to find out whether it exists yet.
+      allow get: if signedIn() && (
+        (resource == null
+          && chatId.split('_').size() == 3
+          && (chatId.split('_')[2] == request.auth.uid
+              || (chatId.split('_')[0] == 'lostFound'
+                  && get(lostFoundPath(chatId.split('_')[1])).data.ownerUid == request.auth.uid)))
+        || (resource != null && request.auth.uid in resource.data.participantIds));
+
+      // The Inbox query (participantIds array-contains me) only returns my conversations.
+      allow list: if signedIn() && request.auth.uid in resource.data.participantIds;
+
+      allow create: if isActive() && validNewChat(request.resource.data);
+
+      // Participants only, and only the two shapes above (never the item, names or members).
+      allow update: if isActive()
+        && request.auth.uid in resource.data.participantIds
+        && (isReadReceipt() || isNewMessageSummary());
+
+      // Conversations are kept (a student cannot erase the other person's copy).
+      allow delete: if false;
+
+      // ---------- chats/{chatId}/messages/{messageId} ----------
+      match /messages/{messageId} {
+
+        function validMessage(d, chat) {
+          return (d.type == 'text'
+              && d.keys().hasOnly(['senderUid', 'type', 'text', 'createdAt'])
+              && isTextBetween(d.text, 1, 1000))
+            // A meetup proposal: a public campus place, in the future, pending an answer.
+            || (d.type == 'meetup'
+              && d.keys().hasOnly(['senderUid', 'type', 'text', 'meetup', 'createdAt'])
+              && d.text == ''
+              && d.meetup.keys().hasOnly(['location', 'startTime', 'status'])
+              && d.meetup.keys().hasAll(['location', 'startTime', 'status'])
+              && d.meetup.location in campusLocations()
+              && d.meetup.startTime is timestamp && d.meetup.startTime > request.time
+              && d.meetup.status == 'pending')
+            // "Claim approved": only the Lost & Found owner, only after approving the claim.
+            || (d.type == 'system'
+              && d.keys().hasOnly(['senderUid', 'type', 'text', 'createdAt'])
+              && isTextBetween(d.text, 1, 300)
+              && chat.contextType == 'lostFound'
+              && request.auth.uid == chat.participantIds[1]
+              && get(claimPath(chat.contextId, chat.participantIds[0])).data.status == 'approved');
+        }
+
+        // Only the two participants read the messages.
+        allow read: if signedIn() && request.auth.uid in get(chatPath(chatId)).data.participantIds;
+
+        // A participant (not suspended) sends in their own name, stamped with the server time,
+        // together with the conversation's summary update (which must point at this message).
+        allow create: if isActive()
+          && request.auth.uid in getAfter(chatPath(chatId)).data.participantIds
+          && getAfter(chatPath(chatId)).data.lastMessageId == messageId
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && validMessage(request.resource.data, getAfter(chatPath(chatId)).data);
+
+        // The OTHER participant answers a pending meetup proposal, once: accepted or declined.
+        allow update: if isActive()
+          && request.auth.uid in get(chatPath(chatId)).data.participantIds
+          && resource.data.type == 'meetup'
+          && resource.data.senderUid != request.auth.uid
+          && resource.data.meetup.status == 'pending'
+          && changedKeys().hasOnly(['meetup'])
+          && request.resource.data.meetup.diff(resource.data.meetup).affectedKeys().hasOnly(['status'])
+          && request.resource.data.meetup.status in ['accepted', 'declined'];
+
+        allow delete: if false;
       }
     }
 

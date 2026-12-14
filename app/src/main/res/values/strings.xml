@@ -31,10 +31,6 @@
     <string name="home_no_pinned">No pinned notices right now.</string>
     <string name="home_no_events">No upcoming events right now.</string>
 
-    <!-- Tabs whose features arrive in a later update -->
-    <string name="coming_soon_title">Coming in the next update</string>
-    <string name="coming_soon_inbox">Your conversations with buyers, sellers and finders will appear here.</string>
-
     <!-- Auth: login -->
     <string name="login_title">Welcome back</string>
     <string name="login_subtitle">Sign in with your student account</string>
@@ -448,4 +444,59 @@
         <item quantity="one">%1$s rated you %2$d star for \"%3$s\".</item>
         <item quantity="other">%1$s rated you %2$d stars for \"%3$s\".</item>
     </plurals>
+
+    <!-- ===== Messaging (Inbox + chat) ===== -->
+    <string name="empty_inbox">No conversations yet</string>
+    <string name="inbox_empty_title">No messages yet</string>
+    <string name="inbox_empty_message">Message a seller in the Market, or the person who posted a lost or found item, to start a conversation.</string>
+    <string name="title_chat">Chat</string>
+    <string name="chat_type_listing">Marketplace</string>
+    <string name="chat_type_lost_found">Lost &amp; Found</string>
+    <string name="chat_you_prefix">You: %1$s</string>
+    <string name="day_today">Today</string>
+    <string name="day_yesterday">Yesterday</string>
+    <string name="chat_no_messages">No messages yet. Say hello and ask about the item. Keep the conversation in the app.</string>
+    <string name="chat_input_hint">Message</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_propose_meetup">Propose a meetup</string>
+    <string name="chat_send_failed">Message not sent.</string>
+    <string name="chat_error_too_long">A message can be up to 1000 characters.</string>
+    <string name="chat_meetup_preview">Meetup proposed: %1$s, %2$s</string>
+    <string name="chat_system_claim_approved">Claim approved for \"%1$s\". Agree on a public place on campus to hand it over.</string>
+    <string name="action_report_chat">Report conversation</string>
+    <string name="listing_action_message">Message seller</string>
+    <string name="lf_action_message">Message</string>
+    <string name="cd_open_item">Open %1$s</string>
+    <string name="cd_message_pending">Sending</string>
+    <string name="cd_chat_row">%1$s, about %2$s. %3$s. %4$s.</string>
+    <plurals name="cd_unread_messages">
+        <item quantity="one">%d unread message</item>
+        <item quantity="other">%d unread messages</item>
+    </plurals>
+    <string name="cd_no_unread">No unread messages</string>
+    <string name="meetup_card_title">Meetup</string>
+    <string name="meetup_status_pending">Pending</string>
+    <string name="meetup_status_accepted">Accepted</string>
+    <string name="meetup_status_declined">Declined</string>
+    <string name="meetup_hint_waiting">Waiting for %1$s to answer.</string>
+    <string name="meetup_hint_answer">%1$s suggests meeting here.</string>
+    <string name="meetup_hint_accepted">See you there. Meet in the open, near other people.</string>
+    <string name="meetup_hint_declined">Declined. Suggest another place or time.</string>
+    <string name="meetup_accept">Accept</string>
+    <string name="meetup_decline">Decline</string>
+    <string name="meetup_add_to_calendar">Add to calendar</string>
+    <string name="meetup_calendar_title">CampusConnect meetup: %1$s</string>
+    <string name="meetup_accepted_toast">Meetup accepted</string>
+    <string name="meetup_declined_toast">Meetup declined</string>
+    <string name="meetup_sheet_hint">Pick a public place on campus and a time. The other person can accept or decline.</string>
+    <string name="meetup_place">Place</string>
+    <string name="meetup_when">Date and time</string>
+    <string name="meetup_pick_date">Pick a date</string>
+    <string name="meetup_pick_time">Pick a time</string>
+    <string name="meetup_propose">Propose</string>
+    <string name="meetup_error_location">Choose a place.</string>
+    <string name="meetup_error_past">Choose a time in the future.</string>
+    <string name="error_no_calendar">No calendar app found on this device.</string>
+    <string name="notif_meetup_accepted_body">Accepted your meetup at %1$s.</string>
+    <string name="notif_meetup_declined_body">Declined your meetup at %1$s.</string>
 </resources>

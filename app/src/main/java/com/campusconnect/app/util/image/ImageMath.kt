@@ -23,6 +23,10 @@ object ImageLimits {
     /** Largest thumbnail kept inside a list document (Base64 characters ≈ bytes). */
     const val THUMB_MAX_BASE64_CHARS = 60_000
 
+    /** The item picture copied into a chat (inbox rows and the chat header are small). */
+    const val CHAT_THUMB_MAX_PX = 96
+    const val CHAT_THUMB_MAX_BASE64_CHARS = 12_000
+
     const val PHOTO_MAX_PX = 1024
     const val PHOTO_QUALITY = 70
     /** Largest photo string; leaves a few KB for the other fields, so each photo document is < 300 KB. */

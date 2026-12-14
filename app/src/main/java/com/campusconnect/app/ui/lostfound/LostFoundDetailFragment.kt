@@ -17,6 +17,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.viewpager2.widget.ViewPager2
 import com.campusconnect.app.R
+import com.campusconnect.app.data.model.Chat
 import com.campusconnect.app.data.model.Claim
 import com.campusconnect.app.data.model.LostFoundPost
 import com.campusconnect.app.data.model.ReportTarget
@@ -146,20 +147,27 @@ class LostFoundDetailFragment : Fragment() {
 
         bindOwner()
 
-        // Bottom button: "This is mine" for others, "Mark as returned" for the owner.
-        when {
+        // Bottom buttons: "Message" and "This is mine" for others, "Mark as returned" for the owner.
+        val canMessage = !detail.isOwner && !post.isReturned
+        binding.buttonMessage.isVisible = canMessage
+        binding.buttonMessage.setOnClickListener { Router.openChatAbout(this, Chat.CONTEXT_LOST_FOUND, post.id) }
+        val primary = when {
             detail.canClaim -> {
-                binding.actionBar.isVisible = true
                 binding.buttonPrimary.setText(R.string.lf_action_claim)
                 binding.buttonPrimary.setOnClickListener { ClaimBottomSheet.show(this, post.proofQuestion) }
+                true
             }
             detail.isOwner && !post.isReturned -> {
-                binding.actionBar.isVisible = true
                 binding.buttonPrimary.setText(R.string.lf_action_mark_returned)
                 binding.buttonPrimary.setOnClickListener { confirmMarkReturned() }
+                true
             }
-            else -> binding.actionBar.isVisible = false
+            else -> false
         }
+        binding.primaryBox.isVisible = primary
+        (binding.primaryBox.layoutParams as ViewGroup.MarginLayoutParams).marginStart =
+            if (canMessage) resources.getDimensionPixelSize(R.dimen.space_sm) else 0
+        binding.actionBar.isVisible = primary || canMessage
     }
 
     private fun bindOwner() {

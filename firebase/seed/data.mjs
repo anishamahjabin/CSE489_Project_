@@ -106,3 +106,39 @@ export const LISTINGS = [
     hoursAgo: 72, status: 'sold', soldTo: 'student1', top: '#AB47BC', bottom: '#790E8B',
   },
 ];
+
+/**
+ * Three demo conversations between student1 (Nadia) and student2 (Arif). requester = the
+ * student who asked about the item; the other participant is its seller/owner. One has an
+ * ACCEPTED meetup card; Nadia has unread messages in two of them. Times are relative to now
+ * (meetup: tomorrow at 15:00). Same content as LocalDemoData.chats() in the phone-only mode.
+ */
+export const CHATS = [
+  {
+    // The sold chemistry notes (Nadia bought them and can rate Arif).
+    contextType: 'listing', contextId: 'demo-listing-notes', requester: 'student1', unread: { student1: 0, student2: 0 },
+    messages: [
+      { from: 'student1', hoursAgo: 74, text: 'Hi Arif! Are the organic chemistry notes still available?' },
+      { from: 'student2', hoursAgo: 73.5, text: 'Yes, they are. They include all the solved past papers.' },
+      { from: 'student1', hoursAgo: 73, text: 'Great, I will take them. Can we meet at the Library tomorrow?' },
+      { from: 'student2', hoursAgo: 72.5, text: 'Sure, see you there.' },
+    ],
+  },
+  {
+    // The desk lamp: an accepted meetup at the Main Gate.
+    contextType: 'listing', contextId: 'demo-listing-lamp', requester: 'student1', unread: { student1: 1, student2: 0 },
+    messages: [
+      { from: 'student1', hoursAgo: 5, text: 'Hi! Does the lamp come with its charging cable?' },
+      { from: 'student2', hoursAgo: 4.5, text: 'Yes, the cable is included and it works perfectly.' },
+      { from: 'student1', hoursAgo: 4, meetup: { location: 'Main Gate', tomorrowAtHour: 15, status: 'accepted' } },
+      { from: 'student2', hoursAgo: 3.5, text: 'Accepted. See you at the Main Gate!' },
+    ],
+  },
+  {
+    // Arif claimed the keys Nadia found.
+    contextType: 'lostFound', contextId: 'demo-lf-keys-found', requester: 'student2', unread: { student1: 1, student2: 0 },
+    messages: [
+      { from: 'student2', hoursAgo: 1, text: 'Hi Nadia, I think these are my keys. The keychain is a small red heart.' },
+    ],
+  },
+];

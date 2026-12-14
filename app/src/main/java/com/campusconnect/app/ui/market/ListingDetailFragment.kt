@@ -16,6 +16,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.viewpager2.widget.ViewPager2
 import com.campusconnect.app.R
+import com.campusconnect.app.data.model.Chat
 import com.campusconnect.app.data.model.ChatPartner
 import com.campusconnect.app.data.model.Listing
 import com.campusconnect.app.data.model.ReportTarget
@@ -159,9 +160,13 @@ class ListingDetailFragment : Fragment() {
                 binding.buttonPrimary.setOnClickListener { viewModel.startMarkSold() }
             }
             !detail.isSeller -> {
-                // Messaging arrives with the Inbox; until then only the heart is offered.
+                // Buyers ask questions and arrange the hand-over in the chat (not once it is sold).
                 binding.actionBar.isVisible = true
-                binding.buttonPrimary.isVisible = false
+                binding.buttonPrimary.isVisible = !listing.isSold
+                binding.buttonPrimary.setText(R.string.listing_action_message)
+                binding.buttonPrimary.setOnClickListener {
+                    Router.openChatAbout(this, Chat.CONTEXT_LISTING, listing.id)
+                }
             }
             else -> binding.actionBar.isVisible = false
         }

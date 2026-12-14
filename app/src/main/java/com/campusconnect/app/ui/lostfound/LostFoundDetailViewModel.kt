@@ -10,10 +10,13 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.campusconnect.app.R
+import com.campusconnect.app.data.model.Chat
+import com.campusconnect.app.data.model.ChatStart
 import com.campusconnect.app.data.model.Claim
 import com.campusconnect.app.data.model.LostFoundPost
 import com.campusconnect.app.data.model.PublicProfile
 import com.campusconnect.app.data.repository.AuthRepository
+import com.campusconnect.app.data.repository.ChatRepository
 import com.campusconnect.app.data.repository.LostFoundRepository
 import com.campusconnect.app.data.repository.UserRepository
 import com.campusconnect.app.ui.Router
@@ -35,7 +38,8 @@ class LostFoundDetailViewModel(
     savedStateHandle: SavedStateHandle,
     private val repository: LostFoundRepository,
     private val userRepository: UserRepository,
-    authRepository: AuthRepository
+    authRepository: AuthRepository,
+    private val chats: ChatRepository
 ) : ViewModel() {
 
     val postId: String = savedStateHandle[Router.ARG_POST_ID] ?: ""
@@ -164,6 +168,27 @@ class LostFoundDetailViewModel(
         if (!detail.isOwner) return
         runAction(if (approve) R.string.lf_claim_approved_message else R.string.lf_claim_rejected_message) {
             repository.decideClaim(detail.post, claimantUid, approve)
+            if (approve) postClaimApprovedMessage(detail, claimantUid)
+        }
+    }
+
+    /**
+     * Approved: a system message in the conversation with the claimant ("Claim approved for …"),
+     * so the two can arrange the hand-over. Best effort: the approval itself already succeeded.
+     */
+    private suspend fun postClaimApprovedMessage(detail: Detail, claimantUid: String) {
+        val post = detail.post
+        val claimantName = detail.claims.firstOrNull { it.claimantUid == claimantUid }?.claimantName.orEmpty()
+        val start = ChatStart(
+            Chat.CONTEXT_LOST_FOUND, post.id, post.title, post.thumbBase64,
+            post.ownerUid, post.ownerName, claimantUid, claimantName
+        )
+        try {
+            chats.postClaimApproved(start)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Offline or not allowed: the claimant still gets the "claim approved" notification.
         }
     }
 
@@ -214,7 +239,7 @@ class LostFoundDetailViewModel(
                 val container = appContainer()
                 LostFoundDetailViewModel(
                     createSavedStateHandle(), container.lostFoundRepository,
-                    container.userRepository, container.authRepository
+                    container.userRepository, container.authRepository, container.chatRepository
                 )
             }
         }

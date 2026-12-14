@@ -2,8 +2,9 @@
 
 An Android app for university students: sign in with a student account, read the
 notice board, browse upcoming events and register for them, search and filter both lists, and
-report lost or found items, with match suggestions and owner-approved claims, and buy and sell
-second-hand items in a campus marketplace with saved items and seller ratings.
+report lost or found items, with match suggestions and owner-approved claims, buy and sell
+second-hand items in a campus marketplace with saved items and seller ratings, and message other
+students about a post or listing, with meetup proposals.
 
 - **Language / UI:** Kotlin, XML layouts + ViewBinding, Material 3 (light and dark)
 - **Backend:** Firebase Authentication (email/password) + Cloud Firestore, Spark (free) plan features only.
@@ -20,8 +21,9 @@ second-hand items in a campus marketplace with saved items and seller ratings.
 | **Auth & Profile** | Register (name, student ID, department, email, password, with validation), log in (just email + password, no email verification), forgot password (Firebase only), edit name/department, log out. Session persists across app restarts. |
 | **Notice Board** | Notices newest first, **pinned notices on top**, category chip, date, preview; tap for the full notice. |
 | **Events** | Upcoming events soonest first with "seats left". Event detail with **Register / Registered (tap to cancel) / Event full**. Registration runs in a **Firestore transaction** so an event can never be over-booked. |
-| **Lost & Found** | Lost \| Found lists, newest first, 20 per page, with category chips and a location filter. Post with type, title, description, category, campus location, date and up to 3 photos (compressed on the phone); found posts need a **proof question**. Detail: photo carousel, poster's card, status badge, and the **top 3 matches** of the opposite type (category, place, date and shared words). "This is mine" sends the answer to the proof question; the finder **approves or rejects**. Approving marks the item returned, turns down the other claims and notifies everyone involved. Owners can edit, mark returned and delete; others can report the post. |
-| **Marketplace** | Grid of listings (2 columns, 3 on wide screens), 20 per page, with category chips, a filter sheet (price range, condition, "show reserved and sold") and sort (newest, price low→high, high→low); all filtering and sorting run on the server. Sell with title, description, price in ৳, negotiable, condition, category, meetup spots and up to 3 photos, with a **preview** before posting. Detail: photos, price, tags, safety tip, meetup spots, seller card. Hearts save items ("Saved items" on the profile, with Undo). The seller reserves, marks sold (choosing the buyer) or deletes; the buyer then **rates the seller once** (1–5 stars + comment), and the rating shows on the seller's public profile. Home shows the latest listings; profiles show "Selling now". |
+| **Lost & Found** | Lost \| Found lists, newest first, 20 per page, with category chips and a location filter. Post with type, title, description, category, campus location, date and up to 3 photos (compressed on the phone); found posts need a **proof question**. Detail: photo carousel, poster's card, status badge, and the **top 3 matches** of the opposite type (category, place, date and shared words). "This is mine" sends the answer to the proof question; the finder **approves or rejects**. Approving marks the item returned, turns down the other claims and notifies everyone involved. Owners can edit, mark returned and delete; others can **message the poster** or report the post. |
+| **Marketplace** | Grid of listings (2 columns, 3 on wide screens), 20 per page, with category chips, a filter sheet (price range, condition, "show reserved and sold") and sort (newest, price low→high, high→low); all filtering and sorting run on the server. Sell with title, description, price in ৳, negotiable, condition, category, meetup spots and up to 3 photos, with a **preview** before posting. Detail: photos, price, tags, safety tip, meetup spots, seller card and **Message seller**. Hearts save items ("Saved items" on the profile, with Undo). The seller reserves, marks sold (choosing the buyer) or deletes; the buyer then **rates the seller once** (1–5 stars + comment), and the rating shows on the seller's public profile. Home shows the latest listings; profiles show "Selling now". |
+| **Messaging** | One conversation per item and person, started from a Lost & Found post ("Message") or a listing ("Message seller"). **Inbox** tab with the newest conversations first, unread counts in bold and a badge on the tab (99+). Chat: item header (tap to open the item), messages grouped by day, sending shows a clock until the server has the message, Retry when sending fails, older messages load when scrolling up. **Meetup proposals** (campus place + date and time in the future): the other person accepts or declines, and an accepted meetup can be added to the calendar. Approving a Lost & Found claim posts a system message in the claimant's chat. Chats can be reported. Works offline (messages wait and send later). |
 | **Search & Filters** | Search box + category chips on both lists (notices: title/body; events: title/venue). The search and chip survive rotation. |
 | **Quality** | Loading / empty / error-with-Retry states on every data screen, no crash offline (Firestore offline cache), all text in `strings.xml`, 48dp touch targets, content descriptions on icons, rotation-safe. |
 
@@ -45,6 +47,8 @@ server, PC or internet needed.
 - The sample notices and events are added on first start. Event registration is atomic (one lock + all-or-nothing save).
 - Six demo Lost & Found posts are added too (with generated pictures): a wallet and a set of keys that
   each have a matching lost/found post, a pending claim from Arif on the keys Nadia found, and a returned hoodie.
+- Three demo conversations are added as well: Nadia and Arif about the notes listing (read), about the lamp
+  with an accepted meetup tomorrow at 15:00 (one unread for Nadia), and about the keys Nadia found (one unread).
 - Each phone has its own data. Accounts and registrations are not shared between phones.
 
 ## How to run (local Firebase emulator, the default)
@@ -66,10 +70,11 @@ Google account and no billing, and everything stays on your PC.
    npm run seed
    ```
    This creates **admin@campus.edu** (admin), **student1@campus.edu** and **student2@campus.edu**
-   (verified students), all with the password **campus123**, and six demo Lost & Found posts
-   (two lost/found matches, one pending claim, one returned item). It only ever talks to the local
-   emulators (`demo-` project). Running it again is safe: it resets the six demo posts and leaves
-   everything made in the app alone.
+   (verified students), all with the password **campus123**, six demo Lost & Found posts
+   (two lost/found matches, one pending claim, one returned item), six demo listings and three demo
+   conversations between Nadia and Arif. It only ever talks to the local emulators (`demo-` project).
+   Running it again is safe: it resets the demo posts, listings and conversations and leaves everything
+   made in the app alone.
 5. Log in as admin@campus.edu → Profile → **Load sample data (debug, admin only)** for the notices and events.
 
 The app finds the emulator at `10.0.2.2`, which is how the Android emulator reaches the PC.
@@ -94,12 +99,12 @@ The app finds the emulator at `10.0.2.2`, which is how the Android emulator reac
 
 ### Tests
 
-- `.\gradlew.bat testDebugUnitTest`: 182 JUnit tests (validation, search, password hashing, date
+- `.\gradlew.bat testDebugUnitTest`: 210 JUnit tests (validation, search, password hashing, date
   formats, image size maths, ratings, routes, report ids, posting policy, match scoring, post and price
-  validation, price formatting, paging, and the Lost & Found and Marketplace ViewModels with fake
-  repositories and MockK).
+  validation, price formatting, paging, the chat timeline, and the Lost & Found, Marketplace, Inbox and
+  Chat ViewModels with fake repositories and MockK).
 - Firestore rules: `cd firebase`, `npm install` once, then `npm run test:rules`. It starts its own
-  Firestore emulator on port 8180 (so it can run next to the app's emulators) and runs 67 cases
+  Firestore emulator on port 8180 (so it can run next to the app's emulators) and runs 85 cases
   with `@firebase/rules-unit-testing`.
 
 ---
@@ -120,6 +125,7 @@ The app finds the emulator at `10.0.2.2`, which is how the Android emulator reac
  ┌────────▼──────── data layer (data/) ────────────┐
  │ AuthRepository  UserRepository   (interfaces)   │
  │ NoticeRepository  EventRepository               │
+ │ LostFound / Marketplace / Chat repositories     │
  │  ├─ Firebase*Repository  (Auth + Firestore)     │
  │  └─ Local*Repository     (phone-only mode)      │
  └────────┬─────────────────────────────────────────┘
@@ -136,7 +142,7 @@ app/src/main/java/com/campusconnect/app/
 ├── CampusConnectApp.kt, AppContainer.kt, FirebaseSetup.kt
 ├── data/model/        User, PublicProfile, Notice, CampusEvent, Registration, Report, AppNotification,
 │                      LostFoundPost (+ Claim, draft, filter), Listing (+ draft, filter, sort, Rating),
-│                      Page, Routes
+│                      Chat (+ ChatMessage, ChatStart, Meetup), Live, Page, Routes
 ├── data/repository/   repository interfaces + SampleContent
 │   ├── firebase/      Firebase Auth / Firestore implementations
 │   └── local/         phone-only implementations (LocalStore = JSON file on the device)
@@ -149,6 +155,7 @@ app/src/main/java/com/campusconnect/app/
 ├── ui/lostfound/      list (Lost | Found, filters, paging), detail (photos, claims, matches), create/edit form
 ├── ui/market/         Market grid (filter sheet, sort), listing detail (sold flow, rating sheet),
 │                      sell/edit form with preview, My listings / Saved items, Favorites (hearts)
+├── ui/chat/           Inbox (unread badge), Chat (bubbles, day headers, paging up), meetup sheet
 ├── ui/profile/        profile, edit, logout; public profile (what other students see)
 ├── ui/report/         Report bottom sheet (reason chips + details)
 ├── ui/RouteResolver.kt  stored routes ("notice" + {id}) → screens; used by notifications
@@ -156,7 +163,7 @@ app/src/main/java/com/campusconnect/app/
 │                      image loading, paging (PagedListLoader + footer), photo pager/editor, verify-email banner
 ├── util/image/        ImageMath (size budget, pure) + ImageCodec (Photo Picker images → Base64 JPEG)
 └── util/              UiState, Validators, PostValidators, MatchScorer, ContentChanges, SearchFilter,
-                       PasswordHasher, ErrorMessages, Ratings, PostingPolicy, Constants…
+                       ChatTimeline, PasswordHasher, ErrorMessages, Ratings, PostingPolicy, Constants…
 firebase/              Node tooling: rules tests (test/) and the emulator seed script (seed/)
 ```
 
@@ -177,6 +184,8 @@ firebase/              Node tooling: rules tests (test/) and the emulator seed s
 | `listings/{id}/photos/{0..2}` | data (Base64 JPEG), index |
 | `users/{uid}/favorites/{listingId}` | listingId, createdAt |
 | `users/{sellerUid}/ratings/{raterUid}_{listingId}` | stars (1–5), comment, listingId, raterUid, createdAt |
+| `chats/{contextType}_{contextId}_{requesterUid}` | contextType (`lostFound`/`listing`), contextId, contextTitle, contextThumb (96 px Base64), participantIds [requester, owner], participantNames, lastMessage, lastMessageAt, lastSenderUid, lastMessageId, unread {uid: count}, viewing {uid: time}, createdAt |
+| `chats/{chatId}/messages/{id}` | type (`text`/`meetup`/`system`), text, senderUid, createdAt; meetups also `meetup` {location, startTime, status (`pending`/`accepted`/`declined`)} |
 | `reports/{reporterUid}_{targetType}_{targetId}` | targetType, targetId, targetOwnerUid, reason, details, reporterUid, status, createdAt |
 
 Security rules are in [`firestore.rules`](firestore.rules). Students can only read and write their own
@@ -192,6 +201,12 @@ spots). Only the seller edits a listing, and a sold listing cannot change again.
 their owner. A rating can be created only by the buyer the seller chose, on a sold listing, once (the id is
 `{buyer}_{listing}`), and only in the same transaction that adds exactly its stars to the seller's
 `ratingSum`/`ratingCount` on the public profile.
+Chats are readable only by their two participants (admins cannot read them). A chat can only be started
+by the person in its id, about a real post or listing whose owner is the other participant, and only in
+the same batch as its first message. Each new message must be the chat's `lastMessageId`, raises only the
+other person's unread count by one, and comes from the signed-in sender at the server time. A person can only
+reset their own unread count. Only the other participant answers a pending meetup, and only its status changes.
+System messages are allowed only from a post's owner, on a Lost & Found chat, after approving that claim.
 
 ---
 
@@ -237,7 +252,7 @@ their owner. A rating can be created only by the buyer the seller chose, on a so
 - **Font:** Plus Jakarta Sans (SIL Open Font License, copy in `docs/licenses/`), bundled in `res/font`.
 - **Home carousels use limited queries** (5 pinned notices, next 5 events) instead of loading every notice.
   The pinned query needs the composite index `notices (pinned ASC, createdAt DESC)` in `firestore.indexes.json`.
-- **The Home search bar opens Campus for now**; global search arrives in Phase 7.
+- **The Home search bar opened Campus at first**; Phase 7 replaces it with global search.
 - **Motion respects "Remove animations":** the shimmer and the card-to-detail container transform are skipped.
 
 ### Phase 3 (shared infrastructure) decisions
@@ -294,8 +309,8 @@ their owner. A rating can be created only by the buyer the seller chose, on a so
   If the claims cannot be read offline, the post is still shown and claiming waits until the phone is online.
 - **Demo pictures are generated** (a colour gradient) instead of shipping photos: as PNG by the seed script
   and as JPEG with `Canvas` in phone-only mode.
-- **Deferred to Phase 6 (Messaging):** the "Message" button on a post and the automatic chat message
-  when a claim is approved, because chats do not exist yet. The approval already notifies the claimant.
+- **Added in Phase 6:** the "Message" button on a post and the automatic chat message when a claim is
+  approved (the approval also notifies the claimant).
 
 ### Phase 5 (Marketplace) decisions
 
@@ -307,8 +322,9 @@ their owner. A rating can be created only by the buyer the seller chose, on a so
   are never hidden by accident. Prices are whole taka, stored as an integer.
 - **Reserved and sold items are hidden by default** and can be shown with one switch in the filter sheet.
 - **Sold is final.** When marking sold, the seller chooses the buyer from the people who chatted about the
-  listing, or "Someone else" (then nobody can rate). Until Messaging exists (Phase 6) the list only has
-  "Someone else"; the demo data has a sold listing with a buyer so rating can be tried.
+  listing, or "Someone else" (then nobody can rate). The list is read from the chats about the listing
+  (index `chats (participantIds, contextType, contextId)`); the demo data also has a sold listing with a
+  buyer so rating can be tried.
 - **One rating per sale, in one transaction**: the rating document plus `ratingSum`/`ratingCount` on the
   seller's public profile, which the rules check (`getAfter`, exact +1 and +stars). The seller is notified.
   Profiles show the average, so no list of ratings has to be read.
@@ -316,7 +332,33 @@ their owner. A rating can be created only by the buyer the seller chose, on a so
   (at most 500), so hearts need no query per card. A heart flips at once and flips back if the save fails.
 - **Preview before posting** reuses the grid card, so the seller sees exactly what buyers will see.
 - **Edit keeps photos** unless the seller changes them (no re-upload). A sold listing cannot be edited.
-- **Deferred to Phase 6 (Messaging):** "Message seller" on the detail screen.
+- **Added in Phase 6:** "Message seller" on the detail screen.
+
+### Phase 6 (Messaging) decisions
+
+- **One chat per item and person.** The id is `{contextType}_{contextId}_{requesterUid}`, so opening
+  "Message" again finds the same chat without a query, and two chats about the same item cannot appear.
+- **A chat is created together with its first message** in one batch. Empty chats never show up in the
+  Inbox, and the rules can check that the first message really exists (`existsAfter`).
+- **Every unread increment is tied to a real message.** The chat stores `lastMessageId`; a new message must be
+  that id and must not exist yet, so the unread count cannot be raised without sending something.
+- **Opening a chat resets my unread count** and writes `viewing.{me}` (fresh for 5 minutes). It is a
+  best-effort hint for Feature 8 to skip a notification while the person is reading that chat.
+- **The first message of a new chat shows at once, even offline.** The messages listener reads only from
+  the local cache while the chat itself is not on the server yet (otherwise the server listener is refused,
+  because the rules read the chat to check the participants), then switches to the server listener and stays there.
+- **Meetups** use the fixed campus places and must start in the future; the time picker follows the phone's
+  12/24-hour setting and the dates are shown in the phone's time zone. "Add to calendar" opens the calendar app
+  with the place and a one-hour slot; no calendar permission is needed.
+- **Claim approval posts a system message** in the claimant's chat about the post. It is best effort: if
+  it cannot be sent, the approval still counts and the claimant still gets the notification.
+- **Admins cannot read chats.** A chat report stores the chat id; Feature 9 attaches the evidence.
+- **The chat stores a 96 px thumbnail** of the item (at most 12,000 characters) so the Inbox needs no extra reads.
+- **No ternary operators in the rules.** The Firestore emulator crashes on `cond ? a : b` when `cond` is an
+  error, which left the rules tests hanging, so the rules use `&&`/`||` and `removeAll` instead.
+- **Build fix:** Kotlin inlines `BuildConfig` constants, so switching `-Pbackend` did not always recompile. The
+  `-P` options are now inputs of the Kotlin compile tasks.
+- **The keyboard pushes the chat input up**: when the bottom bar is hidden, the activity pads for the keyboard.
 
 ## Known limitations
 
@@ -325,8 +367,11 @@ their owner. A rating can be created only by the buyer the seller chose, on a so
 - Reset emails are not really sent by the emulator. The links appear in the emulator terminal / Emulator UI.
 - No admin screens yet: notices and events are created via the seed button or the Emulator UI.
 - Landscape uses the same bottom bar as portrait (no navigation rail), so lists show less content in landscape.
-- Lost & Found: no "Message the poster" yet (Phase 6), and match suggestions only look at the 50 newest posts of the other type.
-- Marketplace: no "Message seller" yet (Phase 6), no text search inside the Market tab (Global Search comes in Phase 7),
+- Lost & Found: match suggestions only look at the 50 newest posts of the other type.
+- Marketplace: no text search inside the Market tab (Global Search comes in Phase 7),
   a rating cannot be edited or removed, and ratings have no written list on the profile (only the average and count).
+- Messaging: no blocking, typing indicators, read ticks or message deletion; only text and meetups (no photos).
+  A chat started offline shows its messages from the phone's cache until it reaches the server. If the claim
+  approval's chat message cannot be sent (for example offline for a long time), only the notification remains.
 - No push notifications. The Notices and Events lists still load the whole (small) collection so that
   search and chips can filter on the device; pagination is used for the new, larger lists.

@@ -9,6 +9,7 @@ sealed interface Destination {
     data class PublicProfile(val uid: String) : Destination
     data class LostFound(val id: String) : Destination
     data class Listing(val id: String) : Destination
+    data class Chat(val id: String) : Destination
 }
 
 /**
@@ -26,6 +27,7 @@ object RouteResolver {
             Routes.PROFILE -> id?.let { Destination.PublicProfile(it) }
             Routes.LOST_FOUND -> id?.let { Destination.LostFound(it) }
             Routes.LISTING -> id?.let { Destination.Listing(it) }
+            Routes.CHAT -> id?.let { Destination.Chat(it) }
             else -> null
         }
     }

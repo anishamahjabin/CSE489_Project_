@@ -16,6 +16,17 @@ class RouteResolverTest {
     }
 
     @Test
+    fun itemAndChatRoutes_resolveToTheirScreens() {
+        assertEquals(Destination.LostFound("p1"), RouteResolver.resolve(Routes.LOST_FOUND, mapOf(Routes.ARG_ID to "p1")))
+        assertEquals(Destination.Listing("l1"), RouteResolver.resolve(Routes.LISTING, mapOf(Routes.ARG_ID to "l1")))
+        assertEquals(
+            Destination.Chat("listing_l1_u1"),
+            RouteResolver.resolve(Routes.CHAT, mapOf(Routes.ARG_ID to "listing_l1_u1"))
+        )
+        assertNull(RouteResolver.resolve(Routes.CHAT, emptyMap()))
+    }
+
+    @Test
     fun idIsTrimmed() {
         assertEquals(Destination.Notice("n1"), RouteResolver.resolve(Routes.NOTICE, mapOf(Routes.ARG_ID to " n1 ")))
     }

@@ -5,7 +5,9 @@ import com.campusconnect.app.R
 import com.campusconnect.app.data.model.Claim
 import com.campusconnect.app.data.model.LostFoundPost
 import com.campusconnect.app.data.model.PublicProfile
+import com.campusconnect.app.data.model.Chat
 import com.campusconnect.app.testutil.FakeAuthRepository
+import com.campusconnect.app.testutil.FakeChatRepository
 import com.campusconnect.app.testutil.FakeLostFoundRepository
 import com.campusconnect.app.testutil.FakeUserRepository
 import com.campusconnect.app.testutil.MainDispatcherRule
@@ -28,6 +30,7 @@ class LostFoundDetailViewModelTest {
 
     private val repository = FakeLostFoundRepository(currentUid = "me")
     private val users = FakeUserRepository()
+    private val chats = FakeChatRepository(currentUid = "me")
 
     private val foundByOther = LostFoundPost(
         id = "found", type = LostFoundPost.TYPE_FOUND, title = "Black wallet", category = "Wallet",
@@ -47,7 +50,7 @@ class LostFoundDetailViewModelTest {
     }
 
     private fun viewModel(postId: String) = LostFoundDetailViewModel(
-        SavedStateHandle(mapOf(Router.ARG_POST_ID to postId)), repository, users, FakeAuthRepository(currentUserId = "me")
+        SavedStateHandle(mapOf(Router.ARG_POST_ID to postId)), repository, users, FakeAuthRepository(currentUserId = "me"), chats
     )
 
     private fun detail(vm: LostFoundDetailViewModel) = (vm.state.value as UiState.Success).data
@@ -64,7 +67,8 @@ class LostFoundDetailViewModelTest {
     @Test fun lostPostsCannotBeClaimed() {
         repository.currentUid = "someone-else"
         val vm = LostFoundDetailViewModel(
-            SavedStateHandle(mapOf(Router.ARG_POST_ID to "lost")), repository, users, FakeAuthRepository(currentUserId = "someone-else")
+            SavedStateHandle(mapOf(Router.ARG_POST_ID to "lost")), repository, users,
+            FakeAuthRepository(currentUserId = "someone-else"), chats
         )
         assertFalse(detail(vm).canClaim)
     }
@@ -107,6 +111,33 @@ class LostFoundDetailViewModelTest {
         assertEquals(Claim.STATUS_APPROVED, detail(vm).claims.single().status)
         assertEquals(R.string.lf_claim_approved_message, vm.message.value?.getContentIfNotHandled())
         assertEquals(emptyList<Any>(), vm.matches.value) // returned posts show no suggestions
+
+        // The claimant gets a "claim approved" message in the conversation about this post.
+        val start = chats.claimApprovals.single()
+        assertEquals(Chat.CONTEXT_LOST_FOUND, start.contextType)
+        assertEquals("found", start.contextId)
+        assertEquals("arif", start.requesterUid)
+        assertEquals("Arif", start.requesterName)
+        assertEquals("me", start.ownerUid)
+    }
+
+    @Test fun rejectingAClaim_postsNoChatMessage() {
+        repository.posts["found"] = foundByOther.copy(ownerUid = "me", status = LostFoundPost.STATUS_CLAIM_PENDING)
+        repository.claims["found"] = mutableMapOf("arif" to Claim(claimantUid = "arif", status = Claim.STATUS_PENDING))
+        val vm = viewModel("found")
+        vm.decideClaim("arif", approve = false)
+        assertEquals(Claim.STATUS_REJECTED, detail(vm).claims.single().status)
+        assertTrue(chats.claimApprovals.isEmpty())
+    }
+
+    @Test fun approvalStillSucceeds_whenTheChatMessageCannotBeSent() {
+        repository.posts["found"] = foundByOther.copy(ownerUid = "me")
+        repository.claims["found"] = mutableMapOf("arif" to Claim(claimantUid = "arif", status = Claim.STATUS_PENDING))
+        chats.failWith = IOException("offline")
+        val vm = viewModel("found")
+        vm.decideClaim("arif", approve = true)
+        assertEquals(Claim.STATUS_APPROVED, detail(vm).claims.single().status)
+        assertEquals(R.string.lf_claim_approved_message, vm.message.value?.getContentIfNotHandled())
     }
 
     @Test fun othersCannotDecideOrDelete() {
