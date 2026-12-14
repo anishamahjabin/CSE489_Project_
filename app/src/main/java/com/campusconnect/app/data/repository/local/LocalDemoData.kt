@@ -23,6 +23,7 @@ internal object LocalDemoData {
 
     const val STUDENT_1 = "demo-student-1"
     const val STUDENT_2 = "demo-student-2"
+    const val STUDENT_3 = "demo-student-3"
     const val ADMIN = "demo-admin"
 
     fun accounts(): List<User> {
@@ -36,6 +37,11 @@ internal object LocalDemoData {
             User(
                 uid = STUDENT_2, name = "Arif Hossain", studentId = "22021-1-60-002",
                 department = "Business Administration", email = "student2@campus.edu",
+                role = Constants.ROLE_STUDENT, createdAt = now
+            ),
+            User(
+                uid = STUDENT_3, name = "Tanvir Ahmed", studentId = "22021-1-60-003",
+                department = "Electrical & Electronic Engineering", email = "student3@campus.edu",
                 role = Constants.ROLE_STUDENT, createdAt = now
             ),
             User(

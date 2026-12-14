@@ -115,6 +115,13 @@ service cloud.firestore {
       return /databases/$(database)/documents/events/$(eventId)/registrations/$(request.auth.uid);
     }
 
+    // users/{uid}.notificationPrefs: up to four on/off switches.
+    function validNotificationPrefs(prefs) {
+      return prefs is map
+        && prefs.keys().hasOnly(['messages', 'events', 'announcements', 'lostFound'])
+        && prefs.values().hasOnly([true, false]);
+    }
+
     // ---------- users/{uid}: PRIVATE profile (email, student ID, role, suspended) ----------
     match /users/{uid} {
       // Only the user themself and admins can read it.
@@ -127,12 +134,16 @@ service cloud.firestore {
         && request.resource.data.role == 'student'
         && request.resource.data.get('suspended', false) == false;
 
-      // The user may change only name and department (so role, studentId, email and
-      // suspended can never be changed by them). Admins may change only "suspended",
-      // and never on their own profile.
+      // The user may change only name, department, their notification switches and the
+      // "announcements seen" time (so role, studentId, email and suspended can never be
+      // changed by them). Admins may change only "suspended": never on their own profile
+      // and never on another admin's.
       allow update: if (isOwner(uid) && isActive()
-          && changedKeys().hasOnly(['name', 'department']))
+          && changedKeys().hasOnly(['name', 'department', 'notificationPrefs', 'lastAnnouncementsSeenAt'])
+          && (!('notificationPrefs' in changedKeys()) || validNotificationPrefs(request.resource.data.notificationPrefs))
+          && (!('lastAnnouncementsSeenAt' in changedKeys()) || request.resource.data.lastAnnouncementsSeenAt == request.time))
         || (isAdmin() && uid != request.auth.uid
+          && resource.data.get('role', 'student') != 'admin'
           && changedKeys().hasOnly(['suspended'])
           && request.resource.data.suspended is bool);
 
@@ -634,12 +645,15 @@ service cloud.firestore {
 
       // Any active user may notify another user, but only in their own name
       // (fromUid == caller), unread, stamped with the server time, and size-limited.
+      // Students may send only message / claim / rating; the admin types (event_update,
+      // warning, report_resolved) come only from admins.
       allow create: if isActive()
         && request.resource.data.keys().hasOnly(['type', 'title', 'body', 'route', 'args', 'read', 'createdAt', 'fromUid'])
         && request.resource.data.fromUid == request.auth.uid
         && request.resource.data.read == false
         && request.resource.data.createdAt == request.time
-        && isText(request.resource.data.type, 40)
+        && (request.resource.data.type in ['message', 'claim', 'rating']
+          || (isAdmin() && request.resource.data.type in ['event_update', 'warning', 'report_resolved']))
         && isText(request.resource.data.title, 120)
         && isText(request.resource.data.body, 500)
         && isText(request.resource.data.route, 40)
@@ -655,9 +669,13 @@ service cloud.firestore {
       allow get: if isAdmin() || (signedIn() && reportId.split('_')[0] == request.auth.uid);
       allow list: if isAdmin();
 
+      // Created once by the reporter, with the deterministic id and status "open".
+      // A chat report may carry "evidence": the last messages, copied by the reporter's app,
+      // so admins never need read access to chats.
       allow create: if isActive()
         && reportId == request.auth.uid + '_' + request.resource.data.targetType + '_' + request.resource.data.targetId
-        && request.resource.data.keys().hasOnly(['targetType', 'targetId', 'targetOwnerUid', 'reason', 'details', 'reporterUid', 'status', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['targetType', 'targetId', 'targetOwnerUid', 'reason', 'details', 'reporterUid', 'status', 'createdAt', 'evidence'])
+        && (!('evidence' in request.resource.data) || (request.resource.data.evidence is list && request.resource.data.evidence.size() <= 20))
         && request.resource.data.reporterUid == request.auth.uid
         && request.resource.data.targetType in ['listing', 'lostFound', 'user', 'chat']
         && request.resource.data.reason in ['spam', 'scam', 'prohibited', 'offensive', 'other']
@@ -667,9 +685,30 @@ service cloud.firestore {
         && request.resource.data.status == 'open'
         && request.resource.data.createdAt == request.time;
 
-      // Only admins handle reports (Feature 9).
-      allow update: if isAdmin() && changedKeys().hasOnly(['status', 'resolvedBy', 'resolvedAt', 'action']);
+      // Only admins handle reports: the decision, who made it, when, and an optional note.
+      allow update: if isAdmin()
+        && changedKeys().hasOnly(['status', 'action', 'handledBy', 'handledAt', 'note'])
+        && request.resource.data.status in ['open', 'dismissed', 'resolved']
+        && request.resource.data.handledBy == request.auth.uid
+        && request.resource.data.handledAt == request.time
+        && isText(request.resource.data.get('note', ''), 500);
       allow delete: if false;
+    }
+
+    // ---------- adminLogs/{logId}: what admins did (Feature 9) ----------
+    // Written by the acting admin in their own name; readable by admins; never changed.
+    match /adminLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['adminUid', 'adminName', 'action', 'targetType', 'targetId', 'note', 'createdAt'])
+        && request.resource.data.adminUid == request.auth.uid
+        && isText(request.resource.data.adminName, 100)
+        && isText(request.resource.data.action, 40)
+        && isText(request.resource.data.targetType, 40)
+        && isText(request.resource.data.targetId, 200)
+        && isText(request.resource.data.note, 500)
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
     }
   }
 }

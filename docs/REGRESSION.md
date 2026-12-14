@@ -99,6 +99,21 @@ Mark each line ✅ or ❌ in the commit message or AI_USAGE notes when something
 - [ ] Lost & Found tab: the place chip opens the shared filter sheet (category and place)
 - [ ] Rotation keeps the query, scope, filters and results; airplane mode shows cached results or an error with Retry
 
+## Feature 8: Notifications (Home bell)
+- [ ] First login on Android 13+: the "Stay in the loop" sheet; Allow shows Android's prompt; Don't allow shows a Snackbar with Settings; never asked again
+- [ ] `npm run seed`, log in as Arif (student2): bell badge 4+; the center lists message, claim, rating and warning items, unread in bold with a dot
+- [ ] Tap an item: it turns read and opens its chat / post / profile / listing; Back returns to the center
+- [ ] Swipe an item away: "Notification removed"; it is gone after a refresh. TalkBack: the row has a "Dismiss" action
+- [ ] Mark all as read (toolbar): no bold rows; the badge disappears on Home
+- [ ] App open on Home as Nadia, run `npm run notify`: banner "Arif Hossain: Test message…" with View; the badge goes up
+- [ ] Open that chat and run `npm run notify` again: no banner
+- [ ] Press Home (app in background), run `npm run notify`: a system notification in Messages; tapping it opens the chat, Back goes to the Inbox
+- [ ] Profile → Notification settings: turn Messages off, background the app, `npm run notify`: no system notification (the item is still in the center)
+- [ ] Register for an event that starts in more than 1 hour: `adb shell dumpsys jobscheduler | findstr campusconnect` lists a job; cancel the registration: it is gone
+- [ ] Log in as Arif after the seed: a reminder for "Career fair preparation workshop" is scheduled (fires 1 hour before it starts)
+- [ ] Log out: the status bar notifications disappear and no banner appears for the old account
+- [ ] Rotation on the center and the settings keeps the list and the switches
+
 ## Cross-cutting
 - [ ] Airplane mode: lists show the cached data or an error with Retry; no crash
 - [ ] Rotate on every screen: no crash, input kept

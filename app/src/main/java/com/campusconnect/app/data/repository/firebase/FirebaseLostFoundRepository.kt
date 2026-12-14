@@ -154,7 +154,7 @@ class FirebaseLostFoundRepository(
                 FIELD_STATUS to LostFoundPost.STATUS_CLAIM_PENDING,
                 FIELD_UPDATED_AT to FieldValue.serverTimestamp()
             ))
-            .addNotification(firestore, uid, post.ownerUid, AppNotification.Types.CLAIM_RECEIVED,
+            .addNotification(firestore, uid, post.ownerUid, AppNotification.Types.CLAIM,
                 text.title, text.body, Routes.LOST_FOUND, mapOf(Routes.ARG_ID to post.id))
             .commit().awaitOrQueuedOffline()
     }
@@ -182,7 +182,7 @@ class FirebaseLostFoundRepository(
             "decidedAt" to FieldValue.serverTimestamp()
         ))
         val text = if (approve) texts.claimApproved(post.title) else texts.claimRejected(post.title)
-        val type = if (approve) AppNotification.Types.CLAIM_APPROVED else AppNotification.Types.CLAIM_REJECTED
+        val type = AppNotification.Types.CLAIM
         batch.addNotification(firestore, ownerUid, claimantUid, type, text.title, text.body,
             Routes.LOST_FOUND, mapOf(Routes.ARG_ID to post.id))
     }

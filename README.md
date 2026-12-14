@@ -25,6 +25,7 @@ students about a post or listing, with meetup proposals, and search everything f
 | **Marketplace** | Grid of listings (2 columns, 3 on wide screens), 20 per page, with category chips, a filter sheet (price range, condition, "show reserved and sold") and sort (newest, price low→high, high→low); all filtering and sorting run on the server. Sell with title, description, price in ৳, negotiable, condition, category, meetup spots and up to 3 photos, with a **preview** before posting. Detail: photos, price, tags, safety tip, meetup spots, seller card and **Message seller**. Hearts save items ("Saved items" on the profile, with Undo). The seller reserves, marks sold (choosing the buyer) or deletes; the buyer then **rates the seller once** (1–5 stars + comment), and the rating shows on the seller's public profile. Home shows the latest listings; profiles show "Selling now". |
 | **Messaging** | One conversation per item and person, started from a Lost & Found post ("Message") or a listing ("Message seller"). **Inbox** tab with the newest conversations first, unread counts in bold and a badge on the tab (99+). Chat: item header (tap to open the item), messages grouped by day, sending shows a clock until the server has the message, Retry when sending fails, older messages load when scrolling up. **Meetup proposals** (campus place + date and time in the future): the other person accepts or declines, and an accepted meetup can be added to the calendar. Approving a Lost & Found claim posts a system message in the claimant's chat. Chats can be reported. Works offline (messages wait and send later). |
 | **Search & Filters** | **Global search** from the Home search bar (and the search icon on the Market and Lost & Found tabs): scope chips All \| Notices \| Events \| Lost & Found \| Market, results ranked by relevance with the matched words in bold, sections of 3 with "See all" for All, 20 at a time for one scope. Lost & Found and Market scopes have the same **filter sheets** as their tabs (type, category, place; price, condition, availability) and a sort for the Market (best match, newest, price). **Recent searches** stay on the phone, with Clear. The Notices and Events lists also keep their own search box and category chips. Query, scope and filters survive rotation. |
+| **Notifications** | **Bell with an unread badge** on Home (unread items + new notices, from count queries). **Notification center**: new announcements, then my notifications (messages, claims, ratings, event changes, admin warnings, report results), unread in bold with a dot, tap to open the right screen, **swipe to dismiss**, **Mark all as read**, 20 per page. While the app is open a new notification shows as an **in-app banner** (nothing for the chat on screen); in the background it becomes a **system notification** in one of four channels (Messages, Events, Announcements, Lost & Found) that opens the right screen with a sensible Back. **Event reminders** 1 hour before every event you registered for (WorkManager). **Notification settings** (Profile) with one switch per channel and a shortcut to Android's settings. Android 13+ asks for permission once, after an explanation sheet. |
 | **Quality** | Loading / empty / error-with-Retry states on every data screen, no crash offline (Firestore offline cache), all text in `strings.xml`, 48dp touch targets, content descriptions on icons, rotation-safe. |
 
 ---
@@ -99,12 +100,13 @@ The app finds the emulator at `10.0.2.2`, which is how the Android emulator reac
 
 ### Tests
 
-- `.\gradlew.bat testDebugUnitTest`: 242 JUnit tests (validation, search engine and recent searches,
+- `.\gradlew.bat testDebugUnitTest`: 272 JUnit tests (validation, search engine and recent searches,
+  notification formatting, routing and preferences, reminder timing and reconciling,
   password hashing, date formats, image size maths, ratings, routes, report ids, posting policy, match
   scoring, post and price validation, price formatting, paging, the chat timeline, and the Lost & Found,
-  Marketplace, Inbox, Chat and Search ViewModels with fake repositories and MockK).
+  Marketplace, Inbox, Chat, Search and Notifications ViewModels with fake repositories and MockK).
 - Firestore rules: `cd firebase`, `npm install` once, then `npm run test:rules`. It starts its own
-  Firestore emulator on port 8180 (so it can run next to the app's emulators) and runs 85 cases
+  Firestore emulator on port 8180 (so it can run next to the app's emulators) and runs 111 cases
   with `@firebase/rules-unit-testing`.
 
 ---
@@ -386,6 +388,41 @@ System messages are allowed only from a post's owner, on a Lost & Found chat, af
 - **Recent searches** (8, newest first, case-insensitive duplicates removed) are stored on the phone only,
   separately for each account, and are saved when the user presses Search or opens a result.
 
+### Phase 8 (Notifications) decisions
+
+- **One app-wide listener** (`notifications/NotificationWatcher`): my unread items created after the session
+  started, at most 20, newest first. It starts in `MainActivity` (after login and on every app start;
+  repeated calls do nothing) and stops on logout (`AppContainer.endSession`, which also cancels reminders,
+  leaves the FCM topic and clears the status bar). Items are written by the action that causes them (a message,
+  a claim, a rating, an admin decision), so no server code is needed.
+- **Foreground or background** is decided by `ForegroundTracker` (activity callbacks, no extra library).
+  Foreground: a Snackbar banner with "View". Background with the process alive: a system notification, if the
+  matching switch is on. The chat on screen (`ChatPresence`) gets neither, and opening a chat clears its
+  notification. Messages of one chat share a tag, so a new one replaces the old one.
+- **Taps rebuild the task** with `TaskStackBuilder` and an immutable `PendingIntent`; `MainActivity` reads the
+  route from the Intent extras, selects the matching tab (Inbox for chats, Market for listings, Home for
+  events and notices) and opens the screen on top, so Back returns to that tab.
+- **Badge = unread items + notices since `users/{uid}.lastAnnouncementsSeenAt`**, both from `count()`
+  aggregate queries (no documents downloaded). Opening the center marks the announcements as seen; they stay
+  listed as new for that visit. A user without the field counts notices since their account was created.
+- **Preferences** live in `users/{uid}.notificationPrefs` (missing = on) and only control system
+  notifications; everything still appears in the center. Claims and ratings use the Lost & Found switch;
+  admin warnings and report results use Announcements.
+- **Reminders**: one unique WorkManager job per event (`event_reminder_{eventId}`, REPLACE), 1 hour before the
+  start, skipped when that moment has passed. `ReminderReconciler` runs at every app start for the next 50
+  upcoming events (one registration read each), so a registration made or cancelled on another phone, or a
+  moved event, is fixed; the worker also re-checks the event before it notifies.
+- **FCM**: the app subscribes to the `announcements` topic after login (and leaves it on logout or when the
+  Announcements switch is off), inside try/catch because the emulators and the demo project have no FCM;
+  `firebase_messaging_auto_init_enabled` is off so no token is requested at start. A test push can be sent from
+  the Firebase console (Messaging → topic `announcements`, optional data key `noticeId`) once a real
+  `google-services.json` is used. Sending pushes automatically (for example to a CLOSED app when someone
+  messages you) needs a server or Cloud Functions (Blaze plan), which is out of scope.
+- **Permission**: Android 13+ asks once, after the first login, behind an explanation sheet; if denied, a
+  Snackbar points to Android's settings, and Notification settings shows a card while notifications are blocked.
+- **Demo without a second phone**: `npm run notify` (in `firebase/`) drops a test message notification into
+  Nadia's inbox (`npm run notify -- student2` for Arif).
+
 ## Known limitations
 
 - Without `google-services.json`, the app only works while the PC emulators are running. A phone also has to be on the same Wi-Fi.
@@ -401,5 +438,9 @@ System messages are allowed only from a post's owner, on a Lost & Found chat, af
 - Search: only the 200 newest documents of each kind (and only upcoming events) are searched, matching is
   by words and word starts (no typo tolerance or synonyms), and opening Search with "All" reads up to
   800 documents including thumbnails. See the Phase 7 decisions for what production would use.
-- No push notifications. The Notices and Events lists still load the whole (small) collection so that
+- Notifications reach the phone only while the app process is alive (the listener) or through a topic push
+  sent by hand from the Firebase console; automatic push to a closed app needs Cloud Functions (paid).
+  "New since this session" uses the phone's clock, so a phone with a wrong clock may miss or repeat a banner
+  (the center is always right). Reminders are scheduled only for the next 50 upcoming events.
+- The Notices and Events lists still load the whole (small) collection so that
   search and chips can filter on the device; pagination is used for the new, larger lists.

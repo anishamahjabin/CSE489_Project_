@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Section title in the notification center ("New announcements", "Activity"). -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/textHeader"
+    style="@style/Widget.CampusConnect.SectionTitle"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/screen_margin"
+    android:paddingTop="@dimen/space_md"
+    android:paddingBottom="@dimen/space_xs"
+    tools:text="New announcements" />

@@ -1,5 +1,7 @@
 package com.campusconnect.app.data.repository.firebase
 
+import android.util.Log
+import com.campusconnect.app.data.model.NotificationPrefs
 import com.campusconnect.app.data.model.PublicProfile
 import com.campusconnect.app.data.model.User
 import com.campusconnect.app.data.repository.UserRepository
@@ -8,6 +10,9 @@ import com.google.android.gms.tasks.Task
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -66,8 +71,33 @@ class FirebaseUserRepository(private val firestore: FirebaseFirestore) : UserRep
         if (changes.isNotEmpty()) ref.update(changes).await()
     }
 
+    override suspend fun getNotificationPrefs(uid: String): NotificationPrefs {
+        val snapshot = users.document(uid).get().await()
+        return NotificationPrefs.fromMap(snapshot.get(FIELD_NOTIFICATION_PREFS) as? Map<*, *>)
+    }
+
+    /** Waits for the server only briefly: offline, the change is queued and sent later. */
+    override suspend fun setNotificationPrefs(uid: String, prefs: NotificationPrefs) {
+        users.document(uid).update(FIELD_NOTIFICATION_PREFS, prefs.toMap()).awaitOrQueuedOffline()
+    }
+
+    /** One small document; the listener stops when the collector stops (callbackFlow). */
+    override fun observeUser(uid: String): Flow<User?> = callbackFlow {
+        val registration = users.document(uid).addSnapshotListener { snapshot, error ->
+            if (error != null) {
+                Log.w(TAG, "Profile listener stopped (${error.code})")
+                close()
+                return@addSnapshotListener
+            }
+            trySend(snapshot?.toObject(User::class.java))
+        }
+        awaitClose { registration.remove() }
+    }
+
     private companion object {
+        const val TAG = "UserRepository"
         const val FIELD_VERIFIED = "verified"
+        const val FIELD_NOTIFICATION_PREFS = "notificationPrefs"
     }
 }
 

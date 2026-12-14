@@ -1,7 +1,7 @@
 // Rules tests: notifications and reports (shared by Lost & Found, Marketplace and Messaging).
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { addDoc, collection, doc, getDoc, getDocs, setDoc, updateDoc } from 'firebase/firestore';
+import { addDoc, collection, doc, getDoc, getDocs, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { ADMIN, ALICE, BOB, SAM, createEnv, dbAs, notification, report, seedBase } from './helpers.mjs';
 
 let env;
@@ -80,7 +80,9 @@ describe('reports', () => {
     await assertFails(getDocs(collection(dbAs(env, BOB), 'reports')));
     await assertSucceeds(getDocs(collection(dbAs(env, ADMIN), 'reports')));
     await assertFails(updateDoc(doc(dbAs(env, ALICE), 'reports', idFor(ALICE)), { status: 'resolved' }));
-    await assertSucceeds(updateDoc(doc(dbAs(env, ADMIN), 'reports', idFor(ALICE)), { status: 'resolved' }));
+    await assertSucceeds(updateDoc(doc(dbAs(env, ADMIN), 'reports', idFor(ALICE)), {
+      status: 'resolved', action: 'dismiss', handledBy: ADMIN, handledAt: serverTimestamp(), note: '',
+    }));
   });
 
   it('a suspended user cannot report', async () => {

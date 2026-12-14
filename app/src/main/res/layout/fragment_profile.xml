@@ -101,6 +101,27 @@
                     app:icon="@drawable/ic_favorite_border" />
             </LinearLayout>
 
+            <!-- Notification switches; the admin area (admins only, shown in code). -->
+            <Button
+                android:id="@+id/buttonNotificationSettings"
+                style="@style/Widget.CampusConnect.Button.Tonal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_sm"
+                android:text="@string/title_notification_settings"
+                app:icon="@drawable/ic_notifications" />
+
+            <Button
+                android:id="@+id/buttonAdmin"
+                style="@style/Widget.CampusConnect.Button.Tonal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_md"
+                android:text="@string/title_admin_dashboard"
+                android:visibility="gone"
+                app:icon="@drawable/ic_shield"
+                tools:visibility="visible" />
+
             <!-- Editable: name and department -->
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.CampusConnect.Card.Outlined"

@@ -52,6 +52,44 @@
                         tools:text="Good morning, Ayesha" />
                 </LinearLayout>
 
+                <!-- Notification bell with the unread badge (count queries; hidden at 0). -->
+                <FrameLayout
+                    android:id="@+id/buttonNotifications"
+                    android:layout_width="@dimen/touch_target"
+                    android:layout_height="@dimen/touch_target"
+                    android:layout_marginStart="@dimen/space_sm"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:contentDescription="@string/cd_open_notifications"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:layout_width="@dimen/icon_medium"
+                        android:layout_height="@dimen/icon_medium"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_notifications"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+
+                    <TextView
+                        android:id="@+id/textBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="6dp"
+                        android:layout_marginEnd="4dp"
+                        android:background="@drawable/bg_badge_dot"
+                        android:gravity="center"
+                        android:importantForAccessibility="no"
+                        android:minWidth="18dp"
+                        android:paddingHorizontal="4dp"
+                        android:textAppearance="?attr/textAppearanceLabelSmall"
+                        android:textColor="?attr/colorOnError"
+                        android:visibility="gone"
+                        tools:text="3"
+                        tools:visibility="visible" />
+                </FrameLayout>
+
                 <TextView
                     android:id="@+id/buttonAvatar"
                     android:layout_width="@dimen/touch_target"

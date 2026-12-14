@@ -30,7 +30,7 @@ function claimBatch(db, uid, name, { withClaim = true, withStatus = true } = {})
   const batch = writeBatch(db);
   if (withClaim) batch.set(doc(db, 'lostFound', 'found1', 'claims', uid), claim(uid, name));
   if (withStatus) batch.update(doc(db, 'lostFound', 'found1'), { status: 'claim_pending', updatedAt: serverTimestamp() });
-  batch.set(doc(collection(db, 'notifications', ALICE, 'items')), notification(uid, { type: 'claim_received', route: 'lostFound' }));
+  batch.set(doc(collection(db, 'notifications', ALICE, 'items')), notification(uid, { type: 'claim', route: 'lostFound' }));
   return batch.commit();
 }
 
@@ -180,7 +180,7 @@ describe('lost & found claims', () => {
     const batch = writeBatch(owner);
     batch.update(doc(owner, 'lostFound', 'found1', 'claims', BOB), { status: 'approved', decidedAt: serverTimestamp() });
     batch.update(doc(owner, 'lostFound', 'found1'), { status: 'returned', updatedAt: serverTimestamp() });
-    batch.set(doc(collection(owner, 'notifications', BOB, 'items')), notification(ALICE, { type: 'claim_approved', route: 'lostFound' }));
+    batch.set(doc(collection(owner, 'notifications', BOB, 'items')), notification(ALICE, { type: 'claim', route: 'lostFound' }));
     await assertSucceeds(batch.commit());
   });
 
@@ -202,7 +202,7 @@ describe('lost & found claims', () => {
     const owner = dbAs(env, ALICE);
     const batch = writeBatch(owner);
     batch.update(doc(owner, 'lostFound', 'found1', 'claims', BOB), { status: 'rejected', decidedAt: serverTimestamp() });
-    batch.set(doc(collection(owner, 'notifications', BOB, 'items')), notification(ALICE, { type: 'claim_rejected', route: 'lostFound' }));
+    batch.set(doc(collection(owner, 'notifications', BOB, 'items')), notification(ALICE, { type: 'claim', route: 'lostFound' }));
     batch.update(doc(owner, 'lostFound', 'found1'), { status: 'returned', updatedAt: serverTimestamp() });
     await assertSucceeds(batch.commit());
   });

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification settings: one switch per channel + a shortcut to Android's settings. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ScrollView
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_margin">
+
+            <!-- Shown when Android blocks notifications for the app (permission denied or turned off). -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardBlocked"
+                style="@style/Widget.CampusConnect.Card.Tonal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_md"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="@dimen/space_md"
+                    android:text="@string/notifications_blocked"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="?attr/colorOnSurface" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                style="@style/Widget.CampusConnect.Meta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_sm"
+                android:text="@string/notification_settings_intro" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchMessages"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target"
+                android:text="@string/channel_messages" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchEvents"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target"
+                android:text="@string/pref_events" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchAnnouncements"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target"
+                android:text="@string/pref_announcements" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchLostFound"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target"
+                android:text="@string/pref_lost_found" />
+
+            <Button
+                android:id="@+id/buttonSystemSettings"
+                style="@style/Widget.CampusConnect.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/action_system_notification_settings"
+                app:icon="@drawable/ic_settings" />
+        </LinearLayout>
+    </ScrollView>
+
+    <include
+        android:id="@+id/stateView"
+        layout="@layout/view_state" />
+</FrameLayout>

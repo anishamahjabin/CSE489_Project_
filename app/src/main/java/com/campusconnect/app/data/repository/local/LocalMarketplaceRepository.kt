@@ -118,7 +118,7 @@ class LocalMarketplaceRepository(
                 .put("updatedAt", System.currentTimeMillis())
             if (buyer != null) {
                 val text = texts.listingSold(listing.title, listing.sellerName)
-                LocalNotifications.add(data, uid, buyer.uid, AppNotification.Types.LISTING_SOLD,
+                LocalNotifications.add(data, uid, buyer.uid, AppNotification.Types.RATING,
                     text.title, text.body, Routes.LISTING, mapOf(Routes.ARG_ID to listing.id))
             }
         }
@@ -205,7 +205,7 @@ class LocalMarketplaceRepository(
             seller?.put("ratingSum", seller.optLong("ratingSum") + stars)
                 ?.put("ratingCount", seller.optLong("ratingCount") + 1)
             val text = texts.ratingReceived(listing.title, userName(data, uid), stars)
-            LocalNotifications.add(data, uid, listing.sellerUid, AppNotification.Types.RATING_RECEIVED,
+            LocalNotifications.add(data, uid, listing.sellerUid, AppNotification.Types.RATING,
                 text.title, text.body, Routes.PROFILE, mapOf(Routes.ARG_ID to listing.sellerUid))
         }
     }

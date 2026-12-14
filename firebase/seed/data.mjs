@@ -17,6 +17,11 @@ export const ACCOUNTS = [
     key: 'student2', email: 'student2@campus.edu', name: 'Arif Hossain', role: 'student',
     studentId: '22021-1-60-002', department: 'Business Administration',
   },
+  // The account to suspend in the admin demo (and the target of the seeded user report).
+  {
+    key: 'student3', email: 'student3@campus.edu', name: 'Tanvir Ahmed', role: 'student',
+    studentId: '22021-1-60-003', department: 'Electrical & Electronic Engineering',
+  },
 ];
 
 /**

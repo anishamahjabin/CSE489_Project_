@@ -143,7 +143,7 @@ class FirebaseMarketplaceRepository(
         ))
         if (buyer != null) {
             val text = texts.listingSold(listing.title, listing.sellerName)
-            batch.addNotification(firestore, uid, buyer.uid, AppNotification.Types.LISTING_SOLD,
+            batch.addNotification(firestore, uid, buyer.uid, AppNotification.Types.RATING,
                 text.title, text.body, Routes.LISTING, mapOf(Routes.ARG_ID to listing.id))
         }
         batch.commit().awaitOrQueuedOffline()
@@ -238,7 +238,7 @@ class FirebaseMarketplaceRepository(
                 "lastRatingId" to ratingId
             ))
             tx.set(NotificationWrites.newItem(firestore, listing.sellerUid), NotificationWrites.data(
-                uid, AppNotification.Types.RATING_RECEIVED, text.title, text.body,
+                uid, AppNotification.Types.RATING, text.title, text.body,
                 Routes.PROFILE, mapOf(Routes.ARG_ID to listing.sellerUid)
             ))
         }.await()

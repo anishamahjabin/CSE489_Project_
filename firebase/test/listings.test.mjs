@@ -32,7 +32,7 @@ function ratingBatch(db, uid, { stars = 4, sum = stars, count = 1, listingId = '
   if (withProfile) {
     batch.update(doc(db, 'publicProfiles', ALICE), { ratingSum: sum, ratingCount: count, lastRatingId: ratingId });
   }
-  batch.set(doc(collection(db, 'notifications', ALICE, 'items')), notification(uid, { type: 'rating_received', route: 'profile' }));
+  batch.set(doc(collection(db, 'notifications', ALICE, 'items')), notification(uid, { type: 'rating', route: 'profile' }));
   return batch.commit();
 }
 

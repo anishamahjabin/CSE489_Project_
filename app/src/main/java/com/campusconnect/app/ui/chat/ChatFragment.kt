@@ -20,6 +20,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.campusconnect.app.R
+import com.campusconnect.app.notifications.ChatPresence
+import com.campusconnect.app.util.appContainer
 import com.campusconnect.app.data.model.Chat
 import com.campusconnect.app.data.model.ChatMessage
 import com.campusconnect.app.data.model.Meetup
@@ -181,9 +183,16 @@ class ChatFragment : Fragment() {
     override fun onStart() {
         super.onStart()
         viewModel.onScreenStarted()
+        // While this chat is on screen its new messages make no banner or notification.
+        val chatId = viewModel.chatId
+        if (chatId.isNotEmpty()) {
+            ChatPresence.openChatId = chatId
+            appContainer().systemNotifier.cancelChat(chatId)
+        }
     }
 
     override fun onStop() {
+        if (ChatPresence.openChatId == viewModel.chatId) ChatPresence.openChatId = null
         viewModel.onScreenStopped()
         super.onStop()
     }

@@ -8,7 +8,8 @@
   },
   "scripts": {
     "test:rules": "firebase emulators:exec --config ../firebase.rules-test.json --only firestore --project demo-rules-test \"node --test --test-concurrency=1 test/*.test.mjs\"",
-    "seed": "node seed/seed.mjs"
+    "seed": "node seed/seed.mjs",
+    "notify": "node seed/notify.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",

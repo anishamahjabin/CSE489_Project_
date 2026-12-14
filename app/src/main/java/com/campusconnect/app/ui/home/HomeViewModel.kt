@@ -16,7 +16,9 @@ import com.campusconnect.app.data.repository.EventRepository
 import com.campusconnect.app.data.repository.LostFoundRepository
 import com.campusconnect.app.data.repository.MarketplaceRepository
 import com.campusconnect.app.data.repository.NoticeRepository
+import com.campusconnect.app.data.repository.NotificationRepository
 import com.campusconnect.app.data.repository.UserRepository
+import com.campusconnect.app.notifications.NotificationFormatter
 import com.campusconnect.app.util.ErrorMessages
 import com.campusconnect.app.util.OneShot
 import com.campusconnect.app.util.UiState
@@ -38,7 +40,8 @@ class HomeViewModel(
     private val noticeRepository: NoticeRepository,
     private val eventRepository: EventRepository,
     private val marketplaceRepository: MarketplaceRepository,
-    private val lostFoundRepository: LostFoundRepository
+    private val lostFoundRepository: LostFoundRepository,
+    private val notificationRepository: NotificationRepository
 ) : ViewModel() {
 
     data class HomeData(
@@ -62,6 +65,28 @@ class HomeViewModel(
     val message: LiveData<OneShot<Int>> = _message
 
     private var data: HomeData? = null
+
+    private val _badge = MutableLiveData<String?>(null)
+    /** Bell badge text: unread items + new notices ("99+" above 99; null = no badge). */
+    val badge: LiveData<String?> = _badge
+
+    /** Two count queries (no documents are downloaded). A failure keeps the old badge. */
+    fun refreshBadge() {
+        viewModelScope.launch {
+            try {
+                val count = coroutineScope {
+                    val unread = async { notificationRepository.unreadCount() }
+                    val news = async { notificationRepository.newAnnouncementCount() }
+                    unread.await() + news.await()
+                }
+                _badge.value = NotificationFormatter.badgeText(count)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Offline: keep the last badge.
+            }
+        }
+    }
 
     /** Same rules as the list screens: skeleton on first load, spinner only for pull-to-refresh. */
     fun refresh(userInitiated: Boolean = false) {
@@ -121,7 +146,7 @@ class HomeViewModel(
                 val c = appContainer()
                 HomeViewModel(
                     c.authRepository, c.userRepository, c.noticeRepository, c.eventRepository,
-                    c.marketplaceRepository, c.lostFoundRepository
+                    c.marketplaceRepository, c.lostFoundRepository, c.notificationRepository
                 )
             }
         }

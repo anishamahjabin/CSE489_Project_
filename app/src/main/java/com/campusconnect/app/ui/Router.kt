@@ -5,6 +5,7 @@ import android.view.View
 import androidx.annotation.IdRes
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
+import androidx.navigation.NavController
 import androidx.navigation.fragment.FragmentNavigatorExtras
 import androidx.navigation.fragment.findNavController
 import com.campusconnect.app.R
@@ -97,16 +98,31 @@ object Router {
      * @return false if the route is unknown or incomplete (nothing happens).
      */
     fun open(from: Fragment, route: String?, args: Map<String, String>): Boolean {
-        when (val destination = RouteResolver.resolve(route, args)) {
-            is Destination.Notice -> openNotice(from, destination.id)
-            is Destination.Event -> openEvent(from, destination.id)
-            is Destination.PublicProfile -> openPublicProfile(from, destination.uid)
-            is Destination.LostFound -> openLostFound(from, destination.id)
-            is Destination.Listing -> openListing(from, destination.id)
-            is Destination.Chat -> openChat(from, destination.id)
-            null -> return false
-        }
+        val destination = RouteResolver.resolve(route, args) ?: return false
+        val (id, bundle) = target(destination)
+        navigate(from, id, bundle, null)
         return true
+    }
+
+    /** Opens [destination] from the activity (a tapped system notification or in-app banner). */
+    fun open(navController: NavController, destination: Destination) {
+        val (id, bundle) = target(destination)
+        navController.navigate(id, bundle)
+    }
+
+    /** The notification center (Home bell). */
+    fun openNotifications(from: Fragment) = navigate(from, R.id.notificationsFragment, Bundle(), null)
+
+    /** Notification switches (Profile, and the notification center's menu). */
+    fun openNotificationSettings(from: Fragment) = navigate(from, R.id.notificationSettingsFragment, Bundle(), null)
+
+    private fun target(destination: Destination): Pair<Int, Bundle> = when (destination) {
+        is Destination.Notice -> R.id.noticeDetailFragment to bundleOf(ARG_NOTICE_ID to destination.id)
+        is Destination.Event -> R.id.eventDetailFragment to bundleOf(ARG_EVENT_ID to destination.id)
+        is Destination.PublicProfile -> R.id.publicProfileFragment to bundleOf(ARG_USER_ID to destination.uid)
+        is Destination.LostFound -> R.id.lostFoundDetailFragment to bundleOf(ARG_POST_ID to destination.id)
+        is Destination.Listing -> R.id.listingDetailFragment to bundleOf(ARG_LISTING_ID to destination.id)
+        is Destination.Chat -> R.id.chatFragment to bundleOf(ARG_CHAT_ID to destination.id)
     }
 
     /** Switches bottom-bar tab, e.g. a Home quick action that opens Market. */

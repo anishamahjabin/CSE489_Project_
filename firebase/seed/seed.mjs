@@ -195,6 +195,109 @@ async function seedChats(db, uids) {
   }
 }
 
+/** Unread notification items for student2: one of each type a student can receive. Resets them. */
+async function seedNotifications(db, uids) {
+  const now = Date.now();
+  const items = [
+    {
+      id: 'demo-n-message', type: 'message', title: 'Nadia Rahman', body: 'Is the desk lamp still available?',
+      route: 'chat', args: { id: `listing_demo-listing-lamp_${uids.student1}` }, fromUid: uids.student1, minutesAgo: 20,
+    },
+    {
+      id: 'demo-n-claim', type: 'claim', title: 'Claim update: Keys with a red keychain',
+      body: 'Nadia Rahman is reviewing your claim.', route: 'lostFound', args: { id: 'demo-lf-keys-found' },
+      fromUid: uids.student1, minutesAgo: 90,
+    },
+    {
+      id: 'demo-n-rating', type: 'rating', title: 'New rating: 5 stars',
+      body: 'Nadia Rahman rated you for "Organic chemistry notes".', route: 'profile', args: { id: uids.student2 },
+      fromUid: uids.student1, minutesAgo: 180,
+    },
+    {
+      id: 'demo-n-warning', type: 'warning', title: 'Warning from the campus admin',
+      body: 'Please keep listing descriptions accurate. Repeated reports can lead to a suspension.',
+      route: 'listing', args: { id: 'demo-listing-chair' }, fromUid: uids.admin, minutesAgo: 300,
+    },
+  ];
+  const batch = writeBatch(db);
+  for (const { id, minutesAgo, ...item } of items) {
+    batch.set(doc(db, 'notifications', uids.student2, 'items', id), {
+      ...item, read: false, createdAt: Timestamp.fromMillis(now - minutesAgo * 60_000),
+    });
+  }
+  await batch.commit();
+  console.log(`  ${items.length} unread notification(s) for Arif Hossain`);
+}
+
+/** Three open reports (a listing, a chat with evidence, a user) and three admin log entries. */
+async function seedModeration(db, uids) {
+  const now = Date.now();
+  const lampChat = `listing_demo-listing-lamp_${uids.student1}`;
+  const evidence = (await getDocs(collection(db, 'chats', lampChat, 'messages'))).docs
+    .map((m) => m.data())
+    .filter((m) => m.type === 'text')
+    .sort((a, b) => a.createdAt.toMillis() - b.createdAt.toMillis())
+    .slice(-20)
+    .map((m) => `${m.senderUid === uids.student1 ? 'Nadia Rahman' : 'Arif Hossain'}: ${m.text}`);
+  const reports = [
+    {
+      reporter: 'student1', targetType: 'listing', targetId: 'demo-listing-chair', owner: 'student2',
+      reason: 'scam', details: 'The photo looks like a different chair from a shop website.', hoursAgo: 2,
+    },
+    {
+      reporter: 'student2', targetType: 'chat', targetId: lampChat, owner: 'student1',
+      reason: 'offensive', details: 'Rude replies about the price.', hoursAgo: 5, evidence,
+    },
+    {
+      reporter: 'student1', targetType: 'user', targetId: uids.student3, owner: 'student3',
+      reason: 'spam', details: 'Sends the same advert to everyone.', hoursAgo: 26,
+    },
+  ];
+  const batch = writeBatch(db);
+  for (const r of reports) {
+    const id = `${uids[r.reporter]}_${r.targetType}_${r.targetId}`;
+    batch.set(doc(db, 'reports', id), {
+      targetType: r.targetType, targetId: r.targetId, targetOwnerUid: uids[r.owner], reason: r.reason,
+      details: r.details, reporterUid: uids[r.reporter], status: 'open',
+      createdAt: Timestamp.fromMillis(now - r.hoursAgo * HOUR), ...(r.evidence ? { evidence: r.evidence } : {}),
+    });
+  }
+  const logs = [
+    { action: 'pin_notice', targetType: 'notice', targetId: 'demo-notice', note: 'Exam schedule pinned', hoursAgo: 30 },
+    { action: 'edit_event', targetType: 'event', targetId: 'demo-event-reminder', note: 'Venue changed', hoursAgo: 28 },
+    { action: 'dismiss_report', targetType: 'report', targetId: 'demo-old-report', note: 'Not a violation', hoursAgo: 27 },
+  ];
+  logs.forEach((log, i) => {
+    const { hoursAgo, ...rest } = log;
+    batch.set(doc(db, 'adminLogs', `demo-log-${i + 1}`), {
+      adminUid: uids.admin, adminName: 'Campus Admin', ...rest, createdAt: Timestamp.fromMillis(now - hoursAgo * HOUR),
+    });
+  });
+  await batch.commit();
+  console.log(`  ${reports.length} open report(s), ${logs.length} admin log entries`);
+}
+
+/**
+ * An event starting in 2 hours that Arif is registered for, so the reminder reconciler
+ * schedules a reminder (in about 1 hour) right after he logs in. Moved forward on every run.
+ */
+async function seedReminderEvent(db, uids) {
+  const ref = doc(db, 'events', 'demo-event-reminder');
+  const batch = writeBatch(db);
+  batch.set(ref, {
+    title: 'Career fair preparation workshop', description: 'Bring your CV: mentors review it on the spot and '
+      + 'share interview tips for the campus career fair.',
+    venue: 'Multipurpose Hall', category: 'Career', organizer: 'Career Services Office',
+    startTime: Timestamp.fromMillis(Date.now() + 2 * HOUR), capacity: 40, registeredCount: 1,
+    createdAt: Timestamp.fromMillis(Date.now() - 24 * HOUR),
+  });
+  batch.set(doc(ref, 'registrations', uids.student2), {
+    uid: uids.student2, name: 'Arif Hossain', studentId: '22021-1-60-002', registeredAt: Timestamp.now(),
+  });
+  await batch.commit();
+  console.log('  "Career fair preparation workshop" in 2 hours (Arif Hossain registered)');
+}
+
 async function main() {
   try {
     await fetch(AUTH_URL);
@@ -218,6 +321,12 @@ async function main() {
       await seedListings(db, uids);
       console.log('Conversations');
       await seedChats(db, uids);
+      console.log('Notifications');
+      await seedNotifications(db, uids);
+      console.log('Reports and admin activity');
+      await seedModeration(db, uids);
+      console.log('Event with a reminder');
+      await seedReminderEvent(db, uids);
     });
     console.log('Done. Data is saved to emulator-data when the emulators are stopped with Ctrl+C.');
   } finally {

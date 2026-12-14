@@ -105,7 +105,7 @@ class LocalLostFoundRepository(
             ?.put("status", Claim.STATUS_REJECTED)
             ?.put("decidedAt", System.currentTimeMillis()) ?: return
         val text = texts.claimRejected(post.title)
-        LocalNotifications.add(data, ownerUid, claimant, AppNotification.Types.CLAIM_REJECTED, text.title, text.body,
+        LocalNotifications.add(data, ownerUid, claimant, AppNotification.Types.CLAIM, text.title, text.body,
             Routes.LOST_FOUND, mapOf(Routes.ARG_ID to post.id))
     }
 
@@ -144,7 +144,7 @@ class LocalLostFoundRepository(
                 .put("createdAt", System.currentTimeMillis()))
             json.put("status", LostFoundPost.STATUS_CLAIM_PENDING).put("updatedAt", System.currentTimeMillis())
             val text = texts.claimReceived(post.title, name)
-            LocalNotifications.add(data, uid, post.ownerUid, AppNotification.Types.CLAIM_RECEIVED,
+            LocalNotifications.add(data, uid, post.ownerUid, AppNotification.Types.CLAIM,
                 text.title, text.body, Routes.LOST_FOUND, mapOf(Routes.ARG_ID to post.id))
         }
     }
@@ -159,7 +159,7 @@ class LocalLostFoundRepository(
                     ?.put("status", if (approved) Claim.STATUS_APPROVED else Claim.STATUS_REJECTED)
                     ?.put("decidedAt", System.currentTimeMillis()) ?: return
                 val text = if (approved) texts.claimApproved(post.title) else texts.claimRejected(post.title)
-                val type = if (approved) AppNotification.Types.CLAIM_APPROVED else AppNotification.Types.CLAIM_REJECTED
+                val type = AppNotification.Types.CLAIM
                 LocalNotifications.add(data, uid, claimant, type, text.title, text.body,
                     Routes.LOST_FOUND, mapOf(Routes.ARG_ID to post.id))
             }

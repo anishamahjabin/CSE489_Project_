@@ -2,6 +2,7 @@ package com.campusconnect.app
 
 import android.content.Context
 import android.util.Log
+import com.campusconnect.app.data.model.NotificationPrefs
 import com.campusconnect.app.data.repository.AuthRepository
 import com.campusconnect.app.data.repository.ChatRepository
 import com.campusconnect.app.data.repository.EventRepository
@@ -35,12 +36,21 @@ import com.campusconnect.app.data.repository.local.LocalReportRepository
 import com.campusconnect.app.data.repository.local.LocalSampleDataRepository
 import com.campusconnect.app.data.repository.local.LocalStore
 import com.campusconnect.app.data.repository.local.LocalUserRepository
+import com.campusconnect.app.notifications.AnnouncementTopic
+import com.campusconnect.app.notifications.ChatPresence
+import com.campusconnect.app.notifications.ForegroundTracker
+import com.campusconnect.app.notifications.NotificationWatcher
+import com.campusconnect.app.notifications.ReminderReconciler
+import com.campusconnect.app.notifications.ReminderScheduler
+import com.campusconnect.app.notifications.SystemNotifier
+import com.campusconnect.app.notifications.WorkManagerReminderScheduler
 import com.campusconnect.app.util.Constants
 import com.campusconnect.app.util.PostingPolicy
 import com.campusconnect.app.util.image.AndroidImagePreparer
 import com.campusconnect.app.util.image.ImagePreparer
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -135,6 +145,77 @@ class AppContainer(context: Context, val backend: Backend) {
     /** For short background work that must finish even if the screen that started it closes. */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var syncedUid: String? = null
+
+    // ---------- Notifications (Feature 8) ----------
+
+    /** Counts visible activities; registered by [CampusConnectApp]. */
+    val foregroundTracker = ForegroundTracker()
+
+    val systemNotifier: SystemNotifier by lazy { SystemNotifier(appContext) }
+
+    val reminderScheduler: ReminderScheduler by lazy { WorkManagerReminderScheduler(appContext) }
+
+    private val reminderReconciler by lazy { ReminderReconciler(eventRepository, authRepository, reminderScheduler) }
+
+    /** The one app-wide listener (new notification items). */
+    val notificationWatcher: NotificationWatcher by lazy {
+        NotificationWatcher(notificationRepository, systemNotifier, foregroundTracker, appScope)
+    }
+
+    private var sessionUid: String? = null
+
+    /**
+     * After login and on every app start (MainActivity calls it; repeated calls do nothing):
+     * starts the notification listener, (un)subscribes the announcements topic to match the
+     * preferences, and reconciles event reminders with the user's registrations.
+     */
+    fun startSession() {
+        val uid = authRepository.currentUserId ?: return
+        if (sessionUid == uid) return
+        sessionUid = uid
+        appScope.launch {
+            val prefs = try {
+                userRepository.getNotificationPrefs(uid)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                NotificationPrefs() // offline: defaults; corrected next start
+            }
+            notificationWatcher.start(prefs)
+            applyAnnouncementTopic(prefs.announcements)
+            try {
+                reminderReconciler.reconcile()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("AppContainer", "Reminder reconcile failed (${e.javaClass.simpleName})")
+            }
+        }
+    }
+
+    /** Called when the user changes Notification settings. */
+    fun applyNotificationPrefs(prefs: NotificationPrefs) {
+        notificationWatcher.prefs = prefs
+        applyAnnouncementTopic(prefs.announcements)
+    }
+
+    /** Logout: stop the listener, drop reminders, topic and status-bar items, then sign out. */
+    fun endSession() {
+        notificationWatcher.stop()
+        reminderScheduler.cancelAll()
+        applyAnnouncementTopic(false)
+        systemNotifier.cancelAll()
+        ChatPresence.openChatId = null
+        sessionUid = null
+        syncedUid = null
+        authRepository.logout()
+    }
+
+    /** FCM exists only with Firebase; the calls are safe (try/catch) on the emulators. */
+    private fun applyAnnouncementTopic(subscribed: Boolean) {
+        if (isLocal) return
+        if (subscribed) AnnouncementTopic.subscribe() else AnnouncementTopic.unsubscribe()
+    }
 
     /**
      * Once per signed-in account and app start: creates or repairs the user's public profile

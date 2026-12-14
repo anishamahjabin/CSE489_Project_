@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Covers the whole app when an admin suspends the account: only Logout is possible.
+     clickable + focusable so nothing underneath can be tapped; opaque because it is an overlay. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
+    android:clickable="true"
+    android:elevation="16dp"
+    android:focusable="true"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="@dimen/space_xl"
+    android:visibility="gone"
+    tools:ignore="Overdraw">
+
+    <ImageView
+        android:layout_width="@dimen/empty_state_icon"
+        android:layout_height="@dimen/empty_state_icon"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_shield"
+        app:tint="?attr/colorError" />
+
+    <TextView
+        android:id="@+id/textSuspendedTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_md"
+        android:gravity="center"
+        android:text="@string/suspended_title"
+        android:textAppearance="?attr/textAppearanceHeadlineSmall"
+        android:textColor="?attr/colorOnSurface" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:gravity="center"
+        android:text="@string/suspended_message"
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+
+    <Button
+        android:id="@+id/buttonSuspendedLogout"
+        style="@style/Widget.CampusConnect.Button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_lg"
+        android:text="@string/action_logout"
+        app:icon="@drawable/ic_logout" />
+</LinearLayout>

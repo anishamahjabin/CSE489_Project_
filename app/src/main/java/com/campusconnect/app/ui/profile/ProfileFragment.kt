@@ -55,6 +55,7 @@ class ProfileFragment : Fragment() {
         }
         binding.buttonMyListings.setOnClickListener { Router.openListingCollection(this, Router.COLLECTION_MINE) }
         binding.buttonSavedListings.setOnClickListener { Router.openListingCollection(this, Router.COLLECTION_SAVED) }
+        binding.buttonNotificationSettings.setOnClickListener { Router.openNotificationSettings(this) }
         binding.buttonLogout.setOnClickListener {
             viewModel.logout()
             // Clear the back stack so "Back" cannot return to signed-in screens.

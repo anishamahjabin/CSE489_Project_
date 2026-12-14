@@ -533,4 +533,46 @@
     </plurals>
     <string name="cd_recent_search">Search again for %1$s</string>
     <string name="cd_clear_recent_searches">Clear recent searches</string>
+
+    <!-- Notifications (Feature 8) -->
+    <string name="title_notifications">Notifications</string>
+    <string name="title_notification_settings">Notification settings</string>
+    <string name="cd_open_notifications">Notifications</string>
+    <string name="cd_open_notifications_count">Notifications, %1$s new</string>
+    <string name="channel_messages">Messages</string>
+    <string name="channel_messages_description">New chat messages and meetup answers</string>
+    <string name="channel_events">Events</string>
+    <string name="channel_events_description">Reminders 1 hour before your events, and changes to them</string>
+    <string name="channel_announcements">Announcements</string>
+    <string name="channel_announcements_description">Campus announcements and messages from the admins</string>
+    <string name="channel_lost_found">Lost &amp; Found</string>
+    <string name="channel_lost_found_description">Claims on your posts, claim decisions and ratings</string>
+    <string name="pref_events">Event reminders and changes</string>
+    <string name="pref_announcements">Announcements and admin messages</string>
+    <string name="pref_lost_found">Lost &amp; Found claims and ratings</string>
+    <string name="notification_settings_intro">Choose which notifications your phone shows. Everything still appears under the bell on Home.</string>
+    <string name="notifications_blocked">Notifications are turned off for CampusConnect in Android settings, so the phone shows none. You can still see everything under the bell.</string>
+    <string name="action_system_notification_settings">Android notification settings</string>
+    <string name="reminder_title">Starts in 1 hour: %1$s</string>
+    <string name="reminder_body">%1$s · Tap for the details</string>
+    <string name="notifications_section_announcements">New announcements</string>
+    <string name="notifications_section_activity">Activity</string>
+    <string name="notifications_empty_title">No notifications yet</string>
+    <string name="notifications_empty">Messages, claims, ratings and announcements will appear here.</string>
+    <string name="notification_dismissed">Notification removed</string>
+    <string name="notifications_all_read_already">Everything is already read</string>
+    <string name="action_mark_all_read">Mark all as read</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="action_view">View</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_allow_notifications">Allow notifications</string>
+    <string name="action_not_now">Not now</string>
+    <string name="permission_title">Stay in the loop</string>
+    <string name="permission_message">Get a notification for new messages, answers to your claims, event reminders and campus announcements. You can change this any time in Notification settings.</string>
+    <string name="notifications_denied">Notifications are off. You will still find everything under the bell.</string>
+    <string name="cd_notification">%1$s. %2$s. %3$s</string>
+    <string name="cd_notification_unread">Unread. %1$s. %2$s. %3$s</string>
+    <string name="suspended_title">Account suspended</string>
+    <string name="title_admin_dashboard">Admin dashboard</string>
+    <string name="suspended_message">Your account is suspended. Contact the campus admin.</string>
 </resources>

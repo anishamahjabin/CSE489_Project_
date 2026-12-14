@@ -10,6 +10,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.campusconnect.app.R
 import com.campusconnect.app.data.model.LostFoundPost
 import com.campusconnect.app.data.model.User
@@ -30,7 +33,9 @@ import com.campusconnect.app.util.DateFormats
 import com.campusconnect.app.util.Names
 import com.campusconnect.app.util.PartOfDay
 import com.campusconnect.app.util.UiState
+import com.campusconnect.app.util.appContainer
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 /**
  * Home tab: greeting, search entry, quick actions, and carousels of pinned notices
@@ -64,6 +69,7 @@ class HomeFragment : Fragment() {
         binding.textDate.text = DateFormats.longDate(LocalDate.now())
         showGreeting(null)
         binding.buttonAvatar.setOnClickListener { Router.openTab(this, R.id.profile_graph) }
+        binding.buttonNotifications.setOnClickListener { Router.openNotifications(this) }
         binding.searchBar.setOnClickListener { Router.openSearch(this) }
 
         binding.quickPost.bind(R.drawable.ic_add, R.string.quick_post_item) {
@@ -132,6 +138,21 @@ class HomeFragment : Fragment() {
             }
         }
         viewModel.refreshing.observe(viewLifecycleOwner) { binding.swipeRefresh.isRefreshing = it }
+        viewModel.badge.observe(viewLifecycleOwner) { text ->
+            binding.textBadge.text = text
+            binding.textBadge.isVisible = text != null
+            binding.buttonNotifications.contentDescription = if (text == null) {
+                getString(R.string.cd_open_notifications)
+            } else {
+                getString(R.string.cd_open_notifications_count, text)
+            }
+        }
+        // A new notification arrived (the app-wide listener): refresh the badge.
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                appContainer().notificationWatcher.changes.collect { viewModel.refreshBadge() }
+            }
+        }
         viewModel.message.observe(viewLifecycleOwner) { oneShot ->
             oneShot.getContentIfNotHandled()?.let { showSnackbar(it) }
         }
@@ -143,6 +164,7 @@ class HomeFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         viewModel.refresh() // new notices/events appear when you come back to Home
+        viewModel.refreshBadge()
     }
 
     /** "Good morning, Ayesha" (or just "Good morning" until the profile is loaded). */

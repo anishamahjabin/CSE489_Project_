@@ -22,14 +22,26 @@ data class AppNotification(
     @ServerTimestamp val createdAt: Timestamp? = null,
     val fromUid: String = ""
 ) {
-    /** Values of [type]. */
+    /**
+     * Values of [type]. Students may send only [MESSAGE], [CLAIM] and [RATING] (security rules);
+     * the other types come from admins.
+     */
     object Types {
+        /** A chat message or a meetup answer. */
         const val MESSAGE = "message"
-        const val CLAIM_RECEIVED = "claim_received"
-        const val CLAIM_APPROVED = "claim_approved"
-        const val CLAIM_REJECTED = "claim_rejected"
-        const val LISTING_SOLD = "listing_sold"
-        const val RATING_RECEIVED = "rating_received"
+        /** A claim was made on my found post, or my claim was approved or rejected. */
+        const val CLAIM = "claim"
+        /** I bought something and can rate the seller, or someone rated me. */
+        const val RATING = "rating"
+        /** An event I registered for was changed or cancelled (admin). */
+        const val EVENT_UPDATE = "event_update"
+        /** An admin warned me about content I posted. */
+        const val WARNING = "warning"
+        /** An admin handled a report I sent. */
+        const val REPORT_RESOLVED = "report_resolved"
+
+        /** The types any student may create in another user's inbox. */
+        val STUDENT_TYPES = setOf(MESSAGE, CLAIM, RATING)
     }
 
     companion object {

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification center toolbar actions. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_mark_all_read"
+        android:icon="@drawable/ic_done_all"
+        android:title="@string/action_mark_all_read"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_notification_settings"
+        android:icon="@drawable/ic_settings"
+        android:title="@string/title_notification_settings"
+        app:showAsAction="ifRoom" />
+</menu>

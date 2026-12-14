@@ -32,7 +32,8 @@ import kotlinx.coroutines.launch
 class ProfileViewModel(
     private val authRepository: AuthRepository,
     private val userRepository: UserRepository,
-    private val sampleDataRepository: SampleDataRepository
+    private val sampleDataRepository: SampleDataRepository,
+    private val endSession: () -> Unit
 ) : ViewModel() {
 
     private val _profile = MutableLiveData<UiState<User>>()
@@ -121,7 +122,8 @@ class ProfileViewModel(
         }
     }
 
-    fun logout() = authRepository.logout()
+    /** Stops notifications, reminders and the topic for this account, then signs out. */
+    fun logout() = endSession()
 
     private fun showMessage(resId: Int) {
         _message.value = OneShot(resId)
@@ -132,7 +134,8 @@ class ProfileViewModel(
             initializer {
                 val container = appContainer()
                 ProfileViewModel(
-                    container.authRepository, container.userRepository, container.sampleDataRepository
+                    container.authRepository, container.userRepository, container.sampleDataRepository,
+                    container::endSession
                 )
             }
         }

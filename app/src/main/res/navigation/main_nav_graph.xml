@@ -187,4 +187,15 @@
             app:argType="string"
             app:nullable="true" />
     </fragment>
+
+    <!-- Notifications (Feature 8) -->
+    <fragment
+        android:id="@+id/notificationsFragment"
+        android:name="com.campusconnect.app.ui.notifications.NotificationsFragment"
+        android:label="@string/title_notifications" />
+
+    <fragment
+        android:id="@+id/notificationSettingsFragment"
+        android:name="com.campusconnect.app.ui.notifications.NotificationSettingsFragment"
+        android:label="@string/title_notification_settings" />
 </navigation>

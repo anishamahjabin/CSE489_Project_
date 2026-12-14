@@ -18,5 +18,7 @@ class CampusConnectApp : Application() {
         val backend = if (BuildConfig.BACKEND == "local") Backend.LOCAL else Backend.FIREBASE
         backendReady = backend == Backend.LOCAL || FirebaseSetup.init(this)
         container = AppContainer(this, backend)
+        registerActivityLifecycleCallbacks(container.foregroundTracker)
+        container.systemNotifier.createChannels()
     }
 }

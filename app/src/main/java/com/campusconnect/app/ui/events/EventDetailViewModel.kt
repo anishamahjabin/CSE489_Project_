@@ -15,6 +15,7 @@ import com.campusconnect.app.data.repository.AuthRepository
 import com.campusconnect.app.data.repository.EventRepository
 import com.campusconnect.app.data.repository.RegistrationResult
 import com.campusconnect.app.data.repository.UserRepository
+import com.campusconnect.app.notifications.ReminderScheduler
 import com.campusconnect.app.util.ErrorMessages
 import com.campusconnect.app.util.OneShot
 import com.campusconnect.app.util.UiState
@@ -31,7 +32,8 @@ class EventDetailViewModel(
     savedStateHandle: SavedStateHandle,
     private val eventRepository: EventRepository,
     private val authRepository: AuthRepository,
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val reminders: ReminderScheduler
 ) : ViewModel() {
 
     /** The three possible states of the Register button. */
@@ -105,6 +107,7 @@ class EventDetailViewModel(
                     }
                     eventRepository.register(eventId, user)
                 }
+                updateReminder(details.event, result)
                 showMessage(messageFor(result))
                 load(showSpinner = false) // refresh seats left + button state
             } catch (e: Exception) {
@@ -113,6 +116,18 @@ class EventDetailViewModel(
             } finally {
                 _busy.value = false
             }
+        }
+    }
+
+    /** Registered: a reminder 1 hour before the start (skipped if that is past). Cancelled: none. */
+    private fun updateReminder(event: CampusEvent, result: RegistrationResult) {
+        when (result) {
+            RegistrationResult.REGISTERED, RegistrationResult.ALREADY_REGISTERED -> {
+                val start = event.startTime?.toDate()?.time ?: return
+                reminders.schedule(event.id, event.title, start)
+            }
+            RegistrationResult.CANCELLED, RegistrationResult.NOT_REGISTERED -> reminders.cancel(event.id)
+            RegistrationResult.EVENT_FULL -> Unit
         }
     }
 
@@ -132,7 +147,9 @@ class EventDetailViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val c = appContainer()
-                EventDetailViewModel(createSavedStateHandle(), c.eventRepository, c.authRepository, c.userRepository)
+                EventDetailViewModel(
+                    createSavedStateHandle(), c.eventRepository, c.authRepository, c.userRepository, c.reminderScheduler
+                )
             }
         }
     }

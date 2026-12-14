@@ -1,7 +1,9 @@
 package com.campusconnect.app.data.repository
 
 import com.campusconnect.app.data.model.PublicProfile
+import com.campusconnect.app.data.model.NotificationPrefs
 import com.campusconnect.app.data.model.User
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Reads and writes student profiles: the private users/{uid} document and the
@@ -31,4 +33,16 @@ interface UserRepository {
      * once [emailVerified] is true.
      */
     suspend fun syncPublicProfile(uid: String, emailVerified: Boolean)
+
+    /** Which system notifications [uid] wants (users/{uid}.notificationPrefs; missing = all on). */
+    suspend fun getNotificationPrefs(uid: String): NotificationPrefs
+
+    /** Saves the notification switches. Only the owner may write them (security rules). */
+    suspend fun setNotificationPrefs(uid: String, prefs: NotificationPrefs)
+
+    /**
+     * Live profile of [uid] (null if it does not exist). Used only while an admin screen or the
+     * signed-in shell is visible, to react at once when a role or suspension changes.
+     */
+    fun observeUser(uid: String): Flow<User?>
 }
